@@ -1,418 +1,93 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>MKA 2027 | Cyber Election Monitor</title>
-
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MKA 2027 | Election Monitor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-body {
-    font-family: Arial, sans-serif;
-    background: #f2f5f9;
-    color: #172338;
-}
-
-header {
-    background: #101d32;
-    color: white;
-    padding: 20px;
-}
-
-.brand {
-    font-size: 21px;
-    font-weight: bold;
-}
-
-.subtitle {
-    color: #b9c9dc;
-    font-size: 12px;
-    margin-top: 7px;
-}
-
-.demo {
-    display: inline-block;
-    margin-top: 12px;
-    padding: 6px 10px;
-    border-radius: 5px;
-    background: #55451b;
-    color: #ffe4a0;
-    font-size: 11px;
-}
-
-nav {
-    display: flex;
-    overflow-x: auto;
-    background: #1b2d47;
-    padding: 10px;
-    gap: 8px;
-}
-
-nav button {
-    color: white;
-    background: transparent;
-    border: 1px solid #53647b;
-    padding: 10px 13px;
-    border-radius: 6px;
-    white-space: nowrap;
-}
-
-nav button.active {
-    background: #16866e;
-    border-color: #16866e;
-}
-
-main {
-    padding: 20px;
-    max-width: 1100px;
-    margin: auto;
-}
-
-h2 {
-    margin-bottom: 8px;
-}
-
-.description {
-    color: #68768a;
-    font-size: 13px;
-    margin-bottom: 22px;
-    line-height: 1.5;
-}
-
-.cards {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-    margin-bottom: 25px;
-}
-
-.card {
-    background: white;
-    padding: 17px;
-    border-radius: 10px;
-    border: 1px solid #e2e8f0;
-}
-
-.card p {
-    color: #64748b;
-    font-size: 12px;
-    margin-bottom: 12px;
-}
-
-.card h3 {
-    font-size: 25px;
-    color: #142b46;
-}
-
-.section {
-    background: white;
-    padding: 18px;
-    border-radius: 10px;
-    margin-bottom: 18px;
-    border: 1px solid #e2e8f0;
-}
-
-.section h3 {
-    margin-bottom: 12px;
-}
-
-.notice {
-    background: #fff7e6;
-    color: #805b13;
-    padding: 12px;
-    border-radius: 6px;
-    font-size: 12px;
-    line-height: 1.6;
-    margin-bottom: 18px;
-}
-
-.progress {
-    background: #e8edf3;
-    height: 9px;
-    border-radius: 10px;
-    margin-top: 12px;
-}
-
-.progress div {
-    background: #16866e;
-    height: 9px;
-    width: 0%;
-    border-radius: 10px;
-}
-
-.item {
-    padding: 13px 0;
-    border-bottom: 1px solid #edf0f4;
-    font-size: 13px;
-    color: #526176;
-}
-
-.page {
-    display: none;
-}
-
-.page.active {
-    display: block;
-}
-
-footer {
-    background: #101d32;
-    color: #b9c9dc;
-    text-align: center;
-    padding: 20px;
-    font-size: 12px;
-}
-
-@media (min-width: 700px) {
-    .cards {
-        grid-template-columns: repeat(4, 1fr);
-    }
-
-    header {
-        padding: 28px 5%;
-    }
-}
-</style>
-</head>
-
-<body>
-
-<header>
-    <div class="brand">
-        MKA 2027
-    </div>
-
-    <div class="subtitle">
-        CYBER ELECTION MONITOR
-    </div>
-
-    <div class="demo">
-        DEMONSTRATION VERSION
-    </div>
-</header>
-
-<nav>
-    <button class="active" onclick="showPage('dashboard',this)">
-        Dashboard
-    </button>
-
-    <button onclick="showPage('lgas',this)">
-        LGA Monitoring
-    </button>
-
-    <button onclick="showPage('agents',this)">
-        Agents
-    </button>
-
-    <button onclick="showPage('reports',this)">
-        Reports
-    </button>
-
-    <button onclick="showPage('incidents',this)">
-        Incidents
-    </button>
-</nav>
-
-<main>
-
-<!-- DASHBOARD -->
-
-<div id="dashboard" class="page active">
-
-    <h2>Command Dashboard</h2>
-
-    <p class="description">
-        Central election observation and operational
-        reporting overview for Benue State.
-    </p>
-
-    <div class="notice">
-        DEMO MODE: The figures below are sample
-        placeholders, not actual election reports.
-        Live reporting will be connected in a later stage.
-    </div>
-
-    <div class="cards">
-
-        <div class="card">
-            <p>Local Government Areas</p>
-            <h3>23</h3>
-        </div>
-
-        <div class="card">
-            <p>Registered Agents</p>
-            <h3>0</h3>
-        </div>
-
-        <div class="card">
-            <p>Polling Units Covered</p>
-            <h3>0</h3>
-        </div>
-
-        <div class="card">
-            <p>Reports Received</p>
-            <h3>0</h3>
-        </div>
-
-    </div>
-
-    <div class="section">
-        <h3>Statewide Reporting Coverage</h3>
-        <p class="description">
-            No verified polling-unit directory has
-            been uploaded yet.
-        </p>
-
-        <div class="progress">
-            <div></div>
-        </div>
-
-        <p style="margin-top:10px;font-size:12px;">
-            0% reporting coverage
-        </p>
-    </div>
-
-    <div class="section">
-        <h3>System Activity</h3>
-        <div class="item">
-            System created: Demonstration mode
-        </div>
-        <div class="item">
-            Agent database: Not connected
-        </div>
-        <div class="item">
-            Reporting database: Not connected
-        </div>
-    </div>
-
-</div>
-
-<!-- LGA MONITORING -->
-
-<div id="lgas" class="page">
-
-    <h2>LGA Monitoring</h2>
-
-    <p class="description">
-        Benue State administrative monitoring directory.
-    </p>
-
-    <div class="section">
-        <h3>23 Local Government Areas</h3>
-        <p class="description">
-            The verified LGA, ward and polling-unit
-            directory will be added in the next development stage.
-        </p>
-
-        <div class="item">Administrative directory: Pending verification</div>
-        <div class="item">Ward assignments: Pending setup</div>
-        <div class="item">Polling-unit assignments: Pending setup</div>
-    </div>
-
-</div>
-
-<!-- AGENTS -->
-
-<div id="agents" class="page">
-
-    <h2>Agent Management</h2>
-
-    <p class="description">
-        Secure administration of authorised
-        election observation accounts.
-    </p>
-
-    <div class="section">
-        <h3>Agent Accounts</h3>
-
-        <div class="item">Total registered agents: 0</div>
-        <div class="item">Active accounts: 0</div>
-        <div class="item">Pending accounts: 0</div>
-
-        <p class="description" style="margin-top:15px;">
-            Agent registration and assignment will
-            be enabled after secure authentication is configured.
-        </p>
-    </div>
-
-</div>
-
-<!-- REPORTS -->
-
-<div id="reports" class="page">
-
-    <h2>Observation Reports</h2>
-
-    <p class="description">
-        Review submitted election observation records
-        and supporting documentation.
-    </p>
-
-    <div class="section">
-        <h3>Reporting Centre</h3>
-
-        <div class="item">Reports received: 0</div>
-        <div class="item">Awaiting verification: 0</div>
-        <div class="item">Verified reports: 0</div>
-    </div>
-
-</div>
-
-<!-- INCIDENTS -->
-
-<div id="incidents" class="page">
-
-    <h2>Incident Centre</h2>
-
-    <p class="description">
-        Monitor and document reported election-related
-        safety and accessibility incidents.
-    </p>
-
-    <div class="section">
-        <h3>Incident Summary</h3>
-
-        <div class="item">New incidents: 0</div>
-        <div class="item">Under review: 0</div>
-        <div class="item">Resolved: 0</div>
-    </div>
-
-</div>
-
-</main>
-
-<footer>
-    MKA 2027 Cyber Election Monitor
-    <br><br>
-    Transparent Reporting | Accountability | Security
-    <br><br>
-    Demonstration Version
-</footer>
-
+:root{--navy:#101b2d;--navy2:#17263c;--green:#13a982;--mint:#e7f7f1;--ink:#172338;--muted:#758196;--line:#e7ebf1;--bg:#f4f6f9;--white:#fff;--amber:#f3b74d;--red:#df6b69}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px 'DM Sans',sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.layout{min-height:100vh;display:flex}.sidebar{width:248px;background:var(--navy);color:#d9e3ef;padding:24px 16px;display:flex;flex-direction:column;flex-shrink:0}.brand{display:flex;align-items:center;gap:11px;padding:0 10px 30px}.brandmark{width:39px;height:39px;border-radius:12px;background:linear-gradient(135deg,#19bd91,#087c67);display:grid;place-items:center;color:white;font-weight:800;font-family:Manrope;font-size:16px}.brand strong{font:800 17px Manrope;color:#fff;display:block;letter-spacing:.2px}.brand small{font-size:10px;letter-spacing:1.5px;color:#8ea0b8}.navlabel{font-size:10px;letter-spacing:1.6px;color:#70839d;padding:14px 12px 8px}.nav button{border:0;background:transparent;color:#aebdd0;width:100%;padding:12px;border-radius:9px;text-align:left;display:flex;gap:12px;align-items:center;margin:2px 0}.nav button.active,.nav button:hover{background:#20364b;color:#fff}.nav .ico{width:19px;text-align:center;font-size:16px}.sidebottom{margin-top:auto;padding:15px 11px;border-top:1px solid #29394e;color:#93a4b8;font-size:11px;line-height:1.6}.demo-pill{display:inline-block;background:#4b3b20;color:#ffdc91;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.7px}.main{min-width:0;flex:1}.topbar{height:70px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px}.crumb{font-size:13px;color:var(--muted)}.topright{display:flex;align-items:center;gap:13px}.avatar{width:35px;height:35px;background:#e4f5ef;color:#078363;border-radius:50%;display:grid;place-items:center;font-weight:800}.content{max-width:1440px;margin:auto;padding:28px 30px 50px}.page{display:none}.page.active{display:block}.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:22px}.heading h1{font:800 25px Manrope;margin:0 0 6px}.heading p{margin:0;color:var(--muted)}.btn{border:0;border-radius:8px;padding:10px 14px;background:var(--green);color:white;font-weight:700}.btn.secondary{background:white;color:#34445a;border:1px solid var(--line)}.btn.dark{background:var(--navy2)}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:18px}.stat,.panel{background:white;border:1px solid var(--line);border-radius:13px;box-shadow:0 2px 8px #14253a08}.stat{padding:18px}.stathead{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.staticon{width:33px;height:33px;border-radius:9px;background:#edf8f4;display:grid;place-items:center;color:#0b9874}.stat strong{display:block;font:800 27px Manrope;margin:13px 0 3px}.stat small{color:var(--muted)}.grid2{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}.panel{padding:19px;margin-bottom:16px}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.panel h3{font:700 15px Manrope;margin:0}.muted{color:var(--muted)}.notice{background:#fff8e9;border:1px solid #f5e4bf;color:#80602a;padding:12px 14px;border-radius:9px;font-size:12px;line-height:1.6;margin-bottom:17px}.notice strong{color:#69490e}.mapbox{height:390px;border-radius:10px;overflow:hidden;background:#e9eff1}.mapnote{font-size:11px;color:var(--muted);margin-top:9px;line-height:1.5}.lga-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.lga-item{padding:11px;border:1px solid var(--line);border-radius:8px;display:flex;justify-content:space-between;align-items:center;text-align:left;background:#fff;color:var(--ink)}.lga-item:hover,.lga-item.selected{border-color:var(--green);background:#f0faf6}.lga-item small{display:block;color:var(--muted);margin-top:3px}.count{font-weight:800;color:#0a9873}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.field{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:white;min-width:170px;color:var(--ink)}.field.search{flex:1;min-width:210px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:640px}th,td{padding:12px 11px;border-bottom:1px solid #edf0f4;text-align:left;font-size:12px}th{color:#7a8799;font-weight:700;background:#fafbfd}td{color:#35445a}.tag{padding:4px 8px;border-radius:20px;font-size:10px;font-weight:700;background:#eaf7f2;color:#087e61}.tag.gray{background:#eff2f6;color:#6f7b8b}.empty{text-align:center;padding:30px;color:var(--muted)}.bar{height:7px;border-radius:10px;background:#edf1f4;overflow:hidden;margin-top:9px}.bar i{display:block;height:100%;background:var(--green)}.quick{display:flex;gap:9px;flex-wrap:wrap}.quick button{flex:1;min-width:130px;padding:13px;border:1px solid var(--line);border-radius:9px;background:white;text-align:left;color:#34445a}.quick b{display:block;margin-bottom:5px}.formgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.formgrid label{font-size:12px;color:var(--muted)}.formgrid input,.formgrid select,.formgrid textarea{display:block;width:100%;margin-top:6px}.formgrid textarea{min-height:85px}.foot{color:#9aa5b4;font-size:11px;text-align:center;padding:20px}.mobilemenu{display:none;border:0;background:white;font-size:20px}
+@media(max-width:900px){.sidebar{width:210px}.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.content{padding:22px 18px}}
+@media(max-width:650px){.sidebar{display:none;position:fixed;z-index:1000;inset:0 auto 0 0;width:250px}.sidebar.open{display:flex}.topbar{padding:0 15px}.mobilemenu{display:block}.content{padding:20px 13px}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:22px}.heading{flex-direction:column}.mapbox{height:320px}.lga-list{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}}
+</style></head>
+<body><div class="layout">
+<aside class="sidebar" id="sidebar"><div class="brand"><div class="brandmark">M</div><div><strong>MKA MONITOR</strong><small>BENUE STATE • 2027</small></div></div>
+<div class="navlabel">WORKSPACE</div><nav class="nav">
+<button class="active" data-page="dashboard"><span class="ico">▦</span>Overview</button>
+<button data-page="map"><span class="ico">⌖</span>LGA Map & Directory</button>
+<button data-page="polling"><span class="ico">▤</span>Polling Units</button>
+<button data-page="reports"><span class="ico">▧</span>Observation Reports</button>
+<button data-page="incidents"><span class="ico">⚑</span>Incident Log</button>
+</nav><div class="navlabel">ADMINISTRATION</div><nav class="nav"><button data-page="settings"><span class="ico">⚙</span>Project Settings</button></nav>
+<div class="sidebottom"><span class="demo-pill">DEMO ENVIRONMENT</span><p>Administrator workspace<br>Private preview • Sample data only</p>© 2026 MKA Election Monitor</div></aside>
+<div class="main"><header class="topbar"><div style="display:flex;align-items:center;gap:13px"><button class="mobilemenu" id="mobilemenu">☰</button><div class="crumb">MKA Monitor <span style="color:#c5ccd5">/</span> <b id="crumb">Overview</b></div></div><div class="topright"><span class="demo-pill">DEMO MODE</span><div class="avatar">AD</div><span style="font-weight:700;font-size:12px">Administrator</span></div></header>
+<main class="content">
+<section class="page active" id="dashboard"><div class="heading"><div><h1>Command overview</h1><p>Benue State election observation workspace</p></div><button class="btn secondary" onclick="showPage('map')">Explore LGA map ↗</button></div>
+<div class="notice"><strong>Demonstration only.</strong> This preview uses reference directory figures and sample records. It is not connected to INEC, live election results, or a secure production database. Confirm the current official register before operational use.</div>
+<div class="stats"><div class="stat"><div class="stathead">Local Government Areas <span class="staticon">⌖</span></div><strong>23</strong><small>Benue State</small></div><div class="stat"><div class="stathead">Electoral wards <span class="staticon">▦</span></div><strong>276</strong><small>Directory reference count</small></div><div class="stat"><div class="stathead">Polling units <span class="staticon">▤</span></div><strong>5,102</strong><small>Reference total • verify against INEC</small></div><div class="stat"><div class="stathead">Reports recorded <span class="staticon">▧</span></div><strong id="reportCount">0</strong><small>In this browser preview</small></div></div>
+<div class="grid2"><div class="panel"><div class="panelhead"><h3>Benue State • LGA overview map</h3><span class="tag">23 LGAs</span></div><div id="mapdash" class="mapbox"></div><div class="mapnote">Markers show approximate LGA town-centre locations, not official boundary polygons or polling-unit coordinates. Select a marker for its directory summary.</div></div><div class="panel"><div class="panelhead"><h3>Local government directory</h3><span class="muted" style="font-size:11px">Select to inspect</span></div><div class="lga-list" id="dashLgas"></div></div></div>
+<div class="panel"><div class="panelhead"><h3>Admin quick actions</h3><span class="muted" style="font-size:11px">Local preview tools</span></div><div class="quick"><button onclick="showPage('polling')"><b>⌕ Find polling unit</b><span class="muted">Search the reference directory</span></button><button onclick="showPage('reports')"><b>＋ Add observation</b><span class="muted">Create a demo record</span></button><button onclick="showPage('incidents')"><b>⚑ Log incident</b><span class="muted">Record a demo incident</span></button></div></div></section>
+<section class="page" id="map"><div class="heading"><div><h1>LGA map & directory</h1><p>Explore all 23 Local Government Areas in Benue State</p></div><a class="btn secondary" href="https://www.inecnigeria.org/polling-units/" target="_blank" rel="noopener">Official INEC locator ↗</a></div><div class="notice"><strong>Map accuracy:</strong> The map uses approximate town-centre points for orientation. It does not represent surveyed LGA borders. Official administrative GIS boundary data has not yet been loaded.</div><div class="grid2"><div class="panel"><div class="panelhead"><h3>Benue LGA locations</h3></div><div id="mapfull" class="mapbox"></div><div class="mapnote">Map tiles © OpenStreetMap contributors. Internet connection required.</div></div><div class="panel"><div class="panelhead"><h3 id="selectedTitle">Select an LGA</h3><span class="tag" id="selectedCount">23 total</span></div><p class="muted" id="selectedDesc">Choose a local government from the map or list to view its ward and polling-unit reference counts.</p><div class="lga-list" id="allLgas"></div></div></div></section>
+<section class="page" id="polling"><div class="heading"><div><h1>Polling unit directory</h1><p>Search by polling unit, ward, LGA or INEC code</p></div><a class="btn secondary" target="_blank" rel="noopener" href="https://cvr.inecnigeria.org/pu">INEC polling unit locator ↗</a></div><div class="notice"><strong>Data limitation:</strong> The 5,102 total and 276 wards are reference figures from a third-party Benue directory. The full row-by-row INEC register has not been imported. Only the sample rows below are transcribed from INEC's published mock-exercise PDF; do not treat these samples as the complete register.</div><div class="panel"><div class="toolbar"><input id="puSearch" class="field search" placeholder="Search name, ward, LGA or code…"><select id="lgaFilter" class="field"><option value="">All LGAs</option></select><button class="btn secondary" id="clearSearch">Clear</button></div><div class="tablewrap"><table><thead><tr><th>LGA</th><th>Ward</th><th>Polling unit / location</th><th>INEC code</th><th>Source</th></tr></thead><tbody id="puRows"></tbody></table></div><div id="puEmpty" class="empty" style="display:none">No matching sample records. Use the official INEC locator for the complete current register.</div><p class="mapnote">Showing verified sample entries only, not all 5,102 polling units.</p></div></section>
+<section class="page" id="reports"><div class="heading"><div><h1>Observation reports</h1><p>Administrator-only local demonstration records</p></div><button class="btn" onclick="openForm('report')">＋ New observation</button></div><div class="notice">Records are stored only in this browser using local storage. They are not uploaded to a server or shared with field agents.</div><div class="stats"><div class="stat"><div class="stathead">Total records</div><strong id="rTotal">0</strong></div><div class="stat"><div class="stathead">Awaiting review</div><strong id="rPending">0</strong></div><div class="stat"><div class="stathead">Verified</div><strong id="rVerified">0</strong></div><div class="stat"><div class="stathead">Flagged</div><strong id="rFlagged">0</strong></div></div><div class="panel"><div class="panelhead"><h3>Observation register</h3><button class="btn secondary" onclick="exportData('reports')">Export CSV</button></div><div class="tablewrap"><table><thead><tr><th>Date/time</th><th>LGA</th><th>Ward / PU</th><th>Observation</th><th>Status</th></tr></thead><tbody id="reportRows"></tbody></table></div></div></section>
+<section class="page" id="incidents"><div class="heading"><div><h1>Incident log</h1><p>Document and track reported safety or process issues</p></div><button class="btn" onclick="openForm('incident')">＋ Log incident</button></div><div class="notice">Use neutral factual descriptions. Do not enter voter identities, sensitive personal data, unverified allegations or partisan targeting information in this demo.</div><div class="panel"><div class="panelhead"><h3>Incident register</h3><button class="btn secondary" onclick="exportData('incidents')">Export CSV</button></div><div class="tablewrap"><table><thead><tr><th>Reported</th><th>LGA</th><th>Category</th><th>Description</th><th>Status</th></tr></thead><tbody id="incidentRows"></tbody></table></div></div></section>
+<section class="page" id="settings"><div class="heading"><div><h1>Project settings</h1><p>Preview configuration and data management</p></div></div><div class="panel"><h3>Workspace status</h3><p class="muted">MKA 2027 • Administrator preview • Benue State</p><p><span class="tag">Demo mode enabled</span> <span class="tag gray">No production backend</span></p><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h3>Reference sources</h3><p class="muted">INEC polling unit locator and INEC published mock exercise selected polling units. Reference summary counts are attributed to Nigeria2 directory and must be reconciled with the latest INEC register.</p><p><a href="https://www.inecnigeria.org/polling-units/" target="_blank">INEC Polling Units Directory</a></p><p><a href="https://www.inecnigeria.org/documents/uploads/2026/11/6170edfd-8b68-4134-8c00-810987ac3330-pus-for-nationwide-mock-exercise-updated-1-selected-pus.pdf" target="_blank">INEC selected polling units PDF</a></p><p><a href="https://nigeria2.com/states/benue/polling-units" target="_blank">Benue LGA summary directory (secondary source)</a></p><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><h3>Data tools</h3><p class="muted">Export the local demo records before clearing browser storage.</p><button class="btn secondary" onclick="exportData('all')">Export all demo data</button> <button class="btn secondary" onclick="if(confirm('Clear all locally saved demo records?')){localStorage.removeItem('mkaReports');localStorage.removeItem('mkaIncidents');renderRecords()}">Clear demo records</button></div></section>
+<div class="foot">MKA 2027 Election Monitor • Administrator preview • Not an official INEC system</div>
+</main></div></div>
+<div id="modal" style="display:none;position:fixed;inset:0;background:#07142699;z-index:2000;align-items:center;justify-content:center;padding:15px"><div class="panel" style="width:min(560px,100%);max-height:90vh;overflow:auto"><div class="panelhead"><h3 id="modalTitle">New record</h3><button class="btn secondary" onclick="closeForm()">Close</button></div><form id="recordForm"><div class="formgrid" id="formFields"></div><div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn" type="submit">Save demo record</button></div></form></div></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-function showPage(pageId, button) {
-
-    document.querySelectorAll('.page').forEach(page => {
-        page.classList.remove('active');
-    });
-
-    document.getElementById(pageId).classList.add('active');
-
-    document.querySelectorAll('nav button').forEach(btn => {
-        btn.classList.remove('active');
-    });
-
-    button.classList.add('active');
-}
-</script>
-
-</body>
-          </html>
-          
+const lgas=[
+['Ado',157,10,6.66,8.49],['Agatu',112,10,7.98,7.92],['Apa',124,11,7.90,7.65],['Buruku',240,13,7.72,9.20],['Gboko',475,17,7.32,9.00],['Guma',200,10,7.95,8.85],['Gwer East',189,14,7.78,8.85],['Gwer West',123,15,7.10,8.15],['Katsina-Ala',296,12,7.17,9.28],['Konshisha',254,11,7.50,8.88],['Kwande',339,15,6.85,9.45],['Logo',184,10,7.22,9.55],['Makurdi',562,11,7.73,8.54],['Obi',120,12,8.37,8.77],['Ogbadibo',142,13,7.62,7.99],['Ohimini',87,10,7.83,7.86],['Oju',204,11,6.85,8.42],['Okpokwu',147,12,7.34,7.97],['Oturkpo',280,13,7.20,8.13],['Tarka',96,10,7.38,9.03],['Ukum',272,13,7.83,9.65],['Ushongo',213,11,7.17,9.05],['Vandeikya',286,12,6.79,9.07]
+];
+const pus=[
+['Gwer East','MBABUR','JATO RCM SCHOOL II','07-07-06-004'],
+['Gwer East','MBAIASE','RCM SCHOOL ULLAM','07-07-07-001'],
+['Gwer East','MBAIASE','ULLAM MARKET SQUARE ULLAM','07-07-07-002'],
+['Gwer East','MBAIKYU','MASE I LGED SCHOOL','07-07-08-005'],
+['Gwer East','MBAIKYU','IGBOR RCM SCHOOL','07-07-08-007'],
+['Gwer East','MBAIKYAAN','TARAKU RCM SCHOOL I','07-07-09-004'],
+['Gwer East','MBAIKYAAN','TARAKU RCM SCHOOL II','07-07-09-005'],
+['Gwer East','MBALOM','AYAR MARKET SQUARE','07-07-10-002'],
+['Gwer East','MBALOM','WANDOR NKST SCHOOL','07-07-10-010'],
+['Gwer East','MBASOMBO','IKPAYONGO I MARKET SQUARE','07-07-11-002'],
+['Gwer East','MBASOMBO','IKPAYONGO II MARKET SQUARE','07-07-11-003'],
+['Kwande','MENEV','BEFORE USO MARKET SQUARE','07-11-08-011'],
+['Kwande','TONDOV I','LGEA PRIMARY SCHOOL MBAKUNU I','07-11-09-003'],
+['Kwande','TONDOV I','LGEA PRIMARY SCHOOL MBAKUNU II','07-11-09-004'],
+['Kwande','TONDOV II','LGEA PRIMARY SCHOOL KOTI','07-11-10-001'],
+['Kwande','TONDOV II','KOTI MARKET','07-11-10-002'],
+['Kwande','USAR','TYOGBENDA MARKET SQUARE','07-11-11-003'],
+['Kwande','USAR','Y-JUNCTION','07-11-11-011'],
+['Agatu','EGBA','AILA PRIMARY SCHOOL','07-02-01-001'],
+['Agatu','EGBA','AILA MARKET SQUARE','07-02-01-002'],
+['Agatu','ENUNGBA','ENUNGBA PRIMARY SCHOOL','07-02-02-001'],
+['Agatu','ENUNGBA','ENUNGBA PLAYGROUND','07-02-02-002'],
+['Gboko','MBATYU','LGEA PRI SCH TSE KUCHA','07-05-14-009'],
+['Gboko','UKPEKPE','LGEA PRI SCH AMUA','07-05-15-001'],
+['Gboko','UKPEKPE','ANDOOR MARKET SQUARE','07-05-15-015'],
+['Guma','ABINSI','LG DISPENSARY ABINSI','07-06-01-001'],
+['Guma','ABINSI','NKST OPEN SPACE ORNE','07-06-01-008'],
+['Vandeikya','MBAKY AHA','MARKET SQUARE KOTI I','07-23-07-015'],
+['Vandeikya','MBAYONGO','MARKET SQUARE TYEMIMONGO','07-23-08-003'],
+['Vandeikya','NINGEV','LGEA SCHOOL GIRGIR','07-23-09-001']
+];
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));document.getElementById('crumb').textContent=({dashboard:'Overview',map:'LGA Map & Directory',polling:'Polling Units',reports:'Observation Reports',incidents:'Incident Log',settings:'Project Settings'})[id];document.getElementById('sidebar').classList.remove('open');if(id==='map')setTimeout(()=>mapFull&&mapFull.invalidateSize(),150);if(id==='dashboard')setTimeout(()=>mapDash&&mapDash.invalidateSize(),100)}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));document.getElementById('mobilemenu').onclick=()=>document.getElementById('sidebar').classList.toggle('open');
+function lgaHTML(){return lgas.map((x,i)=>'<button class="lga-item" onclick="selectLga('+i+')"><span><b>'+x[0]+'</b><small>'+x[2]+' wards</small></span><span class="count">'+x[1]+' PU*</span></button>').join('')}
+document.getElementById('dashLgas').innerHTML=lgaHTML();document.getElementById('allLgas').innerHTML=lgaHTML();
+const filter=document.getElementById('lgaFilter');lgas.forEach(x=>filter.add(new Option(x[0],x[0])));
+let mapDash,mapFull,markers=[];
+function makeMap(id){if(!window.L)return null;const m=L.map(id).setView([7.55,8.75],7);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(m);lgas.forEach((x,i)=>{const marker=L.circleMarker([x[3],x[4]],{radius:7,weight:2,color:'#087e61',fillColor:'#19b88a',fillOpacity:.9}).addTo(m).bindPopup('<b>'+x[0]+'</b><br>'+x[2]+' wards<br>'+x[1]+' reference PUs*<br><a href="#" onclick="selectLga('+i+');return false">View LGA</a>');marker.on('click',()=>selectLga(i));markers.push(marker)});return m}
+try{mapDash=makeMap('mapdash');mapFull=makeMap('mapfull')}catch(e){document.querySelectorAll('.mapbox').forEach(el=>el.innerHTML='<div class="empty">Map needs an internet connection to load.</div>')}
+function selectLga(i){const x=lgas[i];document.getElementById('selectedTitle').textContent=x[0];document.getElementById('selectedCount').textContent=x[1]+' reference PUs*';document.getElementById('selectedDesc').innerHTML='<b>'+x[2]+' wards</b><br>Reference polling-unit count: '+x[1]+'<br><span class="muted">PU total is a directory summary, not a verified imported list. Official ward and unit-level register must be checked with INEC.</span>';document.querySelectorAll('.lga-item').forEach((el,j)=>el.classList.toggle('selected',j===i));if(mapFull){mapFull.setView([x[3],x[4]],9);markers[i].openPopup()}showPage('map')}
+function renderPUs(){const q=document.getElementById('puSearch').value.toLowerCase(),l=document.getElementById('lgaFilter').value;const rows=pus.filter(p=>(!l||p[0]===l)&&p.join(' ').toLowerCase().includes(q));document.getElementById('puRows').innerHTML=rows.map(p=>'<tr><td>'+p[0]+'</td><td>'+p[1]+'</td><td>'+p[2]+'</td><td><code>'+p[3]+'</code></td><td><span class="tag">INEC PDF sample</span></td></tr>').join('');document.getElementById('puEmpty').style.display=rows.length?'none':'block'}
+document.getElementById('puSearch').oninput=renderPUs;filter.onchange=renderPUs;document.getElementById('clearSearch').onclick=()=>{document.getElementById('puSearch').value='';filter.value='';renderPUs()};renderPUs();
+function getRecords(k){try{return JSON.parse(localStorage.getItem('mka'+k)||'[]')}catch{return []}}
+function renderRecords(){const r=getRecords('Reports'),inc=getRecords('Incidents');document.getElementById('reportCount').textContent=r.length;document.getElementById('rTotal').textContent=r.length;document.getElementById('rPending').textContent=r.filter(x=>x.status==='Pending').length;document.getElementById('rVerified').textContent=r.filter(x=>x.status==='Verified').length;document.getElementById('rFlagged').textContent=r.filter(x=>x.status==='Flagged').length;document.getElementById('reportRows').innerHTML=r.map(x=>'<tr><td>'+x.date+'</td><td>'+x.lga+'</td><td>'+x.ward+'</td><td>'+x.note+'</td><td><span class="tag gray">'+x.status+'</span></td></tr>').join('')||'<tr><td colspan="5" class="empty">No demo observations yet.</td></tr>';document.getElementById('incidentRows').innerHTML=inc.map(x=>'<tr><td>'+x.date+'</td><td>'+x.lga+'</td><td>'+x.category+'</td><td>'+x.note+'</td><td><span class="tag gray">'+x.status+'</span></td></tr>').join('')||'<tr><td colspan="5" class="empty">No demo incidents yet.</td></tr>'}
+let formType='report';function openForm(type){formType=type;document.getElementById('modalTitle').textContent=type==='report'?'New observation':'Log incident';const lgaOpts=lgas.map(x=>'<option>'+x[0]+'</option>').join('');document.getElementById('formFields').innerHTML='<label>Local government<select class="field" name="lga" required>'+lgaOpts+'</select></label>'+(type==='report'?'<label>Ward / polling unit<input class="field" name="ward" required placeholder="Ward or PU name"></label><label style="grid-column:1/-1">Observation<textarea class="field" name="note" required placeholder="Neutral factual observation"></textarea></label><label>Status<select class="field" name="status"><option>Pending</option><option>Verified</option><option>Flagged</option></select></label>':'<label>Category<select class="field" name="category"><option>Access / logistics</option><option>Safety concern</option><option>Process concern</option><option>Other</option></select></label><label style="grid-column:1/-1">Description<textarea class="field" name="note" required placeholder="Record observable facts only"></textarea></label>');document.getElementById('modal').style.display='flex'}
+function closeForm(){document.getElementById('modal').style.display='none'}document.getElementById('recordForm').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.date=new Date().toLocaleString();if(formType==='report'){const a=getRecords('Reports');a.unshift(d);localStorage.setItem('mkaReports',JSON.stringify(a))}else{d.status='Open';const a=getRecords('Incidents');a.unshift(d);localStorage.setItem('mkaIncidents',JSON.stringify(a))}closeForm();e.target.reset();renderRecords();showPage(formType==='report'?'reports':'incidents')};
+function exportData(which){const data=which==='reports'?getRecords('Reports'):which==='incidents'?getRecords('Incidents'):{reports:getRecords('Reports'),incidents:getRecords('Incidents')};const csv=Array.isArray(data)?[Object.keys(data[0]||{}).join(','),...data.map(o=>Object.values(o).map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','))].join('\n'):JSON.stringify(data,null,2);const blob=new Blob([csv],{type:Array.isArray(data)?'text/csv':'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='mka-demo-'+which+'.'+(Array.isArray(data)?'csv':'json');a.click();URL.revokeObjectURL(a.href)}
+renderRecords();
+</script></body></html>
