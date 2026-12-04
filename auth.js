@@ -299,6 +299,28 @@ async function loadLiveReports() {
           const video=document.createElement("video"); video.src=media.url; video.controls=true; video.preload="metadata"; link.append(video);
         }
         mediaWrap.append(link);
+        if(media.sha256) {
+          const verify=document.createElement("button");
+          verify.type="button"; verify.className="live-action evidence-verify";
+          verify.textContent="Verify file";
+          verify.addEventListener("click",async()=>{
+            verify.disabled=true; verify.textContent="Checking…";
+            try {
+              const response=await fetch(media.url);
+              if(!response.ok) throw new Error("Could not download the authorised evidence copy.");
+              const downloaded=await response.blob();
+              const actual=await sha256File(downloaded);
+              const matches=actual===media.sha256;
+              verify.textContent=matches?"Fingerprint matches":"Fingerprint mismatch";
+              verify.dataset.result=matches?"match":"mismatch";
+              verify.title=matches?"Downloaded bytes match the saved SHA-256 fingerprint.":"Downloaded bytes do not match the saved SHA-256 fingerprint.";
+            } catch(error) {
+              verify.textContent="Could not verify";
+              verify.title=error.message||"Verification failed";
+            } finally { verify.disabled=false; }
+          });
+          mediaWrap.append(verify);
+        }
       }
       if(mediaWrap.childNodes.length) card.append(mediaWrap);
       for(const media of evidence) {
