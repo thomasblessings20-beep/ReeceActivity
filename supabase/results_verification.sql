@@ -203,3 +203,17 @@ begin
  end if;
  return v_id;
 end $$;
+
+
+-- Record initial submissions and later review changes in an append-only audit log.
+create or replace function private.log_result_submission()
+returns trigger language plpgsql security definer set search_path=public,private,pg_temp
+as $$
+begin
+ insert into public.election_result_audit(submission_id,actor_id,event_type,new_status,reviewer_note)
+ values(new.id,new.created_by,'result_submitted',new.status,'Result figures submitted for review.');
+ return new;
+end $$;
+revoke all on function private.log_result_submission() from public,anon,authenticated;
+drop trigger if exists election_result_submission_audit on public.election_result_submissions;
+create trigger election_result_submission_audit after insert on public.election_result_submissions for each row execute function private.log_result_submission();
