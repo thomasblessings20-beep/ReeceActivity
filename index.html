@@ -362,6 +362,19 @@ footer {
 .lga-app-source{font-size:10px;color:#d9e7f3;padding:8px 12px}
 @media(max-width:520px){.lga-app-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lga-app-card{min-height:95px;padding:11px}.lga-app-card strong{font-size:13px}.lga-app-frame{height:70vh;min-height:500px}}
 
+
+/* Geographic LGA map */
+.benue-live-map{position:relative;width:100%;height:clamp(430px,66vh,680px);min-height:430px;border:1px solid #cbd5e1;border-radius:14px;overflow:hidden;background:#e8eef1;box-shadow:0 8px 24px #0f172a18}
+.benue-map-canvas{position:absolute;inset:0;z-index:1;background:#e8eef1}
+.benue-map-loading{position:absolute;z-index:600;top:12px;left:50%;transform:translateX(-50%);padding:10px 15px;border-radius:9px;background:#102a43;color:#fff;font-size:12px;box-shadow:0 4px 16px #102a4333;max-width:90%;text-align:center}
+.benue-map-loading.map-load-error{background:#8c2c2c}
+.benue-map-attribution{position:absolute;z-index:500;bottom:0;right:0;padding:4px 7px;background:#ffffffdf;color:#334155;font-size:9px}
+.benue-lga-label{background:#fff!important;border:1px solid #24506c!important;border-radius:5px!important;color:#102a43!important;font-weight:800!important;font-size:10px!important;padding:3px 5px!important;box-shadow:0 1px 5px #0f172a35!important;white-space:nowrap}
+.leaflet-tooltip.benue-lga-label:before{display:none}
+.lga-directory-frame{display:block;width:100%;height:430px;margin-top:14px;border:1px solid #d5dee8;border-radius:10px;background:#fff}
+#lgaDetail,#lgaDirectoryDetail{overflow:hidden}
+@media(max-width:700px){.benue-live-map{height:58vh;min-height:390px;border-radius:10px}.benue-lga-label{font-size:9px!important;padding:2px 3px!important}.lga-directory-frame{height:390px}}
+
 </style>
 </head>
 
@@ -1031,34 +1044,68 @@ const benueDirectoryData = [
 ["Ushongo",11,213,"https://nigeria2.com/states/benue/polling-units/476-ushongo"],
 ["Vandeikya",12,286,"https://nigeria2.com/states/benue/polling-units/348-vandeikya"]
 ];
-function mountBenueAppDirectory(oldMap){
- if(!oldMap || oldMap.dataset.appDirectory==="ready") return;
- const root=document.createElement("div");root.className="benue-app-directory";root.dataset.appDirectory="ready";
- const intro=document.createElement("p");intro.className="description";intro.textContent="Choose a Local Government Area. Its directory opens with the council wards; choose a ward there to see the polling units and INEC codes recorded under it.";
- const grid=document.createElement("div");grid.className="lga-app-grid";
- const panel=document.createElement("section");panel.className="lga-app-panel";panel.hidden=true;
- const toolbar=document.createElement("div");toolbar.className="lga-app-toolbar";
- const label=document.createElement("strong");label.textContent="Selected LGA directory";
- const close=document.createElement("button");close.type="button";close.textContent="← Back to all LGAs";
- close.addEventListener("click",()=>{panel.hidden=true;grid.hidden=false;});
- const open=document.createElement("a");open.target="_blank";open.rel="noopener";open.textContent="Open in new tab ↗";
- toolbar.append(label,close,open);
- const frame=document.createElement("iframe");frame.className="lga-app-frame";frame.loading="lazy";frame.title="Benue council ward and polling unit directory";
- const note=document.createElement("p");note.className="lga-app-source";note.textContent="Directory data: Nigeria 2.0, which states that its register is sourced from INEC's IReV data and is licensed CC BY 4.0. Confirm current polling-unit assignments with INEC before operational use.";
- panel.append(toolbar,frame,note);
- benueDirectoryData.forEach(([name,wards,pus,url])=>{
-  const b=document.createElement("button");b.type="button";b.className="lga-app-card";
-  const strong=document.createElement("strong");strong.textContent=name+" LGA";
-  const meta=document.createElement("span");meta.textContent=wards+" wards · "+pus.toLocaleString()+" polling units";
-  b.append(strong,meta);
-  b.addEventListener("click",()=>{label.textContent=name+" LGA · "+wards+" wards · "+pus.toLocaleString()+" polling units";open.href=url;frame.src=url;panel.hidden=false;grid.hidden=true;});
-  grid.append(b);
+
+/* Real geographic Benue LGA map using open administrative boundaries and OpenStreetMap tiles. */
+let benueLeafletPromise=null, benueGeoJSONPromise=null;
+function loadBenueLeaflet(){
+ if(window.L) return Promise.resolve(window.L);
+ if(benueLeafletPromise) return benueLeafletPromise;
+ benueLeafletPromise=new Promise((resolve,reject)=>{
+  if(!document.querySelector('link[data-leaflet-css]')){
+   const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';css.dataset.leafletCss='1';document.head.appendChild(css);
+  }
+  const script=document.createElement('script');script.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';script.onload=()=>resolve(window.L);script.onerror=()=>reject(new Error('Map library could not be loaded'));document.head.appendChild(script);
  });
- root.append(intro,grid,panel);
- oldMap.replaceWith(root);
+ return benueLeafletPromise;
 }
-document.addEventListener("DOMContentLoaded",function(){
- document.querySelectorAll("#benueMap,#lgaDirectory").forEach(mountBenueAppDirectory);
+function loadBenueBoundaries(){
+ if(benueGeoJSONPromise) return benueGeoJSONPromise;
+ const url='https://www.geoboundaries.org/data/snapshots/1c423398df24ddf6e730b116567d2181c9782778d0459c3f3b76ca2f9f12b6bc/gbOpen/NGA/ADM2/geoBoundaries-NGA-ADM2_simplified.geojson';
+ benueGeoJSONPromise=fetch(url).then(r=>{if(!r.ok)throw new Error('Boundary data unavailable');return r.json();});
+ return benueGeoJSONPromise;
+}
+function mountBenueAppDirectory(oldMap){
+ if(!oldMap || oldMap.dataset.appDirectory==='ready') return;
+ oldMap.dataset.appDirectory='ready';
+ const host=document.createElement('div');host.className='benue-live-map';host.innerHTML='<div class="benue-map-canvas" role="application" aria-label="Interactive geographic map showing Benue State local government boundaries"></div><div class="benue-map-loading">Loading Benue geographic map…</div><div class="benue-map-attribution">Map tiles © OpenStreetMap contributors · LGA boundaries: geoBoundaries (CC BY 4.0)</div>';
+ oldMap.replaceWith(host);
+ const mapNode=host.querySelector('.benue-map-canvas');
+ const loading=host.querySelector('.benue-map-loading');
+ const names=new Set(benueDirectoryData.map(x=>x[0].toLowerCase().replace(/[^a-z]/g,'')));
+ const findInfo=name=>benueDirectoryData.find(x=>x[0].toLowerCase().replace(/[^a-z]/g,'')===name.toLowerCase().replace(/[^a-z]/g,''));
+ function showLGA(name){
+  const info=findInfo(name);if(!info)return;
+  const [lga,wards,pus,url]=info;
+  const detailHTML='<span class="eyebrow">SELECTED LOCAL GOVERNMENT</span><h4>'+lga+' LGA</h4><p><strong>'+wards+' wards</strong> · <strong>'+pus.toLocaleString()+' polling units</strong></p><p>Select the council ward in the directory below to view its polling units.</p><a class="pu-link" href="'+url+'" target="_blank" rel="noopener">Open '+lga+' ward & polling-unit directory ↗</a><iframe class="lga-directory-frame" loading="lazy" title="'+lga+' wards and polling units" src="'+url+'"></iframe><p class="map-note">Directory source: Nigeria 2.0. Confirm operational assignments with the official INEC locator before use.</p>';
+  ['lgaDetail','lgaDirectoryDetail'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=detailHTML;});
+  const title=document.getElementById('lgaPageTitle');if(title)title.textContent=lga+' LGA · '+wards+' wards · '+pus.toLocaleString()+' polling units';
+ }
+ Promise.all([loadBenueLeaflet(),loadBenueBoundaries()]).then(([L,data])=>{
+  const map=L.map(mapNode,{scrollWheelZoom:false,zoomControl:true}).setView([7.75,8.75],8);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap contributors'}).addTo(map);
+  const features=(data.features||[]).filter(f=>{
+   const p=f.properties||{};const n=String(p.shapeName||p.shapeName_en||p.NAME_2||p.name||'').toLowerCase().replace(/[^a-z]/g,'');
+   return names.has(n);
+  });
+  if(!features.length) throw new Error('Benue LGA boundary names did not match the source data');
+  const layer=L.geoJSON({type:'FeatureCollection',features},{style:()=>({color:'#174b72',weight:2,opacity:1,fillColor:'#28a7a0',fillOpacity:.34}),onEachFeature:(feature,polygon)=>{
+   const p=feature.properties||{};const name=p.shapeName||p.shapeName_en||p.NAME_2||p.name;
+   polygon.bindTooltip(name,{permanent:true,direction:'center',className:'benue-lga-label'});polygon.bindPopup('<strong>'+name+' LGA</strong><br>Tap the area to open its ward and polling-unit directory.');
+   polygon.on('mouseover',()=>polygon.setStyle({weight:3,fillOpacity:.58,fillColor:'#f4b942'}));
+   polygon.on('mouseout',()=>polygon.setStyle({weight:2,fillOpacity:.34,fillColor:'#28a7a0'}));
+   polygon.on('click',()=>showLGA(name));
+  }}).addTo(map);
+  map.fitBounds(layer.getBounds(),{padding:[18,18]});
+  loading.remove();
+  setTimeout(()=>map.invalidateSize(),250);
+ }).catch(err=>{
+  loading.textContent='The live map could not load. Check your internet connection and refresh this page.';
+  loading.classList.add('map-load-error');
+  console.error('Benue map:',err);
+ });
+}
+document.addEventListener('DOMContentLoaded',function(){
+ document.querySelectorAll('#benueMap,#lgaDirectory').forEach(mountBenueAppDirectory);
 });
 
 function updateCountdown() {
