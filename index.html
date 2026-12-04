@@ -277,6 +277,36 @@ footer {
     .lga-pin{padding:6px 5px!important;font-size:8px!important;max-width:31%}
 }
 
+
+/* Live reporting and evidence */
+.live-report-shell{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(0,1.4fr);gap:16px;align-items:start}
+.live-report-form{background:#fff;border:1px solid #dfe7ef;border-radius:14px;padding:16px}
+.live-report-form label{display:block;font-size:12px;font-weight:700;color:#34465d;margin:12px 0 6px}
+.live-report-form input,.live-report-form select,.live-report-form textarea,.live-filter{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#172338;font:inherit;font-size:13px}
+.live-report-form textarea{min-height:110px;resize:vertical}
+.live-report-form button,.live-action{border:0;background:#137f69;color:#fff;padding:11px 15px;border-radius:8px;font-weight:800;cursor:pointer}
+.live-report-form button{margin-top:14px;width:100%}
+.live-report-form button:disabled{opacity:.6;cursor:wait}
+.live-feed{min-width:0}
+.live-feed-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.live-feed-list{display:grid;gap:12px}
+.live-report-card{background:#fff;border:1px solid #dfe7ef;border-radius:13px;padding:14px;overflow:hidden}
+.live-report-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.live-report-card h4{font-size:15px;color:#17304b;margin:5px 0}
+.live-report-meta{font-size:11px;color:#6b7b8c;line-height:1.6}
+.live-report-body{font-size:13px;color:#42536a;line-height:1.55;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.live-status{display:inline-block;padding:5px 8px;border-radius:20px;background:#edf3f8;color:#42536a;font-size:10px;font-weight:800;text-transform:uppercase}
+.live-status.verified{background:#e4f6ed;color:#08734e}
+.live-status.disputed{background:#fff0ed;color:#a13b2c}
+.live-status.under_review{background:#fff5db;color:#8b6210}
+.live-media{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.live-media img,.live-media video{width:100%;max-height:230px;object-fit:contain;background:#101827;border-radius:8px}
+.live-report-admin{margin-top:10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.live-report-admin select{padding:7px;border:1px solid #cbd5e1;border-radius:7px;background:#fff}
+.live-empty{padding:24px 14px;text-align:center;background:#fff;border:1px dashed #cbd5e1;border-radius:12px;color:#68768a;font-size:13px}
+.live-privacy{font-size:11px;color:#64748b;line-height:1.5;margin-top:9px}
+@media(max-width:760px){.live-report-shell{grid-template-columns:1fr}.live-report-top{flex-direction:column}}
+
 </style>
 </head>
 
@@ -317,6 +347,10 @@ footer {
 
     <button onclick="showPage('reports',this)">
         Reports
+    </button>
+
+    <button id="liveReportsNav" onclick="showPage('live-reports',this)">
+        Live Reports
     </button>
 
     <button onclick="showPage('incidents',this)">
@@ -376,9 +410,15 @@ footer {
 
         <div class="card">
             <p>Reports Received</p>
-            <h3>0</h3>
+            <h3 id="dashboardLiveReportCount">0</h3>
         </div>
 
+    </div>
+
+    <div class="section">
+        <h3>Live Election Reporting</h3>
+        <p class="description">Agents can send field observations with photos and video evidence. Authorised administrators can monitor incoming reports as they arrive.</p>
+        <button class="live-action" onclick="showPage('live-reports',document.getElementById('liveReportsNav'))">Open Live Reports</button>
     </div>
 
     <div class="section map-section">
@@ -558,6 +598,54 @@ footer {
         <div class="item">Verified reports: 0</div>
     </div>
 
+</div>
+
+
+<!-- LIVE REPORTS -->
+<div id="live-reports" class="page">
+    <h2>Live Election Reports</h2>
+    <p class="description">Field agents submit time-stamped observations from their assigned polling units. New reports appear here automatically while this page is open.</p>
+    <div class="notice">Reports are field observations, not official election results. Every submission is marked as unverified until reviewed. Photos and videos are private and visible only to authorised accounts.</div>
+    <div id="liveReportAccess" class="section">Sign in with an authorised agent or administrator account to submit or view live reports.</div>
+    <div class="live-report-shell">
+        <form id="liveReportForm" class="live-report-form" hidden>
+            <h3>Submit a field report</h3>
+            <label for="liveLga">Local Government Area</label>
+            <select id="liveLga" required>
+                <option value="">Choose LGA</option>
+                <option>Ado</option><option>Agatu</option><option>Apa</option><option>Buruku</option><option>Gboko</option><option>Guma</option><option>Gwer East</option><option>Gwer West</option><option>Katsina-Ala</option><option>Konshisha</option><option>Kwande</option><option>Logo</option><option>Makurdi</option><option>Obi</option><option>Ogbadibo</option><option>Ohimini</option><option>Oju</option><option>Okpokwu</option><option>Otukpo</option><option>Tarka</option><option>Ukum</option><option>Ushongo</option><option>Vandeikya</option>
+            </select>
+            <label for="liveWard">Ward</label>
+            <input id="liveWard" required maxlength="120" placeholder="Enter ward name">
+            <label for="livePollingUnit">Polling unit / location</label>
+            <input id="livePollingUnit" required maxlength="180" placeholder="Enter polling unit name">
+            <label for="livePollingCode">INEC polling-unit code (if known)</label>
+            <input id="livePollingCode" maxlength="60" placeholder="Optional code">
+            <label for="liveReportType">Report category</label>
+            <select id="liveReportType" required>
+                <option value="opening">Polling unit opening</option><option value="accreditation">Voter accreditation</option><option value="voting">Voting process</option><option value="counting">Vote counting</option><option value="results">Result / result-sheet observation</option><option value="incident">Incident / disruption</option><option value="other">Other observation</option>
+            </select>
+            <label for="liveReportTitle">Report title</label>
+            <input id="liveReportTitle" required maxlength="160" placeholder="Short, factual headline">
+            <label for="liveReportDetails">What did you observe?</label>
+            <textarea id="liveReportDetails" required maxlength="5000" placeholder="Describe what you personally observed. Separate confirmed facts from allegations or hearsay."></textarea>
+            <label for="liveReportMedia">Attach photos or videos (up to 5 files, 50 MB each)</label>
+            <input id="liveReportMedia" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple>
+            <p class="live-privacy">Avoid uploading images of voters' faces, ballot choices, identity documents, or private information unless there is a lawful and necessary reason. Do not put anyone at risk.</p>
+            <button id="liveReportSubmit" type="submit">Send live report</button>
+            <p id="liveReportFormStatus" class="live-report-meta" role="status" aria-live="polite"></p>
+        </form>
+        <section class="live-feed">
+            <div class="live-feed-head">
+                <h3>Incoming field reports</h3>
+                <select id="liveReportLgaFilter" class="live-filter" style="max-width:190px">
+                    <option value="">All visible LGAs</option>
+                    <option>Ado</option><option>Agatu</option><option>Apa</option><option>Buruku</option><option>Gboko</option><option>Guma</option><option>Gwer East</option><option>Gwer West</option><option>Katsina-Ala</option><option>Konshisha</option><option>Kwande</option><option>Logo</option><option>Makurdi</option><option>Obi</option><option>Ogbadibo</option><option>Ohimini</option><option>Oju</option><option>Okpokwu</option><option>Otukpo</option><option>Tarka</option><option>Ukum</option><option>Ushongo</option><option>Vandeikya</option>
+                </select>
+            </div>
+            <div id="liveReportFeed" class="live-feed-list"><div class="live-empty">Sign in to load reports.</div></div>
+        </section>
+    </div>
 </div>
 
 <!-- CANDIDATES -->
