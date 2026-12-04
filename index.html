@@ -568,6 +568,21 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
 .incident-severity-wrap{padding:10px 12px;margin:8px 0;border:1px solid #f1c9b8;border-radius:9px;background:#fff6f1}.incident-severity-wrap label{display:block;font-size:12px;font-weight:700;color:#7d392d}.incident-severity-wrap select{width:100%;margin-top:6px;padding:10px;border:1px solid #e4b7a8;border-radius:8px;background:#fff}
 @media(max-width:620px){.incident-case-admin{grid-template-columns:1fr}.incident-case-admin textarea,.incident-case-admin button{grid-column:1}}
 
+
+/* Operations analytics */
+#analytics-centre.page.active{border-top-color:#287d9a;background:linear-gradient(145deg,#eef8ff,#f2f8f3 52%,#f8f2ff)!important}
+.analytics-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.analytics-kpis .card{background:linear-gradient(145deg,#fff,#eef7ff);border:1px solid #d4e5f2}
+.analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.analytics-panel{margin:0;background:linear-gradient(145deg,#fff,#f8fbff);border:1px solid #dce7f1;min-width:0}
+.analytics-panel h3{color:#244b67}.analytics-bars{display:grid;gap:11px;margin-top:12px}
+.analytics-bar-row{display:grid;grid-template-columns:minmax(90px,130px) minmax(50px,1fr) 34px;gap:8px;align-items:center}
+.analytics-bar-label{font-size:11px;color:#52677b;overflow-wrap:anywhere}.analytics-bar-track{height:10px;border-radius:20px;background:#e8eff5;overflow:hidden}
+.analytics-bar-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#248a85,#397fc1);min-width:0}
+.analytics-bar-value{text-align:right;font-size:11px;font-weight:800;color:#244b67;font-variant-numeric:tabular-nums}
+.analytics-empty{font-size:12px;color:#718096;padding:12px 0}.analytics-note p{font-size:12px;line-height:1.65;color:#60748a;margin:8px 0}
+@media(max-width:700px){.analytics-grid{grid-template-columns:1fr}.analytics-bar-row{grid-template-columns:95px minmax(45px,1fr) 30px}}
+
 </style>
 </head>
 
@@ -610,6 +625,7 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
         Reports
     </button>
 
+    <button onclick="showPage('analytics-centre',this)">Analytics</button>
     <button onclick="showPage('incident-centre',this)">Incident Response</button>
     <button onclick="showPage('results-centre',this)">Results Verification</button>
 
@@ -864,6 +880,21 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
 </div>
 
 
+<!-- OPERATIONS ANALYTICS -->
+<div id="analytics-centre" class="page">
+ <h2>Election Operations Analytics</h2>
+ <p class="description">A role-scoped overview of field reporting, incidents and result-review progress. Figures reflect records your signed-in account is permitted to view.</p>
+ <div class="analytics-toolbar"><span id="analyticsUpdatedAt" class="live-report-meta">Waiting for data…</span><button id="refreshAnalytics" type="button" class="live-action">Refresh analytics</button></div>
+ <div class="cards analytics-kpis"><div class="card"><p>Field reports</p><h3 id="analyticsReportTotal">—</h3></div><div class="card"><p>Open incidents</p><h3 id="analyticsOpenIncidents">—</h3></div><div class="card"><p>Result submissions</p><h3 id="analyticsResultTotal">—</h3></div><div class="card"><p>Verified results</p><h3 id="analyticsVerifiedResults">—</h3></div></div>
+ <div class="analytics-grid">
+  <section class="section analytics-panel"><h3>Reports by local government</h3><div id="analyticsLgaBars" class="analytics-bars"></div></section>
+  <section class="section analytics-panel"><h3>Reports by category</h3><div id="analyticsCategoryBars" class="analytics-bars"></div></section>
+  <section class="section analytics-panel"><h3>Daily reporting activity · 7 days</h3><div id="analyticsDailyBars" class="analytics-bars"></div></section>
+  <section class="section analytics-panel"><h3>Incident response status</h3><div id="analyticsIncidentBars" class="analytics-bars"></div></section>
+  <section class="section analytics-panel"><h3>Result review status</h3><div id="analyticsResultBars" class="analytics-bars"></div></section>
+  <section class="section analytics-panel analytics-note"><h3>How to read these figures</h3><p>These are operational monitoring counts, not a measure of voter preference or an official election result. A higher report count does not prove a problem occurred. Result figures remain unverified until an authorised review is completed.</p><p id="analyticsCoverageNote">Charts use the latest accessible records returned for your account.</p></section>
+ </div>
+</div>
 <!-- INCIDENT ESCALATION CENTRE -->
 <div id="incident-centre" class="page">
  <h2>Incident Escalation & Emergency Response</h2>
