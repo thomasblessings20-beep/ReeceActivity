@@ -27,6 +27,7 @@ async function loadProfile(user) {
   await restoreReportDraft();
   await loadDashboardMetrics();
   await loadLiveReports();
+  await loadResultCentre();
   configureLiveLocationAccess();
   startLiveUpdates();
 }
@@ -399,6 +400,7 @@ function startLiveUpdates() {
   liveChannel=supabase.channel("live-election-reports")
     .on("postgres_changes",{event:"*",schema:"public",table:"election_reports"},()=>loadLiveReports())
     .on("postgres_changes",{event:"*",schema:"public",table:"live_agent_locations"},()=>loadLiveLocations())
+    .on("postgres_changes",{event:"*",schema:"public",table:"election_result_submissions"},()=>loadResultCentre())
     .subscribe();
 }
 
@@ -575,6 +577,160 @@ el("liveReportForm")?.addEventListener("submit",async event=>{
   } catch(error) {
     status.textContent=(reportId?"Report saved, but an additional step failed: ":"Report was not submitted: ")+(error.message||"Please try again.");
   } finally { button.disabled=false; }
+});
+
+
+const resultParties=[
+ ["A","Egbe Benson Ijachi"],["ADC","Hembe Iorwase Herman"],["ADP","Nyibiam Kwaghshir"],["APC","Alia Hyacinth Iormem"],["APM","Adagba D. Iorhen"],["APP","Ujah Mercy Engole"],["DLA","Ochenehi Dominic"],["LP","Byuan Mathias Terwase"],["NDC","Shija Terhemba"],["NDP","Ochigbo Matthew Sunday"],["NRM","Wombo Terese Paul"],["PDP","Aondoakaa Michael Kaase"],["PRP","Chenge Roseline Ada"],["SDP","Hon Sebastine Tartenger"],["ZLP","Ogbe Simon Ocheme"]
+];
+function buildResultPartyInputs(){
+ const host=el("resultPartyTallies");if(!host||host.dataset.ready)return;
+ host.dataset.ready="1";
+ resultParties.forEach(([code,name])=>{
+  const row=document.createElement("div");row.className="result-party-row";
+  const label=makeText("label","",code+" · "+name);
+  const input=document.createElement("input");input.type="number";input.min="0";input.step="1";input.value="0";input.dataset.partyCode=code;input.dataset.candidateName=name;input.setAttribute("aria-label",code+" votes");
+  row.append(label,input);host.append(row);
+ });
+}
+function resultNumbers(){
+ return {accredited:Number(el("resultAccredited")?.value),valid:Number(el("resultValid")?.value),rejected:Number(el("resultRejected")?.value),cast:Number(el("resultCast")?.value)};
+}
+function checkResultArithmetic(){
+ const node=el("resultMathCheck");if(!node)return false;
+ const n=resultNumbers();
+ const tallySum=Array.from(document.querySelectorAll("#resultPartyTallies input")).reduce((sum,input)=>sum+Number(input.value||0),0);
+ const fields=[n.accredited,n.valid,n.rejected,n.cast];
+ const complete=fields.every(Number.isSafeInteger)&&fields.every(x=>x>=0);
+ const balanced=complete&&n.valid+n.rejected===n.cast&&n.cast<=n.accredited&&tallySum===n.valid;
+ if(!complete){node.className="result-math-check invalid";node.textContent="Enter whole-number figures in all four totals.";return false;}
+ if(n.cast>n.accredited){node.className="result-math-check invalid";node.textContent="Total votes cast cannot exceed accredited voters.";return false;}
+ if(n.valid+n.rejected!==n.cast){node.className="result-math-check invalid";node.textContent="Valid votes + rejected ballots must equal total votes cast.";return false;}
+ if(tallySum!==n.valid){node.className="result-math-check invalid";node.textContent="Party vote entries total "+tallySum.toLocaleString()+"; they must equal total valid votes ("+n.valid.toLocaleString()+").";return false;}
+ node.className="result-math-check valid";node.textContent="Arithmetic check passed · "+tallySum.toLocaleString()+" party votes = total valid votes. This checks arithmetic only, not authenticity.";return true;
+}
+["resultAccredited","resultValid","resultRejected","resultCast"].forEach(id=>el(id)?.addEventListener("input",checkResultArithmetic));
+el("resultPartyTallies")?.addEventListener("input",checkResultArithmetic);
+function resultStatusLabel(value){return String(value||"submitted").replace("_"," ");}
+async function loadResultCentre(){
+ const feed=el("resultSubmissionFeed");if(!feed)return;
+ buildResultPartyInputs();
+ const role=activeProfile?.role;
+ el("resultSubmissionForm").hidden=!(role==="agent"||role==="admin");
+ el("resultCentreAccess").textContent=!role
+  ?"Sign in as an authorised agent, sub-manager or administrator to access result submissions."
+  :role==="admin"?"Administrator access: view all visible result submissions and record review decisions."
+  :role==="sub_manager"?"Team access: view submissions from agents assigned to you."
+  :"Agent access: submit and review your own result submissions.";
+ if(!role){feed.replaceChildren(makeText("div","live-empty","Sign in to view result submissions."));return;}
+ let query=supabase.from("election_result_submissions").select("*").order("created_at",{ascending:false}).limit(100);
+ const statusFilter=el("resultStatusFilter")?.value,lgaFilter=el("resultLgaFilter")?.value;
+ if(statusFilter)query=query.eq("status",statusFilter);if(lgaFilter)query=query.eq("lga",lgaFilter);
+ const {data:rows,error}=await query;
+ if(error){feed.replaceChildren(makeText("div","live-empty","Could not load result submissions: "+error.message));return;}
+ const allRows=rows||[];
+ const {count:total}=await supabase.from("election_result_submissions").select("id",{count:"exact",head:true});
+ if(el("resultTotalCount"))el("resultTotalCount").textContent=String(total??allRows.length);
+ if(el("resultPendingCount"))el("resultPendingCount").textContent=String(allRows.filter(x=>["submitted","under_review"].includes(x.status)).length);
+ if(el("resultVerifiedCount"))el("resultVerifiedCount").textContent=String(allRows.filter(x=>x.status==="verified").length);
+ if(el("resultDisputedCount"))el("resultDisputedCount").textContent=String(allRows.filter(x=>x.status==="disputed").length);
+ if(!allRows.length){feed.replaceChildren(makeText("div","live-empty","No result submissions match this view yet."));return;}
+ const ids=allRows.map(x=>x.id);
+ const [talliesRes,evidenceRes,auditRes]=await Promise.all([
+  supabase.from("election_result_tallies").select("*").in("submission_id",ids),
+  supabase.from("election_result_evidence").select("*").in("submission_id",ids),
+  supabase.from("election_result_audit").select("*").in("submission_id",ids).order("created_at",{ascending:true})
+ ]);
+ const tallyMap=new Map(),evidenceMap=new Map(),auditMap=new Map();
+ (talliesRes.data||[]).forEach(x=>{if(!tallyMap.has(x.submission_id))tallyMap.set(x.submission_id,[]);tallyMap.get(x.submission_id).push(x);});
+ (evidenceRes.data||[]).forEach(x=>evidenceMap.set(x.submission_id,x));
+ (auditRes.data||[]).forEach(x=>{if(!auditMap.has(x.submission_id))auditMap.set(x.submission_id,[]);auditMap.get(x.submission_id).push(x);});
+ const fragment=document.createDocumentFragment();
+ for(const row of allRows){
+  const card=document.createElement("article");card.className="result-submission-card";
+  const top=document.createElement("div");top.className="live-report-top";
+  const heading=document.createElement("div");
+  heading.append(makeText("div","live-report-meta",row.lga+" LGA · "+row.ward+" Ward"));
+  heading.append(makeText("h4","",row.polling_unit_name+(row.polling_unit_code?" · "+row.polling_unit_code:"")));
+  heading.append(makeText("div","live-report-meta","Submitted "+new Date(row.created_at).toLocaleString()));
+  top.append(heading,makeText("span","live-status "+row.status,resultStatusLabel(row.status)));card.append(top);
+  const nums=document.createElement("div");nums.className="result-number-grid";
+  [["Accredited voters",row.accredited_voters],["Valid votes",row.total_valid_votes],["Rejected ballots",row.rejected_ballots],["Total votes cast",row.total_votes_cast]].forEach(([label,value])=>{
+   const box=document.createElement("div");box.append(makeText("strong","",Number(value).toLocaleString()),makeText("span","",label));nums.append(box);
+  });card.append(nums);
+  const tallyList=document.createElement("div");tallyList.className="result-tally-list";
+  (tallyMap.get(row.id)||[]).sort((a,b)=>a.party_code.localeCompare(b.party_code)).forEach(t=>{
+   const line=document.createElement("div");line.append(makeText("span","",t.party_code+" · "+t.candidate_name),makeText("strong","",Number(t.votes).toLocaleString()));tallyList.append(line);
+  });
+  if(tallyList.childNodes.length)card.append(tallyList);
+  if(row.observer_note)card.append(makeText("p","live-report-body",row.observer_note));
+  const evidence=evidenceMap.get(row.id);
+  if(evidence){
+   const {data:urlData}=await supabase.storage.from("election-evidence").createSignedUrl(evidence.storage_path,3600);
+   if(urlData?.signedUrl){const link=document.createElement("a");link.className="result-evidence-link";link.href=urlData.signedUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open attached result-sheet evidence";card.append(link);}
+   if(evidence.sha256)card.append(makeText("div","result-audit-line","SHA-256: "+evidence.sha256+" · "+(Number(evidence.byte_size||0)/1024/1024).toFixed(2)+" MB"));
+  }
+  const history=auditMap.get(row.id)||[];
+  history.forEach(ev=>card.append(makeText("div","result-audit-line","Review "+resultStatusLabel(ev.previous_status)+" → "+resultStatusLabel(ev.new_status)+" · "+new Date(ev.created_at).toLocaleString()+(ev.reviewer_note?" · "+ev.reviewer_note:""))));
+  if(row.reviewer_note)card.append(makeText("p","report-review-note","Reviewer note: "+row.reviewer_note));
+  if(role==="admin"&&row.status!=="verified"&&row.status!=="disputed"){
+   const tools=document.createElement("div");tools.className="result-review-tools";
+   const select=document.createElement("select");[["under_review","Under review"],["verified","Verified"],["disputed","Disputed"]].forEach(([v,l])=>select.add(new Option(l,v)));select.value=row.status==="under_review"?"under_review":"under_review";
+   const note=document.createElement("textarea");note.rows=2;note.maxLength=2000;note.placeholder="Reviewer note required for every decision";
+   const save=document.createElement("button");save.type="button";save.className="live-action";save.textContent="Save review decision";
+   save.addEventListener("click",async()=>{
+    if(!note.value.trim()){alert("Please enter a reviewer note.");note.focus();return;}
+    if(select.value===row.status){alert("Choose a different review status.");return;}
+    save.disabled=true;
+    const {error:updateError}=await supabase.from("election_result_submissions").update({status:select.value,reviewer_note:note.value.trim(),reviewed_by:activeProfile.id,reviewed_at:new Date().toISOString()}).eq("id",row.id);
+    save.disabled=false;
+    if(updateError)alert("Could not save review decision: "+updateError.message);else await loadResultCentre();
+   });
+   tools.append(select,note,save);card.append(tools);
+  }
+  fragment.append(card);
+ }
+ feed.replaceChildren(fragment);
+}
+el("resultStatusFilter")?.addEventListener("change",loadResultCentre);
+el("resultLgaFilter")?.addEventListener("change",loadResultCentre);
+el("resultSubmissionForm")?.addEventListener("submit",async event=>{
+ event.preventDefault();
+ const status=el("resultFormStatus"),button=el("resultSubmitButton");
+ if(!activeProfile||!["agent","admin"].includes(activeProfile.role)){status.textContent="Only authorised agents and administrators can submit results.";return;}
+ if(!checkResultArithmetic()){status.textContent="Please correct the arithmetic before submitting.";return;}
+ const file=el("resultEvidenceFile").files?.[0]||null;
+ if(file&&(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>15*1024*1024)){status.textContent="Choose a JPG, PNG or WEBP image no larger than 15 MB.";return;}
+ const n=resultNumbers();
+ const tallies=Array.from(document.querySelectorAll("#resultPartyTallies input")).map(input=>({party_code:input.dataset.partyCode,candidate_name:input.dataset.candidateName,votes:Number(input.value||0)})).filter(x=>x.votes>0);
+ button.disabled=true;status.textContent="Preparing secure submission…";
+ let uploadedPath=null;
+ try{
+  let evidence=null;
+  if(file){
+   const fingerprint=await sha256File(file);
+   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-90);
+   uploadedPath=activeProfile.id+"/results/"+(crypto.randomUUID?crypto.randomUUID():String(Date.now()))+"-"+safeName;
+   const {error:uploadError}=await supabase.storage.from("election-evidence").upload(uploadedPath,file,{contentType:file.type,upsert:false});
+   if(uploadError)throw uploadError;
+   evidence={storage_path:uploadedPath,original_name:file.name,mime_type:file.type,byte_size:file.size,sha256:fingerprint};
+  }
+  const {data:submissionId,error}=await supabase.rpc("submit_election_result",{
+   p_lga:el("resultLga").value,p_ward:el("resultWard").value.trim(),p_polling_unit_name:el("resultPollingUnit").value.trim(),
+   p_polling_unit_code:el("resultPollingCode").value.trim()||null,p_accredited_voters:n.accredited,
+   p_total_valid_votes:n.valid,p_rejected_ballots:n.rejected,p_total_votes_cast:n.cast,
+   p_observer_note:el("resultObserverNote").value.trim()||null,p_tallies:tallies,p_evidence:evidence
+  });
+  if(error)throw error;
+  el("resultSubmissionForm").reset();
+  document.querySelectorAll("#resultPartyTallies input").forEach(input=>input.value="0");
+  checkResultArithmetic();
+  status.textContent="Result submitted successfully for independent review · Reference "+submissionId;
+  await loadResultCentre();
+ }catch(error){
+  if(uploadedPath)await supabase.storage.from("election-evidence").remove([uploadedPath]);
+  status.textContent="Result was not submitted: "+(error.message||"Please try again.");
+ }finally{button.disabled=false;}
 });
 
 el("newUserRole").addEventListener("change",()=>{
