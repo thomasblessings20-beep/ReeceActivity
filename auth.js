@@ -158,7 +158,7 @@ function parsePollingUnitCsv(source,sourceLabel){
    else quoted=!quoted;
   }else if(ch===","&&!quoted){row.push(field);field="";}
   else if((ch.charCodeAt(0)===10||ch.charCodeAt(0)===13)&&!quoted){
-   if(ch==="\\r"&&source.charCodeAt(i+1)===10)i++;
+   if(ch.charCodeAt(0)===13&&source.charCodeAt(i+1)===10)i++;
    row.push(field);field="";
    if(row.some(x=>String(x).trim()))matrix.push(row);
    row=[];
