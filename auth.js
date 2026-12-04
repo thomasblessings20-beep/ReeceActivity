@@ -26,12 +26,69 @@ async function loadProfile(user) {
   await renderAccountTools();
   await restoreReportDraft();
   await loadDashboardMetrics();
+  await loadCommandCentre();
   await loadLiveReports();
   await loadResultCentre();
   await loadIncidentCentre();
   await loadOperationsAnalytics();
   configureLiveLocationAccess();
   startLiveUpdates();
+}
+
+
+function commandRow(hostId,title,detail,chipText,chipClass=""){
+ const host=el(hostId);if(!host)return;
+ const row=document.createElement("div");row.className="command-row";
+ const copy=document.createElement("div");copy.append(makeText("strong","",title),makeText("small","",detail));
+ row.append(copy,makeText("span","command-chip "+chipClass,chipText));host.append(row);
+}
+function commandMessage(hostId,message){
+ const host=el(hostId);if(host)host.replaceChildren(makeText("p","",message));
+}
+async function loadCommandCentre(){
+ if(!el("commandLatestReports"))return;
+ if(!activeProfile){
+  ["commandReportCount","commandIncidentCount","commandCriticalCount","commandPendingResults","commandVerifiedResults"].forEach(id=>{if(el(id))el(id).textContent="—";});
+  ["commandLatestReports","commandIncidentWatch","commandResultWatch","commandAgentLocations"].forEach(id=>commandMessage(id,"Sign in to view role-restricted operational data."));
+  if(el("commandCentreUpdated"))el("commandCentreUpdated").textContent="Sign in required";
+  return;
+ }
+ const [reportsCount,incidentsCount,criticalCount,pendingCount,verifiedCount,reports,incidents,results]=await Promise.all([
+  supabase.from("election_reports").select("id",{count:"exact",head:true}),
+  supabase.from("incident_cases").select("id",{count:"exact",head:true}).in("status",["open","acknowledged","investigating"]),
+  supabase.from("incident_cases").select("id",{count:"exact",head:true}).eq("severity","critical").not("status","in",'("resolved","closed")'),
+  supabase.from("election_result_submissions").select("id",{count:"exact",head:true}).in("status",["submitted","under_review"]),
+  supabase.from("election_result_submissions").select("id",{count:"exact",head:true}).eq("status","verified"),
+  supabase.from("election_reports").select("id,title,lga,ward,polling_unit_name,report_type,status,created_at").order("created_at",{ascending:false}).limit(5),
+  supabase.from("incident_cases").select("id,severity,status,created_at,report_id").order("created_at",{ascending:false}).limit(5),
+  supabase.from("election_result_submissions").select("id,lga,ward,polling_unit_name,status,created_at").order("created_at",{ascending:false}).limit(5)
+ ]);
+ const setCount=(id,res)=>{if(el(id))el(id).textContent=res.error?"—":Number(res.count||0).toLocaleString();};
+ setCount("commandReportCount",reportsCount);setCount("commandIncidentCount",incidentsCount);
+ setCount("commandPendingResults",pendingCount);setCount("commandVerifiedResults",verifiedCount);
+ if(el("commandCriticalCount"))el("commandCriticalCount").textContent=criticalCount.error?"Critical: —":"Critical: "+Number(criticalCount.count||0);
+ const reportHost=el("commandLatestReports");
+ if(reportHost){
+  reportHost.replaceChildren();
+  if(reports.error)commandMessage("commandLatestReports","Field reports are not available to this account.");
+  else if(!reports.data?.length)commandMessage("commandLatestReports","No field reports have been submitted yet.");
+  else reports.data.forEach(r=>commandRow("commandLatestReports",r.title||"Field observation",(r.lga||"LGA not recorded")+" · "+(r.polling_unit_name||r.ward||"Location pending")+" · "+new Date(r.created_at).toLocaleString(),r.status||"submitted",r.status==="verified"?"verified":r.status==="disputed"?"disputed":"pending"));
+ }
+ if(incidents.error)commandMessage("commandIncidentWatch","Incident cases are not available to this account.");
+ else if(!incidents.data?.length)commandMessage("commandIncidentWatch","No incident cases are currently open.");
+ else{
+  const incidentHost=el("commandIncidentWatch");incidentHost.replaceChildren();
+  incidents.data.forEach(r=>commandRow("commandIncidentWatch",r.severity.toUpperCase()+" priority incident",r.status.replaceAll("_"," ")+" · "+new Date(r.created_at).toLocaleString(),r.severity,r.severity==="critical"?"critical":r.severity==="high"?"high":""));
+ }
+ if(results.error)commandMessage("commandResultWatch","Result submissions are not available to this account.");
+ else if(!results.data?.length)commandMessage("commandResultWatch","No result submissions have been recorded yet.");
+ else{
+  const resultHost=el("commandResultWatch");resultHost.replaceChildren();
+  results.data.forEach(r=>commandRow("commandResultWatch",(r.lga||"LGA not recorded")+" · "+(r.polling_unit_name||r.ward||"Polling unit pending"),r.status.replaceAll("_"," ")+" · "+new Date(r.created_at).toLocaleString(),r.status,r.status==="verified"?"verified":r.status==="disputed"?"disputed":"pending"));
+ }
+ if(["admin","sub_manager"].includes(activeProfile.role))await loadLiveLocations();
+ else commandMessage("commandAgentLocations","Your GPS location is private unless you choose to share it. Agent check-ins are visible only to authorised administrators and assigned sub-managers.");
+ if(el("commandCentreUpdated"))el("commandCentreUpdated").textContent="Updated "+new Date().toLocaleString()+" · Visible to "+roleName(activeProfile.role);
 }
 
 async function loadDashboardMetrics() {
@@ -188,27 +245,41 @@ async function stopAgentLocationSharing() {
   if(el("stopLiveLocation")) el("stopLiveLocation").hidden=true;
 }
 async function loadLiveLocations() {
-  const host=el("liveLocationList");
-  if(!host || !activeProfile || !["admin","sub_manager"].includes(activeProfile.role)) return;
+  const host=el("liveLocationList"),commandHost=el("commandAgentLocations");
+  if(!activeProfile || !["admin","sub_manager"].includes(activeProfile.role)){
+   if(commandHost)commandMessage("commandAgentLocations","Agent GPS sharing is voluntary and is not visible to other agents.");
+   return;
+  }
   const {data:rows,error}=await supabase.from("live_agent_locations").select("agent_id,latitude,longitude,accuracy_m,updated_at,last_seen_at,active").eq("active",true).order("updated_at",{ascending:false});
-  if(error){host.replaceChildren(makeText("div","live-empty","Could not load agent locations: "+error.message));return;}
+  if(error){
+   if(host)host.replaceChildren(makeText("div","live-empty","Could not load agent locations."));
+   if(commandHost)commandMessage("commandAgentLocations","Could not load authorised agent check-ins.");
+   return;
+  }
   const activeRows=(rows||[]).filter(row=>Date.now()-new Date(row.last_seen_at||row.updated_at).getTime()<120000);
-  if(!activeRows.length){host.replaceChildren(makeText("div","live-empty","No agents are currently sharing a recent GPS location."));return;}
+  if(!activeRows.length){
+   if(host)host.replaceChildren(makeText("div","live-empty","No agents are currently sharing a recent GPS location."));
+   if(commandHost)commandMessage("commandAgentLocations","No agents are currently sharing a recent GPS location.");
+   return;
+  }
   const ids=activeRows.map(row=>row.agent_id);
   const {data:profiles}=await supabase.from("profiles").select("id,email,full_name").in("id",ids);
   const names=new Map((profiles||[]).map(p=>[p.id,p.full_name||p.email||"Agent"]));
-  const fragment=document.createDocumentFragment();
+  const fullFragment=document.createDocumentFragment(),miniFragment=document.createDocumentFragment();
   for(const row of activeRows){
-    const card=document.createElement("article");card.className="live-location-card";
-    card.append(makeText("h4","",names.get(row.agent_id)||"Agent"));
-    card.append(makeText("span","live-location-state","GPS LIVE"));
-    card.append(makeText("p","","Lat "+row.latitude.toFixed(5)+" · Lon "+row.longitude.toFixed(5)));
-    card.append(makeText("p","","GPS fix "+new Date(row.updated_at).toLocaleTimeString()+" · Online "+new Date(row.last_seen_at||row.updated_at).toLocaleTimeString()+" · Accuracy ±"+Math.round(row.accuracy_m||0)+" m"));
-    const link=document.createElement("a");link.href="https://www.google.com/maps?q="+encodeURIComponent(row.latitude+","+row.longitude);
-    link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open location in Google Maps";
-    card.append(link);fragment.append(card);
+   const name=names.get(row.agent_id)||"Agent";
+   const card=document.createElement("article");card.className="live-location-card";
+   card.append(makeText("h4","",name),makeText("span","live-location-state","GPS LIVE"));
+   card.append(makeText("p","","Lat "+row.latitude.toFixed(5)+" · Lon "+row.longitude.toFixed(5)));
+   card.append(makeText("p","","GPS fix "+new Date(row.updated_at).toLocaleTimeString()+" · Online "+new Date(row.last_seen_at||row.updated_at).toLocaleTimeString()+" · Accuracy ±"+Math.round(row.accuracy_m||0)+" m"));
+   const link=document.createElement("a");link.href="https://www.google.com/maps?q="+encodeURIComponent(row.latitude+","+row.longitude);
+   link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open location in Google Maps";card.append(link);fullFragment.append(card);
+   const mini=document.createElement("div");mini.className="command-row";const copy=document.createElement("div");
+   copy.append(makeText("strong","",name),makeText("small","","GPS fix "+new Date(row.updated_at).toLocaleTimeString()+" · ±"+Math.round(row.accuracy_m||0)+" m"));
+   const mapLink=document.createElement("a");mapLink.href=link.href;mapLink.target="_blank";mapLink.rel="noopener noreferrer";mapLink.textContent="Map ↗";mapLink.className="command-chip";mini.append(copy,mapLink);miniFragment.append(mini);
   }
-  host.replaceChildren(fragment);
+  if(host)host.replaceChildren(fullFragment);
+  if(commandHost)commandHost.replaceChildren(miniFragment);
 }
 el("startLiveLocation")?.addEventListener("click",startAgentLocationSharing);
 el("stopLiveLocation")?.addEventListener("click",stopAgentLocationSharing);
@@ -400,10 +471,10 @@ async function loadLiveReports() {
 function startLiveUpdates() {
   if(liveChannel) supabase.removeChannel(liveChannel);
   liveChannel=supabase.channel("live-election-reports")
-    .on("postgres_changes",{event:"*",schema:"public",table:"election_reports"},()=>{loadLiveReports();loadOperationsAnalytics();})
-    .on("postgres_changes",{event:"*",schema:"public",table:"live_agent_locations"},()=>loadLiveLocations())
-    .on("postgres_changes",{event:"*",schema:"public",table:"election_result_submissions"},()=>{loadResultCentre();loadOperationsAnalytics();})
-    .on("postgres_changes",{event:"*",schema:"public",table:"incident_cases"},()=>{loadIncidentCentre();loadOperationsAnalytics();})
+    .on("postgres_changes",{event:"*",schema:"public",table:"election_reports"},()=>{loadLiveReports();loadOperationsAnalytics();loadCommandCentre();})
+    .on("postgres_changes",{event:"*",schema:"public",table:"live_agent_locations"},()=>{loadLiveLocations();loadCommandCentre();})
+    .on("postgres_changes",{event:"*",schema:"public",table:"election_result_submissions"},()=>{loadResultCentre();loadOperationsAnalytics();loadCommandCentre();})
+    .on("postgres_changes",{event:"*",schema:"public",table:"incident_cases"},()=>{loadIncidentCentre();loadOperationsAnalytics();loadCommandCentre();})
     .subscribe();
 }
 
@@ -971,6 +1042,7 @@ supabase.auth.onAuthStateChange(async(_event,session)=>{
     await stopAgentLocationSharing();
     if(liveChannel){supabase.removeChannel(liveChannel);liveChannel=null;}
     await loadLiveReports();
+    await loadCommandCentre();
     await loadResultCentre();
     await loadIncidentCentre();
     await loadOperationsAnalytics();
