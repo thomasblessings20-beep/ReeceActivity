@@ -131,15 +131,18 @@ h2 {
 .count-unit strong{display:block;font-size:27px;font-variant-numeric:tabular-nums}
 .count-unit span{font-size:10px;color:#c8e5e4;text-transform:uppercase}
 .map-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:start}
-.benue-map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:16px;background:linear-gradient(145deg,#e6f3f0,#f4f7fb);border:1px solid #d6e5e2;border-radius:16px;clip-path:polygon(8% 4%,88% 0,100% 19%,94% 82%,75% 96%,19% 100%,0 76%,4% 20%)}
-.lga-pin{border:1px solid #b7d7ce;background:#fff;color:#17483f;border-radius:8px;padding:9px 4px;font-size:10px;font-weight:800;min-height:43px;cursor:pointer;box-shadow:0 2px 5px #1234}
-.lga-pin:hover,.lga-pin.selected{background:#137b67;color:#fff;border-color:#137b67}
-.lga-detail{background:#f8fbfc;border:1px solid #dce7ed;border-radius:14px;padding:16px;min-height:210px}
+.benue-map{position:relative;width:100%;max-width:620px;aspect-ratio:1.12/1;margin:8px auto 0;overflow:hidden;border:1px solid #c8d9d5;border-radius:22px;background:radial-gradient(ellipse at 52% 48%,#e9f7f1 0%,#d8eee7 64%,#c9e2dc 100%);isolation:isolate}
+.benue-map:before{content:"";position:absolute;inset:4% 7%;background:linear-gradient(145deg,#f8fcfa,#e2f1ec);clip-path:polygon(8% 10%,22% 3%,40% 7%,52% 0,69% 8%,84% 5%,94% 22%,91% 39%,98% 53%,87% 70%,82% 88%,63% 94%,48% 100%,31% 91%,17% 93%,8% 75%,2% 57%,7% 39%,0 24%);border:2px solid #287c68;z-index:-1;filter:drop-shadow(0 8px 10px #194f3b25)}
+.benue-map:after{content:"BENUE STATE";position:absolute;right:5%;bottom:5%;font-size:9px;font-weight:900;letter-spacing:2px;color:#357d6c;opacity:.7;pointer-events:none}
+.lga-pin{position:absolute;transform:translate(-50%,-50%);z-index:2;max-width:28%;border:1px solid #9fc8ba;background:#fff;color:#17483f;border-radius:7px;padding:7px 8px;font-size:clamp(8px,1.4vw,10px);font-weight:900;white-space:nowrap;cursor:pointer;box-shadow:0 2px 7px #1233;transition:.18s}
+.lga-pin:hover,.lga-pin.selected{background:#137b67;color:#fff;border-color:#0b5d4c;box-shadow:0 4px 12px #0b5d4c55;transform:translate(-50%,-50%) scale(1.08)}
+.lga-detail{background:#f8fbfc;border:1px solid #dce7ed;border-radius:14px;padding:16px;min-height:210px;overflow:hidden}
 .lga-detail h4{font-size:18px;color:#15304b;margin:7px 0}
 .lga-detail p{font-size:12px;color:#68788a;line-height:1.6}
 .pu-link{display:inline-block;margin-top:12px;background:#153b5b;color:#fff;text-decoration:none;padding:10px 13px;border-radius:8px;font-size:12px;font-weight:700}
 .map-note{font-size:11px;color:#6b7b8c;line-height:1.5;margin:10px 0 0}
-@media(max-width:700px){.map-layout{grid-template-columns:1fr}.benue-map{gap:5px;padding:12px}.lga-pin{font-size:9px;min-height:40px}.count-unit strong{font-size:22px}}
+.pu-table{width:100%;border-collapse:collapse;font-size:11px;min-width:420px}.pu-table th{background:#edf5f2;color:#234b43;text-align:left;padding:10px 8px}.pu-table td{padding:9px 8px;border-bottom:1px solid #edf1f5;color:#526176}.pu-table-wrap{overflow:auto;border:1px solid #e2e9ed;border-radius:10px}
+@media(max-width:700px){.map-layout{grid-template-columns:1fr}.benue-map{max-width:100%;aspect-ratio:1/1.08}.lga-pin{padding:6px 5px;font-size:8px;max-width:30%}.count-unit strong{font-size:22px}}
 
 .notice {
     background: #fff7e6;
@@ -335,40 +338,40 @@ footer {
 
     <div class="section">
         <h3>Explore Benue State · Select an LGA</h3>
-        <p class="description">Choose any Local Government Area to open its monitoring page and polling-unit directory.</p>
+        <p class="description">Tap a Local Government Area directly on the Benue map to open its polling-unit directory.</p>
         <div class="map-layout">
             <div>
-                <div class="benue-map" id="benueMap">
-                    <button class="lga-pin" onclick="openLGA('Logo')">LOGO</button>
-                    <button class="lga-pin" onclick="openLGA('Ukum')">UKUM</button>
-                    <button class="lga-pin" onclick="openLGA('Katsina-Ala')">KATSINA-ALA</button>
-                    <button class="lga-pin" onclick="openLGA('Konshisha')">KONSHISHA</button>
-                    <button class="lga-pin" onclick="openLGA('Kwande')">KWANDE</button>
-                    <button class="lga-pin" onclick="openLGA('Ushongo')">USHONGO</button>
-                    <button class="lga-pin" onclick="openLGA('Vandeikya')">VANDEIKYA</button>
-                    <button class="lga-pin" onclick="openLGA('Gboko')">GBOKO</button>
-                    <button class="lga-pin" onclick="openLGA('Buruku')">BURUKU</button>
-                    <button class="lga-pin" onclick="openLGA('Tarka')">TARKA</button>
-                    <button class="lga-pin" onclick="openLGA('Guma')">GUMA</button>
-                    <button class="lga-pin" onclick="openLGA('Makurdi')">MAKURDI</button>
-                    <button class="lga-pin" onclick="openLGA('Gwer West')">GWER WEST</button>
-                    <button class="lga-pin" onclick="openLGA('Gwer East')">GWER EAST</button>
-                    <button class="lga-pin" onclick="openLGA('Apa')">APA</button>
-                    <button class="lga-pin" onclick="openLGA('Agatu')">AGATU</button>
-                    <button class="lga-pin" onclick="openLGA('Otukpo')">OTUKPO</button>
-                    <button class="lga-pin" onclick="openLGA('Ohimini')">OHIMINI</button>
-                    <button class="lga-pin" onclick="openLGA('Ado')">ADO</button>
-                    <button class="lga-pin" onclick="openLGA('Ogbadibo')">OGBADIBO</button>
-                    <button class="lga-pin" onclick="openLGA('Okpokwu')">OKPOKWU</button>
-                    <button class="lga-pin" onclick="openLGA('Obi')">OBI</button>
-                    <button class="lga-pin" onclick="openLGA('Oju')">OJU</button>
+                <div class="benue-map" id="benueMap" role="group" aria-label="Clickable map of Benue State local government areas">
+                    <button class="lga-pin" style="left:49%;top:17%" onclick="openLGA('Logo')" aria-label="Open Logo Local Government Area">LOGO</button>
+                    <button class="lga-pin" style="left:77%;top:21%" onclick="openLGA('Ukum')" aria-label="Open Ukum Local Government Area">UKUM</button>
+                    <button class="lga-pin" style="left:83%;top:37%" onclick="openLGA('Katsina-Ala')" aria-label="Open Katsina-Ala Local Government Area">KATSINA-ALA</button>
+                    <button class="lga-pin" style="left:74%;top:61%" onclick="openLGA('Konshisha')" aria-label="Open Konshisha Local Government Area">KONSHISHA</button>
+                    <button class="lga-pin" style="left:85%;top:75%" onclick="openLGA('Kwande')" aria-label="Open Kwande Local Government Area">KWANDE</button>
+                    <button class="lga-pin" style="left:69%;top:73%" onclick="openLGA('Ushongo')" aria-label="Open Ushongo Local Government Area">USHONGO</button>
+                    <button class="lga-pin" style="left:71%;top:87%" onclick="openLGA('Vandeikya')" aria-label="Open Vandeikya Local Government Area">VANDEIKYA</button>
+                    <button class="lga-pin" style="left:58%;top:57%" onclick="openLGA('Gboko')" aria-label="Open Gboko Local Government Area">GBOKO</button>
+                    <button class="lga-pin" style="left:68%;top:46%" onclick="openLGA('Buruku')" aria-label="Open Buruku Local Government Area">BURUKU</button>
+                    <button class="lga-pin" style="left:52%;top:45%" onclick="openLGA('Tarka')" aria-label="Open Tarka Local Government Area">TARKA</button>
+                    <button class="lga-pin" style="left:43%;top:27%" onclick="openLGA('Guma')" aria-label="Open Guma Local Government Area">GUMA</button>
+                    <button class="lga-pin" style="left:43%;top:43%" onclick="openLGA('Makurdi')" aria-label="Open Makurdi Local Government Area">MAKURDI</button>
+                    <button class="lga-pin" style="left:30%;top:43%" onclick="openLGA('Gwer West')" aria-label="Open Gwer West Local Government Area">GWER WEST</button>
+                    <button class="lga-pin" style="left:43%;top:59%" onclick="openLGA('Gwer East')" aria-label="Open Gwer East Local Government Area">GWER EAST</button>
+                    <button class="lga-pin" style="left:19%;top:28%" onclick="openLGA('Apa')" aria-label="Open Apa Local Government Area">APA</button>
+                    <button class="lga-pin" style="left:15%;top:46%" onclick="openLGA('Agatu')" aria-label="Open Agatu Local Government Area">AGATU</button>
+                    <button class="lga-pin" style="left:30%;top:68%" onclick="openLGA('Otukpo')" aria-label="Open Otukpo Local Government Area">OTUKPO</button>
+                    <button class="lga-pin" style="left:40%;top:76%" onclick="openLGA('Ohimini')" aria-label="Open Ohimini Local Government Area">OHIMINI</button>
+                    <button class="lga-pin" style="left:24%;top:87%" onclick="openLGA('Ado')" aria-label="Open Ado Local Government Area">ADO</button>
+                    <button class="lga-pin" style="left:16%;top:75%" onclick="openLGA('Ogbadibo')" aria-label="Open Ogbadibo Local Government Area">OGBADIBO</button>
+                    <button class="lga-pin" style="left:22%;top:60%" onclick="openLGA('Okpokwu')" aria-label="Open Okpokwu Local Government Area">OKPOKWU</button>
+                    <button class="lga-pin" style="left:50%;top:84%" onclick="openLGA('Obi')" aria-label="Open Obi Local Government Area">OBI</button>
+                    <button class="lga-pin" style="left:60%;top:88%" onclick="openLGA('Oju')" aria-label="Open Oju Local Government Area">OJU</button>
                 </div>
-                <p class="map-note">Interactive LGA selector (schematic layout, not a boundary-accurate geographic map). Select an LGA to view its monitoring page.</p>
+                <p class="map-note">Interactive Benue State LGA map. Each labelled area is selectable. The displayed outline is an illustrative locator graphic, not a survey-grade boundary map.</p>
             </div>
             <div class="lga-detail" id="lgaDetail">
                 <span class="eyebrow">LGA MONITORING</span>
-                <h4>Select a Local Government</h4>
-                <p>Choose one of the 23 LGAs. Its ward and polling-unit directory will appear here when verified data is loaded.</p>
+                <h4>Select an LGA on the map</h4>
+                <p>Choose any of the 23 map labels. Available polling-unit records for that LGA will appear here, with a direct link to INEC for the complete current register.</p>
             </div>
         </div>
     </div>
@@ -416,10 +419,32 @@ footer {
 
     <div class="section">
         <h3 id="lgaPageTitle">Select a Local Government Area</h3>
-        <p class="description">Select an LGA from the dashboard map or from this directory.</p>
-        <div class="benue-map" id="lgaDirectory">
-            <button class="lga-pin" onclick="openLGA('Logo')">LOGO</button><button class="lga-pin" onclick="openLGA('Ukum')">UKUM</button><button class="lga-pin" onclick="openLGA('Katsina-Ala')">KATSINA-ALA</button><button class="lga-pin" onclick="openLGA('Konshisha')">KONSHISHA</button><button class="lga-pin" onclick="openLGA('Kwande')">KWANDE</button><button class="lga-pin" onclick="openLGA('Ushongo')">USHONGO</button><button class="lga-pin" onclick="openLGA('Vandeikya')">VANDEIKYA</button><button class="lga-pin" onclick="openLGA('Gboko')">GBOKO</button><button class="lga-pin" onclick="openLGA('Buruku')">BURUKU</button><button class="lga-pin" onclick="openLGA('Tarka')">TARKA</button><button class="lga-pin" onclick="openLGA('Guma')">GUMA</button><button class="lga-pin" onclick="openLGA('Makurdi')">MAKURDI</button><button class="lga-pin" onclick="openLGA('Gwer West')">GWER WEST</button><button class="lga-pin" onclick="openLGA('Gwer East')">GWER EAST</button><button class="lga-pin" onclick="openLGA('Apa')">APA</button><button class="lga-pin" onclick="openLGA('Agatu')">AGATU</button><button class="lga-pin" onclick="openLGA('Otukpo')">OTUKPO</button><button class="lga-pin" onclick="openLGA('Ohimini')">OHIMINI</button><button class="lga-pin" onclick="openLGA('Ado')">ADO</button><button class="lga-pin" onclick="openLGA('Ogbadibo')">OGBADIBO</button><button class="lga-pin" onclick="openLGA('Okpokwu')">OKPOKWU</button><button class="lga-pin" onclick="openLGA('Obi')">OBI</button><button class="lga-pin" onclick="openLGA('Oju')">OJU</button>
-        </div>
+        <p class="description">Tap any labelled LGA on the Benue map below.</p>
+        <div class="benue-map" id="lgaDirectory" role="group" aria-label="Clickable map of Benue State local government areas">
+                    <button class="lga-pin" style="left:49%;top:17%" onclick="openLGA('Logo')" aria-label="Open Logo Local Government Area">LOGO</button>
+                    <button class="lga-pin" style="left:77%;top:21%" onclick="openLGA('Ukum')" aria-label="Open Ukum Local Government Area">UKUM</button>
+                    <button class="lga-pin" style="left:83%;top:37%" onclick="openLGA('Katsina-Ala')" aria-label="Open Katsina-Ala Local Government Area">KATSINA-ALA</button>
+                    <button class="lga-pin" style="left:74%;top:61%" onclick="openLGA('Konshisha')" aria-label="Open Konshisha Local Government Area">KONSHISHA</button>
+                    <button class="lga-pin" style="left:85%;top:75%" onclick="openLGA('Kwande')" aria-label="Open Kwande Local Government Area">KWANDE</button>
+                    <button class="lga-pin" style="left:69%;top:73%" onclick="openLGA('Ushongo')" aria-label="Open Ushongo Local Government Area">USHONGO</button>
+                    <button class="lga-pin" style="left:71%;top:87%" onclick="openLGA('Vandeikya')" aria-label="Open Vandeikya Local Government Area">VANDEIKYA</button>
+                    <button class="lga-pin" style="left:58%;top:57%" onclick="openLGA('Gboko')" aria-label="Open Gboko Local Government Area">GBOKO</button>
+                    <button class="lga-pin" style="left:68%;top:46%" onclick="openLGA('Buruku')" aria-label="Open Buruku Local Government Area">BURUKU</button>
+                    <button class="lga-pin" style="left:52%;top:45%" onclick="openLGA('Tarka')" aria-label="Open Tarka Local Government Area">TARKA</button>
+                    <button class="lga-pin" style="left:43%;top:27%" onclick="openLGA('Guma')" aria-label="Open Guma Local Government Area">GUMA</button>
+                    <button class="lga-pin" style="left:43%;top:43%" onclick="openLGA('Makurdi')" aria-label="Open Makurdi Local Government Area">MAKURDI</button>
+                    <button class="lga-pin" style="left:30%;top:43%" onclick="openLGA('Gwer West')" aria-label="Open Gwer West Local Government Area">GWER WEST</button>
+                    <button class="lga-pin" style="left:43%;top:59%" onclick="openLGA('Gwer East')" aria-label="Open Gwer East Local Government Area">GWER EAST</button>
+                    <button class="lga-pin" style="left:19%;top:28%" onclick="openLGA('Apa')" aria-label="Open Apa Local Government Area">APA</button>
+                    <button class="lga-pin" style="left:15%;top:46%" onclick="openLGA('Agatu')" aria-label="Open Agatu Local Government Area">AGATU</button>
+                    <button class="lga-pin" style="left:30%;top:68%" onclick="openLGA('Otukpo')" aria-label="Open Otukpo Local Government Area">OTUKPO</button>
+                    <button class="lga-pin" style="left:40%;top:76%" onclick="openLGA('Ohimini')" aria-label="Open Ohimini Local Government Area">OHIMINI</button>
+                    <button class="lga-pin" style="left:24%;top:87%" onclick="openLGA('Ado')" aria-label="Open Ado Local Government Area">ADO</button>
+                    <button class="lga-pin" style="left:16%;top:75%" onclick="openLGA('Ogbadibo')" aria-label="Open Ogbadibo Local Government Area">OGBADIBO</button>
+                    <button class="lga-pin" style="left:22%;top:60%" onclick="openLGA('Okpokwu')" aria-label="Open Okpokwu Local Government Area">OKPOKWU</button>
+                    <button class="lga-pin" style="left:50%;top:84%" onclick="openLGA('Obi')" aria-label="Open Obi Local Government Area">OBI</button>
+                    <button class="lga-pin" style="left:60%;top:88%" onclick="openLGA('Oju')" aria-label="Open Oju Local Government Area">OJU</button>
+                </div>/div>
         <div class="lga-detail" id="lgaDirectoryDetail" style="margin-top:15px">
             <h4>Polling-unit directory</h4>
             <p>Choose an LGA. Verified ward and polling-unit records are not yet imported, so no polling-unit names or locations are being guessed.</p>
@@ -762,13 +787,16 @@ const selectedOfficialPUs = {
 function openLGA(name) {
     const info=benueLgaInfo[name]||{hq:"Not listed",zone:"Benue State"};
     const rows=selectedOfficialPUs[name]||[];
-    const list=rows.length ? '<h5 style="margin:16px 0 8px;color:#17334e">Selected INEC mock-exercise entries</h5><p style="font-size:11px;color:#94621a;margin-bottom:8px">Partial sample only — not the complete polling-unit register.</p><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr><th style="text-align:left;padding:7px;border-bottom:1px solid #dce5ec">Ward</th><th style="text-align:left;padding:7px;border-bottom:1px solid #dce5ec">Polling unit / location</th><th style="text-align:left;padding:7px;border-bottom:1px solid #dce5ec">INEC code</th></tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td style="padding:7px;border-bottom:1px solid #edf1f5">'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>' : '<p style="font-size:12px;color:#94621a;margin-top:12px">No sample rows for this LGA are included in the mock-exercise extract loaded here. Use INEC’s live locator for current records.</p>';
-    const html='<span class="eyebrow">SELECTED LOCAL GOVERNMENT</span><h4>'+name+' LGA</h4><p>Headquarters: <strong>'+info.hq+'</strong><br>Senatorial zone: <strong>'+info.zone+'</strong></p>'+list+'<a class="pu-link" href="https://cvr.inecnigeria.org/locator/browse/7/" target="_blank" rel="noopener">Open INEC Benue live locator ↗</a><p style="font-size:10px;color:#758397;margin-top:9px">Confirm final polling-unit assignments against INEC before deployment.</p>';
+    const count=rows.length;
+    const list=rows.length
+      ? '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:16px 0 8px"><h5 style="color:#17334e">Available polling-unit records</h5><span style="font-size:10px;background:#e7f6f1;color:#08785f;padding:5px 8px;border-radius:20px;font-weight:800">'+count+' sample entries</span></div><p style="font-size:11px;color:#94621a;margin-bottom:9px">These are selected entries from an INEC mock-exercise extract, not the complete polling-unit register for this LGA.</p><div class="pu-table-wrap"><table class="pu-table"><thead><tr><th>Ward</th><th>Polling unit / location</th><th>INEC code</th></tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+      : '<div style="margin-top:16px;padding:13px;background:#fff8e8;border:1px solid #f1dfb7;border-radius:10px"><strong style="font-size:12px;color:#805b13">Complete polling-unit data not loaded</strong><p style="font-size:11px;color:#806b48;margin-top:5px">No verified sample rows for this LGA are included in the current extract. Open INEC’s locator to view the official records.</p></div>';
+    const html='<span class="eyebrow">SELECTED LOCAL GOVERNMENT</span><h4>'+name+' LGA</h4><p>Headquarters: <strong>'+info.hq+'</strong><br>Senatorial zone: <strong>'+info.zone+'</strong></p>'+list+'<a class="pu-link" href="https://cvr.inecnigeria.org/locator/browse/7/" target="_blank" rel="noopener">Open official INEC Benue polling-unit locator ↗</a><p style="font-size:10px;color:#758397;margin-top:9px">The INEC locator is the source for the complete, current polling-unit list. Confirm assignments against INEC before operational use.</p>';
     const detail=document.getElementById('lgaDetail'), directoryDetail=document.getElementById('lgaDirectoryDetail');
     if(detail) detail.innerHTML=html;
     if(directoryDetail) directoryDetail.innerHTML=html;
     const title=document.getElementById('lgaPageTitle');
-    if(title) title.textContent=name+' LGA · Ward and polling-unit directory';
+    if(title) title.textContent=name+' LGA · Polling-unit directory';
     document.querySelectorAll('.lga-pin').forEach(b=>b.classList.toggle('selected',b.textContent.trim().toLowerCase()===name.toLowerCase()));
     const navButton=Array.from(document.querySelectorAll('nav button')).find(b=>b.textContent.trim()==='LGA Monitoring');
     if(navButton) showPage('lgas',navButton);
