@@ -11,6 +11,7 @@ A PDP-focused election-monitoring workspace for authorised field users and revie
 - Benue LGA directory and map navigation.
 - Candidate reference directory with party tickets presented alphabetically; candidate information and photographs require verification against current authoritative sources.
 - Structured field reports for opening, accreditation, voting, counting, results, incidents, and other observations.
+- Election Results Verification Centre with polling-unit result capture, per-party tallies, arithmetic validation, private result-sheet evidence, review statuses, reviewer notes, and an append-only status audit trail.
 - Private photo/video evidence storage with role-scoped access, upload-time SHA-256 fingerprints, and a browser-side re-download verification action.
 - Append-only report audit history for submissions, evidence attachments, and review-status changes.
 - Administrator review decisions saved through a permission-checked database function with a reviewer note.
@@ -46,8 +47,8 @@ The Supabase project must have the required schema, RLS policies, storage bucket
 
 - Complete an independent security review of Supabase RLS, Storage policies, Edge Functions, account creation, and role assignment.
 - Independently review the append-only audit and evidence fingerprint implementation, and consider a server-side evidence hashing service for stronger chain-of-custody assurance.
-- Add evidence integrity hashes, upload metadata, retention controls, and a documented chain-of-custody procedure.
-- Add offline-safe report drafts and reliable retry/synchronisation for low-connectivity areas.
+- Upgrade browser-calculated evidence fingerprints to independently validated server-side hashing, add retention controls, and document a complete chain-of-custody procedure.
+- Add reliable retry/synchronisation for low-connectivity areas; current on-device drafts are manual and do not automatically sync.
 - Import and validate an authoritative polling-unit/ward directory; map coverage must be checked against official boundary data.
 - Add a formal incident escalation protocol and observer safety procedures.
 - Add accessibility, load, browser/device, and disaster-recovery testing.
