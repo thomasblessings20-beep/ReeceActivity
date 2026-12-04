@@ -1557,7 +1557,7 @@ function mountBenueAppDirectory(oldMap){
  function showLGA(name){
   const info=findInfo(name);if(!info)return;
   const [lga,wards,pus,url]=info;
-  const detailHTML='<span class="eyebrow">SELECTED LOCAL GOVERNMENT</span><h4>'+lga+' LGA</h4><p><strong>'+wards+' wards</strong> · <strong>'+pus.toLocaleString()+' polling units</strong></p><p>Select the council ward in the directory below to view its polling units.</p><a class="pu-link" href="'+url+'" target="_blank" rel="noopener">Open '+lga+' ward & polling-unit directory ↗</a><iframe class="lga-directory-frame" loading="lazy" title="'+lga+' wards and polling units" src="'+url+'"></iframe><p class="map-note">Directory source: Nigeria 2.0. Confirm operational assignments with the official INEC locator before use.</p>';
+  const detailHTML='<span class="eyebrow">SELECTED LOCAL GOVERNMENT</span><h4>'+lga+' LGA</h4><p><strong>'+wards+' wards</strong> · <strong>'+pus.toLocaleString()+' polling units</strong></p><p>Select the council ward in the directory below to view its polling units.</p><a class="pu-link" href="'+url+'" target="_blank" rel="noopener">Open '+lga+' ward & polling-unit directory ↗</a><button type="button" class="pu-link" onclick="openPollingUnitIntelligence(\''+lga+'\')">Open Polling Unit Intelligence →</button><iframe class="lga-directory-frame" loading="lazy" title="'+lga+' wards and polling units" src="'+url+'"></iframe><p class="map-note">Directory source: Nigeria 2.0. Confirm operational assignments with the official INEC locator before use.</p>';
   ['lgaDetail','lgaDirectoryDetail','situationLgaDetail'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=detailHTML;});
   const title=document.getElementById('lgaPageTitle');if(title)title.textContent=lga+' LGA · '+wards+' wards · '+pus.toLocaleString()+' polling units';
  }
@@ -1603,6 +1603,12 @@ function updateCountdown() {
     const seconds = Math.floor((diff % 60000) / 1000);
     const values = { 'cd-days':days, 'cd-hours':hours, 'cd-minutes':minutes, 'cd-seconds':seconds };
     Object.keys(values).forEach(id => { const el=document.getElementById(id); if(el) el.textContent=String(values[id]).padStart(2,'0'); });
+}
+function openPollingUnitIntelligence(lga){
+    const navButton=document.querySelector("nav button[onclick*='polling-unit-centre']");
+    if(navButton)showPage('polling-unit-centre',navButton);
+    const filter=document.getElementById('puRegistryLgaFilter');
+    if(filter){filter.value=lga||'';filter.dispatchEvent(new Event('change'));}
 }
 function showPage(pageId, button) {
 
