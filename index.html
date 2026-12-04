@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>MKA 2027 | Cyber Election Monitor</title>
+<title>Benue Election Watch | Independent Observation Platform</title>
 
 <style>
 * {
@@ -375,6 +375,57 @@ footer {
 #lgaDetail,#lgaDirectoryDetail{overflow:hidden}
 @media(max-width:700px){.benue-live-map{height:58vh;min-height:390px;border-radius:10px}.benue-lga-label{font-size:9px!important;padding:2px 3px!important}.lga-directory-frame{height:390px}}
 
+
+/* Independent, accessible visual system */
+:root{--navy:#10243d;--navy2:#173b5b;--teal:#087f72;--mint:#e8f7f2;--ink:#172b45;--muted:#64748b;--line:#dce5ed;--paper:#f4f7fa;--gold:#e8ad38}
+body{background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(115deg,#0b2038 0%,#153c5b 62%,#08796e 100%);padding:24px clamp(18px,5vw,68px);position:relative;overflow:hidden}
+header:after{content:"";position:absolute;width:360px;height:360px;border:1px solid #ffffff20;border-radius:50%;right:-110px;top:-190px;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff06;pointer-events:none}
+.brand-wrap{position:relative;z-index:1;gap:16px}
+.brand-logo{display:grid;place-items:center;width:68px;height:68px;border-radius:19px;background:linear-gradient(145deg,#f3c766,#f7e6b7);color:#15344d;border:2px solid #ffffff80;box-shadow:0 8px 22px #00172c55;font-weight:1000;font-size:21px;letter-spacing:-1px}
+.brand-kicker{color:#9be4d4}.brand{font-size:clamp(19px,3vw,28px);letter-spacing:-.5px}.header-title{font-size:12px;letter-spacing:1.5px}.subtitle{font-size:12px;color:#d2e3ed}
+.demo{position:relative;z-index:1;background:#ffffff17;border:1px solid #ffffff35;color:#fff;border-radius:30px;padding:8px 12px;letter-spacing:.5px}
+nav{position:sticky;top:0;z-index:800;background:#fff;border-bottom:1px solid var(--line);padding:10px clamp(10px,4vw,50px);box-shadow:0 5px 20px #18334a0a}
+nav button{color:#3b5068;border:1px solid transparent;border-radius:9px;font-weight:700;padding:10px 14px;transition:.18s}
+nav button:hover{background:#edf5f5;color:#075e57}nav button.active{background:#e3f4ef;color:#076a5c;border-color:#c6e9df}
+main{max-width:1440px;padding:clamp(14px,3vw,34px)}
+.page{border-radius:20px;margin-bottom:22px;padding:clamp(16px,2.7vw,30px);background:#fff!important;box-shadow:0 8px 30px #18334a0a;overflow:visible}
+.page.active:before,.page.active:after{display:none!important}
+.page.active h2,.page.active h3,.page.active h4,.page.active>p{color:var(--ink)}.page.active .description{color:var(--muted)}
+.page.active .section,.page.active .card,.page.active .live-report-form,.page.active .live-report-card,.page.active .live-empty,.page.active .lga-detail{background:#fff!important;color:var(--ink)!important;border:1px solid var(--line)!important;box-shadow:0 6px 22px #17334a0a!important;backdrop-filter:none}
+.page.active .card p,.page.active .item,.page.active .section p,.page.active .live-report-meta{color:var(--muted)}
+.page.active .card h3,.page.active .section h3,.page.active .section h4,.page.active .live-report-card h4{color:var(--ink)}
+.page.active .notice{background:#fff8e8!important;color:#79551b}
+.dashboard-hero{display:grid;grid-template-columns:1.1fr .9fr;min-height:300px;overflow:hidden;border-radius:20px;background:linear-gradient(115deg,#0e2947,#0d625f);margin:0 0 28px;color:#fff;box-shadow:0 16px 35px #0d334326}
+.hero-copy{padding:clamp(22px,4vw,46px);align-self:center}.hero-eyebrow{font-size:10px;letter-spacing:1.7px;font-weight:900;color:#a9e9d8}
+.hero-copy h2{font-size:clamp(27px,4vw,43px);line-height:1.08;letter-spacing:-1.4px;color:#fff!important;margin:12px 0}.hero-copy h2 em{font-style:normal;color:#8fe0c9}
+.hero-copy p{max-width:560px;color:#e0edf1;line-height:1.65;font-size:14px}
+.hero-button{margin-top:20px;border:0;border-radius:10px;padding:13px 17px;background:#f1c56a;color:#17334b;font-weight:900;cursor:pointer}.hero-button span{margin-left:14px}
+.hero-photo{min-height:240px;background:linear-gradient(90deg,#0d4a4b55,#0d4a4b00),url('https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?auto=format&fit=crop&w=1200&q=85') center/cover}
+.dashboard-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}.dashboard-section-heading h2{margin:4px 0 0}
+.live-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid #cce9df;border-radius:30px;color:#08715f;background:#effaf6;font-size:11px;font-weight:800}
+.live-pill i{width:7px;height:7px;border-radius:50%;background:#0caa7a;box-shadow:0 0 0 4px #0caa7a20}
+.cards{gap:14px}.card,.section{border-radius:15px;border-color:var(--line);box-shadow:0 6px 22px #17334a08}
+.card{padding:20px;position:relative;overflow:hidden}.card:before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#087f72,#73c9b0)}
+.card p{font-size:12px;font-weight:700;color:#6b7d91}.card h3{font-size:29px;letter-spacing:-1px}
+.countdown{border-radius:18px;background:linear-gradient(115deg,#112c4a,#0d7269);box-shadow:0 14px 30px #0d334322}.count-unit{border-radius:13px;background:#ffffff12}
+.notice{border:1px solid #f0dcae;border-radius:11px}.live-report-shell{gap:20px}.live-report-form{border-radius:16px}.live-report-card{border-radius:14px}
+.live-report-form button,.live-action{background:var(--teal);border-radius:9px}.live-status{letter-spacing:.4px}
+.candidate-heading h2{color:var(--ink)}.candidate-grid{grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:17px}
+.candidate-card{border-radius:16px}.candidate-photo-wrap{background:linear-gradient(135deg,#e8f1f5,#d8e8e5)}
+.candidate-info .party-name{color:#087c70}.candidate-label{background:#e8f7f2;color:#08715f}
+.candidate-count{background:linear-gradient(135deg,#12314f,#0c766d)}
+.lga-detail{border-radius:14px}
+.lga-pin{background:#fff;color:#194b4b;border-color:#a8d2c5}.lga-pin:hover,.lga-pin.selected{background:#087f72;color:#fff}
+.system-integrity{margin-top:18px}.integrity-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.integrity-grid>div{display:grid;grid-template-columns:12px 1fr;column-gap:9px;align-content:start;padding:14px;border:1px solid var(--line);border-radius:12px;background:#f9fbfc}
+.integrity-grid strong{font-size:12px;color:var(--ink)}.integrity-grid small{grid-column:2;color:var(--muted);font-size:11px;line-height:1.5;margin-top:5px}
+.integrity-dot{width:9px;height:9px;border-radius:50%;margin-top:3px}.integrity-dot.amber{background:#d99b27}.integrity-dot.blue{background:#3988c7}.integrity-dot.green{background:#15956f}
+#agents.page.active{padding-top:clamp(16px,2.7vw,30px)}#agents.page.active .section:first-of-type{border-top:1px solid var(--line)}
+#agents.page.active .section:first-of-type:before{display:none}#agents.page.active .page-agent-tag{display:none}
+footer{background:#0c2037;color:#c5d5e3}footer strong{color:#fff}
+@media(max-width:760px){.dashboard-hero{grid-template-columns:1fr}.hero-photo{min-height:170px;order:-1}.integrity-grid{grid-template-columns:1fr}.dashboard-section-heading{align-items:flex-start;flex-direction:column}.page{border-radius:14px}}
+
 </style>
 </head>
 
@@ -382,17 +433,17 @@ footer {
 
 <header>
     <div class="brand-wrap">
-        <img class="brand-logo" src="https://mka2027.com/9.jpeg" alt="Chief Michael Kaase Aondoakaa official campaign portrait">
+        <div class="brand-logo" aria-hidden="true"><span>BW</span></div>
         <div class="header-copy">
-            <div class="brand-kicker">BENUE STATE · 2027</div>
-            <div class="brand">MKA 2027</div>
-            <div class="header-title">CYBER ELECTION MONITOR</div>
-            <div class="subtitle">Independent field observation · LGA to polling unit</div>
+            <div class="brand-kicker">BENUE STATE · NIGERIA</div>
+            <div class="brand">BENUE ELECTION WATCH</div>
+            <div class="header-title">INDEPENDENT ELECTION OBSERVATION</div>
+            <div class="subtitle">Field reporting · Evidence review · Public accountability</div>
         </div>
     </div>
 
     <div class="demo">
-        DEMONSTRATION VERSION
+        DEMONSTRATION · NOT AN INEC PLATFORM
     </div>
 </header>
 
@@ -434,12 +485,17 @@ footer {
 
 <div id="dashboard" class="page active">
 
-    <h2>Command Dashboard</h2>
-
-    <p class="description">
-        Central election observation and operational
-        reporting overview for Benue State.
-    </p>
+    <section class="dashboard-hero">
+        <div class="hero-copy">
+            <span class="hero-eyebrow">BENUE STATE · INDEPENDENT FIELD OBSERVATION</span>
+            <h2>See what is happening.<br><em>Report what you observe.</em></h2>
+            <p>One trusted workspace for authorised observers, structured field reports, evidence review and transparent election monitoring.</p>
+            <button class="hero-button" onclick="showPage('live-reports',document.getElementById('liveReportsNav'))">Open field reports <span aria-hidden="true">→</span></button>
+        </div>
+        <div class="hero-photo" role="img" aria-label="Election observers working together in the field"></div>
+    </section>
+    <div class="dashboard-section-heading"><div><span class="eyebrow">OPERATIONS OVERVIEW</span><h2>Command dashboard</h2></div><span class="live-pill"><i></i> Live workspace</span></div>
+    <p class="description">Operational information is shown only when it is available to your signed-in role. Unverified reports are never presented as confirmed results.</p>
 
     <div class="notice">
         DEMO MODE: Some dashboard totals are sample placeholders, not verified election data. Live field submissions are available in the Live Reports tab; every report remains unverified until reviewed.
@@ -465,13 +521,13 @@ footer {
         </div>
 
         <div class="card">
-            <p>Registered Agents</p>
-            <h3>0</h3>
+            <p>Registered agents</p>
+            <h3 id="dashboardAgentCount">—</h3>
         </div>
 
         <div class="card">
-            <p>Polling Units Covered</p>
-            <h3>0</h3>
+            <p>Polling units reporting</p>
+            <h3 id="dashboardPuCount">—</h3>
         </div>
 
         <div class="card">
@@ -482,8 +538,8 @@ footer {
     </div>
 
     <div class="section">
-        <h3>Live Election Reporting</h3>
-        <p class="description">Agents can send field observations with photos and video evidence. Authorised administrators can monitor incoming reports as they arrive.</p>
+        <h3>Live field reporting</h3>
+        <p class="description">Agents can submit time-stamped observations and supporting evidence. Reports remain marked as submitted, under review, verified or disputed according to the review process.</p>
         <button class="live-action" onclick="showPage('live-reports',document.getElementById('liveReportsNav'))">Open Live Reports</button>
     </div>
 
@@ -543,16 +599,12 @@ footer {
         </p>
     </div>
 
-    <div class="section">
-        <h3>System Activity</h3>
-        <div class="item">
-            System created: Demonstration mode
-        </div>
-        <div class="item">
-            Agent database: Not connected
-        </div>
-        <div class="item">
-            Reporting database: Not connected
+    <div class="section system-integrity">
+        <h3>System integrity &amp; data quality</h3>
+        <div class="integrity-grid">
+            <div><span class="integrity-dot amber"></span><strong>Demonstration environment</strong><small>Operational readiness checks are still required before election deployment.</small></div>
+            <div><span class="integrity-dot blue"></span><strong>Role-based access</strong><small>Reports and evidence are restricted by account permissions.</small></div>
+            <div><span class="integrity-dot green"></span><strong>Evidence review</strong><small>Submission does not mean a report has been independently verified.</small></div>
         </div>
     </div>
 
@@ -718,13 +770,12 @@ footer {
 <!-- CANDIDATES -->
 <div id="candidates" class="page">
     <div class="candidate-heading">
-        <div><span class="eyebrow">BENUE STATE · 2027</span><h2>Governorship Candidates</h2><p class="description">Candidate directory based on the official INEC final list. PDP is displayed first; all other tickets are included for balanced monitoring.</p></div>
+        <div><span class="eyebrow">BENUE STATE · 2027</span><h2>Governorship candidates</h2><p class="description">A reference directory for impartial observation. Candidate and party information is presented equally and is not an endorsement.</p></div>
         <div class="candidate-count"><strong>15</strong><span>party tickets</span></div>
     </div>
     <div class="notice">Portraits are shown only where a likely matching public photograph was found; other cards use a clearly labelled party-abbreviation badge until a verified portrait is supplied. Select “Add photo” to preview an authorised portrait on this device. Demo uploads are stored only in this browser, not shared with other users or saved to the server.</div>
-    <div class="pdp-banner"><span class="pdp-mark">PDP</span><div><strong>Peoples Democratic Party</strong><span>Aondoakaa Michael Kaase · Governorship candidate</span></div><span class="featured-tag">Displayed first</span></div>
     <div class="candidate-grid">
-        <article class="candidate-card pdp-featured" data-party="PDP">
+        <article class="candidate-card" data-party="PDP">
             <div class="candidate-photo-wrap">
                 <img class="candidate-photo" id="photo-PDP" alt="Aondoakaa Michael Kaase portrait" src="https://www.precisionglobalcon.com/uploads/images/Michael%20Kaase%20Aondoakaa.png.png" style="display:block" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
                 <div class="photo-placeholder" id="placeholder-PDP" style="display:none"><span>PDP</span><small>Portrait pending · party badge</small></div>
@@ -966,11 +1017,11 @@ footer {
 </main>
 
 <footer>
-    MKA 2027 Cyber Election Monitor
+    <strong>Benue Election Watch</strong> · Independent observation workspace
     <br><br>
-    Transparent Reporting | Accountability | Security
+    Accuracy · Impartiality · Evidence integrity · Observer safety
     <br><br>
-    Demonstration Version
+    Demonstration environment · Not affiliated with INEC or any political party
 </footer>
 
 <script>
@@ -988,7 +1039,7 @@ function previewCandidatePhoto(event, party) {
         img.src = data;
         img.style.display = 'block';
         placeholder.style.display = 'none';
-        try { localStorage.setItem('mka_candidate_photo_' + party, data); }
+        try { localStorage.setItem('bew_candidate_photo_' + party, data); }
         catch(err) { alert('Photo preview loaded, but browser storage is full.'); }
     };
     reader.readAsDataURL(file);
@@ -997,7 +1048,7 @@ function restoreCandidatePhotos() {
     document.querySelectorAll('.candidate-photo').forEach(function(img) {
         const party = img.id.replace('photo-', '');
         try {
-            const saved = localStorage.getItem('mka_candidate_photo_' + party);
+            const saved = localStorage.getItem('bew_candidate_photo_' + party);
             if (saved) {
                 img.src = saved;
                 img.style.display = 'block';
