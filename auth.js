@@ -60,7 +60,7 @@ async function loadCommandCentre(){
   supabase.from("election_result_submissions").select("id",{count:"exact",head:true}).in("status",["submitted","under_review"]),
   supabase.from("election_result_submissions").select("id",{count:"exact",head:true}).eq("status","verified"),
   supabase.from("election_reports").select("id,title,lga,ward,polling_unit_name,report_type,status,created_at").order("created_at",{ascending:false}).limit(5),
-  supabase.from("incident_cases").select("id,severity,status,created_at,report_id").order("created_at",{ascending:false}).limit(5),
+  supabase.from("incident_cases").select("id,severity,status,created_at,report_id").in("status",["open","acknowledged","investigating"]).order("created_at",{ascending:false}).limit(5),
   supabase.from("election_result_submissions").select("id,lga,ward,polling_unit_name,status,created_at").order("created_at",{ascending:false}).limit(5)
  ]);
  const setCount=(id,res)=>{if(el(id))el(id).textContent=res.error?"—":Number(res.count||0).toLocaleString();};
@@ -90,6 +90,8 @@ async function loadCommandCentre(){
  else commandMessage("commandAgentLocations","Your GPS location is private unless you choose to share it. Agent check-ins are visible only to authorised administrators and assigned sub-managers.");
  if(el("commandCentreUpdated"))el("commandCentreUpdated").textContent="Updated "+new Date().toLocaleString()+" · Visible to "+roleName(activeProfile.role);
 }
+
+el("refreshCommandCentre")?.addEventListener("click",()=>{loadCommandCentre();loadDashboardMetrics();});
 
 async function loadDashboardMetrics() {
   const agentNode=el("dashboardAgentCount"), puNode=el("dashboardPuCount");
