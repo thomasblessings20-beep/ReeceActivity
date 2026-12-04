@@ -311,6 +311,10 @@ footer {
         Agents
     </button>
 
+    <button onclick="showPage('login',this)">
+        Account Login
+    </button>
+
     <button onclick="showPage('reports',this)">
         Reports
     </button>
@@ -495,29 +499,44 @@ footer {
 </div>
 
 <!-- AGENTS -->
-
 <div id="agents" class="page">
-
-    <h2>Agent Management</h2>
-
-    <p class="description">
-        Secure administration of authorised
-        election observation accounts.
-    </p>
-
+    <h2>Account Management</h2>
+    <p class="description">Manage authorised observation accounts according to your assigned role.</p>
     <div class="section">
-        <h3>Agent Accounts</h3>
-
-        <div class="item">Total registered agents: 0</div>
-        <div class="item">Active accounts: 0</div>
-        <div class="item">Pending accounts: 0</div>
-
-        <p class="description" style="margin-top:15px;">
-            Agent registration and assignment will
-            be enabled after secure authentication is configured.
-        </p>
+        <h3 id="accountRoleTitle">Sign in required</h3>
+        <p id="accountRoleMessage" class="description">Sign in through Account Login to view the tools permitted for your role.</p>
+        <div id="accountStats" class="cards" hidden>
+            <div class="card"><p>Total accounts visible to you</p><h3 id="totalAccounts">0</h3></div>
+            <div class="card"><p>Agents</p><h3 id="agentAccounts">0</h3></div>
+            <div class="card"><p>Sub-managers</p><h3 id="managerAccounts">0</h3></div>
+            <div class="card"><p>Your role</p><h3 id="currentRole">—</h3></div>
+        </div>
+        <form id="createAccountForm" class="section" hidden>
+            <h3>Create an authorised account</h3>
+            <label>Email address<br><input id="newUserEmail" type="email" required autocomplete="email" style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"></label>
+            <label>Temporary password (at least 8 characters)<br><input id="newUserPassword" type="password" minlength="8" required autocomplete="new-password" style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"></label>
+            <label>Account role<br><select id="newUserRole" required style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"><option value="agent">Agent</option><option value="sub_manager">Sub-manager</option></select></label>
+            <label id="assignedManagerWrap" hidden>Assign agent to sub-manager<br><select id="assignedManager" style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"></select></label>
+            <button type="submit" style="background:#16866e;color:white;border:0;border-radius:8px;padding:12px 18px;font-weight:700">Create account</button>
+            <p id="createAccountStatus" role="status" style="margin-top:12px;color:#526176"></p>
+        </form>
+        <div id="managedAccounts" aria-live="polite"></div>
     </div>
+</div>
 
+<!-- ACCOUNT LOGIN -->
+<div id="login" class="page">
+    <h2>Secure Account Login</h2>
+    <p class="description">Sign in with the account issued by the system administrator. Public self-registration is disabled.</p>
+    <div class="section" style="max-width:520px">
+        <form id="loginForm">
+            <label>Email address<br><input id="loginEmail" type="email" required autocomplete="username" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label>
+            <label>Password<br><input id="loginPassword" type="password" required autocomplete="current-password" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label>
+            <button type="submit" style="background:#16866e;color:white;border:0;border-radius:8px;padding:12px 20px;font-weight:700">Sign in</button>
+        </form>
+        <button id="logoutButton" type="button" hidden style="margin-top:12px;background:#a33;color:white;border:0;border-radius:8px;padding:10px 16px">Sign out</button>
+        <p id="authStatus" role="status" style="margin-top:14px;color:#526176">Authentication setup is being connected.</p>
+    </div>
 </div>
 
 <!-- REPORTS -->
@@ -870,6 +889,6 @@ function showPage(pageId, button) {
 document.addEventListener('DOMContentLoaded', function(){ restoreCandidatePhotos(); updateCountdown(); setInterval(updateCountdown,1000); });
 </script>
 
-</body>
+<script type="module" src="./auth.js"></script>\n\n</body>
           </html>
           
