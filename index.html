@@ -1,0 +1,418 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MKA 2027 | Cyber Election Monitor</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f5f9;
+    color: #172338;
+}
+
+header {
+    background: #101d32;
+    color: white;
+    padding: 20px;
+}
+
+.brand {
+    font-size: 21px;
+    font-weight: bold;
+}
+
+.subtitle {
+    color: #b9c9dc;
+    font-size: 12px;
+    margin-top: 7px;
+}
+
+.demo {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 6px 10px;
+    border-radius: 5px;
+    background: #55451b;
+    color: #ffe4a0;
+    font-size: 11px;
+}
+
+nav {
+    display: flex;
+    overflow-x: auto;
+    background: #1b2d47;
+    padding: 10px;
+    gap: 8px;
+}
+
+nav button {
+    color: white;
+    background: transparent;
+    border: 1px solid #53647b;
+    padding: 10px 13px;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+
+nav button.active {
+    background: #16866e;
+    border-color: #16866e;
+}
+
+main {
+    padding: 20px;
+    max-width: 1100px;
+    margin: auto;
+}
+
+h2 {
+    margin-bottom: 8px;
+}
+
+.description {
+    color: #68768a;
+    font-size: 13px;
+    margin-bottom: 22px;
+    line-height: 1.5;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 17px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+}
+
+.card p {
+    color: #64748b;
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.card h3 {
+    font-size: 25px;
+    color: #142b46;
+}
+
+.section {
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    margin-bottom: 18px;
+    border: 1px solid #e2e8f0;
+}
+
+.section h3 {
+    margin-bottom: 12px;
+}
+
+.notice {
+    background: #fff7e6;
+    color: #805b13;
+    padding: 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    line-height: 1.6;
+    margin-bottom: 18px;
+}
+
+.progress {
+    background: #e8edf3;
+    height: 9px;
+    border-radius: 10px;
+    margin-top: 12px;
+}
+
+.progress div {
+    background: #16866e;
+    height: 9px;
+    width: 0%;
+    border-radius: 10px;
+}
+
+.item {
+    padding: 13px 0;
+    border-bottom: 1px solid #edf0f4;
+    font-size: 13px;
+    color: #526176;
+}
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+}
+
+footer {
+    background: #101d32;
+    color: #b9c9dc;
+    text-align: center;
+    padding: 20px;
+    font-size: 12px;
+}
+
+@media (min-width: 700px) {
+    .cards {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    header {
+        padding: 28px 5%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">
+        MKA 2027
+    </div>
+
+    <div class="subtitle">
+        CYBER ELECTION MONITOR
+    </div>
+
+    <div class="demo">
+        DEMONSTRATION VERSION
+    </div>
+</header>
+
+<nav>
+    <button class="active" onclick="showPage('dashboard',this)">
+        Dashboard
+    </button>
+
+    <button onclick="showPage('lgas',this)">
+        LGA Monitoring
+    </button>
+
+    <button onclick="showPage('agents',this)">
+        Agents
+    </button>
+
+    <button onclick="showPage('reports',this)">
+        Reports
+    </button>
+
+    <button onclick="showPage('incidents',this)">
+        Incidents
+    </button>
+</nav>
+
+<main>
+
+<!-- DASHBOARD -->
+
+<div id="dashboard" class="page active">
+
+    <h2>Command Dashboard</h2>
+
+    <p class="description">
+        Central election observation and operational
+        reporting overview for Benue State.
+    </p>
+
+    <div class="notice">
+        DEMO MODE: The figures below are sample
+        placeholders, not actual election reports.
+        Live reporting will be connected in a later stage.
+    </div>
+
+    <div class="cards">
+
+        <div class="card">
+            <p>Local Government Areas</p>
+            <h3>23</h3>
+        </div>
+
+        <div class="card">
+            <p>Registered Agents</p>
+            <h3>0</h3>
+        </div>
+
+        <div class="card">
+            <p>Polling Units Covered</p>
+            <h3>0</h3>
+        </div>
+
+        <div class="card">
+            <p>Reports Received</p>
+            <h3>0</h3>
+        </div>
+
+    </div>
+
+    <div class="section">
+        <h3>Statewide Reporting Coverage</h3>
+        <p class="description">
+            No verified polling-unit directory has
+            been uploaded yet.
+        </p>
+
+        <div class="progress">
+            <div></div>
+        </div>
+
+        <p style="margin-top:10px;font-size:12px;">
+            0% reporting coverage
+        </p>
+    </div>
+
+    <div class="section">
+        <h3>System Activity</h3>
+        <div class="item">
+            System created: Demonstration mode
+        </div>
+        <div class="item">
+            Agent database: Not connected
+        </div>
+        <div class="item">
+            Reporting database: Not connected
+        </div>
+    </div>
+
+</div>
+
+<!-- LGA MONITORING -->
+
+<div id="lgas" class="page">
+
+    <h2>LGA Monitoring</h2>
+
+    <p class="description">
+        Benue State administrative monitoring directory.
+    </p>
+
+    <div class="section">
+        <h3>23 Local Government Areas</h3>
+        <p class="description">
+            The verified LGA, ward and polling-unit
+            directory will be added in the next development stage.
+        </p>
+
+        <div class="item">Administrative directory: Pending verification</div>
+        <div class="item">Ward assignments: Pending setup</div>
+        <div class="item">Polling-unit assignments: Pending setup</div>
+    </div>
+
+</div>
+
+<!-- AGENTS -->
+
+<div id="agents" class="page">
+
+    <h2>Agent Management</h2>
+
+    <p class="description">
+        Secure administration of authorised
+        election observation accounts.
+    </p>
+
+    <div class="section">
+        <h3>Agent Accounts</h3>
+
+        <div class="item">Total registered agents: 0</div>
+        <div class="item">Active accounts: 0</div>
+        <div class="item">Pending accounts: 0</div>
+
+        <p class="description" style="margin-top:15px;">
+            Agent registration and assignment will
+            be enabled after secure authentication is configured.
+        </p>
+    </div>
+
+</div>
+
+<!-- REPORTS -->
+
+<div id="reports" class="page">
+
+    <h2>Observation Reports</h2>
+
+    <p class="description">
+        Review submitted election observation records
+        and supporting documentation.
+    </p>
+
+    <div class="section">
+        <h3>Reporting Centre</h3>
+
+        <div class="item">Reports received: 0</div>
+        <div class="item">Awaiting verification: 0</div>
+        <div class="item">Verified reports: 0</div>
+    </div>
+
+</div>
+
+<!-- INCIDENTS -->
+
+<div id="incidents" class="page">
+
+    <h2>Incident Centre</h2>
+
+    <p class="description">
+        Monitor and document reported election-related
+        safety and accessibility incidents.
+    </p>
+
+    <div class="section">
+        <h3>Incident Summary</h3>
+
+        <div class="item">New incidents: 0</div>
+        <div class="item">Under review: 0</div>
+        <div class="item">Resolved: 0</div>
+    </div>
+
+</div>
+
+</main>
+
+<footer>
+    MKA 2027 Cyber Election Monitor
+    <br><br>
+    Transparent Reporting | Accountability | Security
+    <br><br>
+    Demonstration Version
+</footer>
+
+<script>
+function showPage(pageId, button) {
+
+    document.querySelectorAll('.page').forEach(page => {
+        page.classList.remove('active');
+    });
+
+    document.getElementById(pageId).classList.add('active');
+
+    document.querySelectorAll('nav button').forEach(btn => {
+        btn.classList.remove('active');
+    });
+
+    button.classList.add('active');
+}
+</script>
+
+</body>
+          </html>
+          
