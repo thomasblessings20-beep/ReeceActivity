@@ -15,6 +15,7 @@ A PDP-focused election-monitoring workspace for authorised field users and revie
 - Incident Escalation & Emergency Response Centre: incident reports automatically open cases, prioritise severity, support administrator assignment, allow assigned handlers to record response actions, and retain an append-only activity timeline.
 - Role-scoped Operations Analytics with exact accessible KPIs and charts for reports by LGA/category, seven-day activity, incident status and result-review status.
 - Benue Command Centre dashboard with role-scoped field-report, incident and result-review KPIs, latest activity queues, authorised voluntary GPS check-ins, a Benue map shortcut, manual refresh and Supabase Realtime updates.
+- Dedicated Live Election Situation Room with an interactive Benue LGA map, role-scoped report and incident queues, result-review progress, authorised voluntary GPS check-ins and live refresh.
 - Private photo/video evidence storage with role-scoped access, upload-time SHA-256 fingerprints, and a browser-side re-download verification action.
 - Append-only report audit history for submissions, evidence attachments, and review-status changes.
 - Administrator review decisions saved through a permission-checked database function with a reviewer note.
