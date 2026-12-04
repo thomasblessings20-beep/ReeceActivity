@@ -335,6 +335,33 @@ footer {
 #agents.page.active .section:first-of-type{border-top:4px solid #9d2449}
 #agents.page.active .section:first-of-type::before{content:"PDP AGENT · ILLUSTRATIVE FIELD REPRESENTATIVE";display:inline-block;background:#a51f4b;color:#fff;font-size:11px;font-weight:900;letter-spacing:1.2px;padding:9px 13px;border-radius:6px;margin-bottom:14px;box-shadow:0 5px 18px #0004}
 @media(max-width:600px){.page{border-radius:12px;padding:14px}.page.active::before{background-position:center}.page.active::after{background:linear-gradient(135deg,rgba(9,24,43,.86),rgba(12,43,58,.72))}}
+
+/* App-like photographic surfaces: let the image remain visible behind content */
+.page.active::after{background:linear-gradient(135deg,rgba(5,18,34,.28),rgba(7,28,42,.22))!important}
+.page.active .section,.page.active .card,.page.active .live-report-form,.page.active .live-report-card,.page.active .live-empty,.page.active .lga-detail{
+ background:rgba(7,24,43,.42)!important;color:#fff!important;border:1px solid rgba(255,255,255,.24)!important;
+ box-shadow:0 12px 30px rgba(0,0,0,.18)!important;backdrop-filter:blur(2px)
+}
+.page.active .card p,.page.active .item,.page.active .section p,.page.active .live-report-meta{color:#e8f1f8}
+.page.active .card h3,.page.active .section h3,.page.active .section h4,.page.active .live-report-card h4{color:#fff}
+.page.active .notice{background:rgba(255,248,230,.94)!important;color:#614713}
+.page.active .live-action,.page.active .pu-link{background:#00a884!important;color:#fff!important;border:1px solid #6dffdc;box-shadow:0 5px 18px #00a88455}
+.benue-app-directory{margin-top:16px}
+.lga-app-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:11px}
+.lga-app-card{min-height:106px;text-align:left;border:1px solid rgba(255,255,255,.42);border-radius:15px;padding:14px;background:linear-gradient(145deg,#0b3150,#087f78);color:#fff;box-shadow:0 8px 20px #061a2e55;cursor:pointer;transition:transform .18s,filter .18s}
+.lga-app-card:nth-child(3n+2){background:linear-gradient(145deg,#8d2446,#d04458)}
+.lga-app-card:nth-child(3n){background:linear-gradient(145deg,#174b85,#147bb1)}
+.lga-app-card:hover{transform:translateY(-3px);filter:brightness(1.13)}
+.lga-app-card strong{display:block;font-size:15px;margin-bottom:8px}
+.lga-app-card span{font-size:11px;color:#e6f7ff}
+.lga-app-panel{margin-top:16px;border:1px solid rgba(255,255,255,.3);border-radius:15px;background:rgba(5,20,35,.78);overflow:hidden}
+.lga-app-panel[hidden]{display:none}
+.lga-app-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px;color:#fff}
+.lga-app-toolbar button,.lga-app-toolbar a{border:0;border-radius:8px;padding:9px 12px;font-weight:800;background:#f0b429;color:#14243a;text-decoration:none}
+.lga-app-frame{display:block;width:100%;height:75vh;min-height:560px;border:0;background:#fff}
+.lga-app-source{font-size:10px;color:#d9e7f3;padding:8px 12px}
+@media(max-width:520px){.lga-app-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.lga-app-card{min-height:95px;padding:11px}.lga-app-card strong{font-size:13px}.lga-app-frame{height:70vh;min-height:500px}}
+
 </style>
 </head>
 
@@ -976,6 +1003,64 @@ function openLGA(name) {
     const navButton=Array.from(document.querySelectorAll('nav button')).find(b=>b.textContent.trim()==='LGA Monitoring');
     if(navButton) showPage('lgas',navButton);
 }
+
+/* Benue LGA → ward → polling-unit directory.
+   The embedded source lists each LGA's wards and all polling units under each ward. */
+const benueDirectoryData = [
+["Ado",10,157,"https://nigeria2.com/states/benue/polling-units/235-ado"],
+["Agatu",10,112,"https://nigeria2.com/states/benue/polling-units/246-agatu"],
+["Apa",11,124,"https://nigeria2.com/states/benue/polling-units/463-apa"],
+["Buruku",13,240,"https://nigeria2.com/states/benue/polling-units/719-buruku"],
+["Gboko",17,475,"https://nigeria2.com/states/benue/polling-units/465-gboko"],
+["Guma",10,200,"https://nigeria2.com/states/benue/polling-units/677-guma"],
+["Gwer East",14,189,"https://nigeria2.com/states/benue/polling-units/80-gwer-east"],
+["Gwer West",15,123,"https://nigeria2.com/states/benue/polling-units/34-gwer-west"],
+["Katsina-Ala",12,296,"https://nigeria2.com/states/benue/polling-units/821-katsina-ala"],
+["Konshisha",11,254,"https://nigeria2.com/states/benue/polling-units/415-konshisha"],
+["Kwande",15,339,"https://nigeria2.com/states/benue/polling-units/278-kwande"],
+["Logo",10,184,"https://nigeria2.com/states/benue/polling-units/153-logo"],
+["Makurdi",11,562,"https://nigeria2.com/states/benue/polling-units/349-makurdi"],
+["Obi",12,120,"https://nigeria2.com/states/benue/polling-units/22-obi"],
+["Ogbadibo",13,142,"https://nigeria2.com/states/benue/polling-units/354-ogbadibo"],
+["Ohimini",10,87,"https://nigeria2.com/states/benue/polling-units/628-ohimini"],
+["Oju",11,204,"https://nigeria2.com/states/benue/polling-units/457-oju"],
+["Okpokwu",12,147,"https://nigeria2.com/states/benue/polling-units/21-okpokwu"],
+["Otukpo",13,280,"https://nigeria2.com/states/benue/polling-units/341-oturkpo"],
+["Tarka",10,96,"https://nigeria2.com/states/benue/polling-units/724-tarka"],
+["Ukum",13,272,"https://nigeria2.com/states/benue/polling-units/563-ukum"],
+["Ushongo",11,213,"https://nigeria2.com/states/benue/polling-units/476-ushongo"],
+["Vandeikya",12,286,"https://nigeria2.com/states/benue/polling-units/348-vandeikya"]
+];
+function mountBenueAppDirectory(oldMap){
+ if(!oldMap || oldMap.dataset.appDirectory==="ready") return;
+ const root=document.createElement("div");root.className="benue-app-directory";root.dataset.appDirectory="ready";
+ const intro=document.createElement("p");intro.className="description";intro.textContent="Choose a Local Government Area. Its directory opens with the council wards; choose a ward there to see the polling units and INEC codes recorded under it.";
+ const grid=document.createElement("div");grid.className="lga-app-grid";
+ const panel=document.createElement("section");panel.className="lga-app-panel";panel.hidden=true;
+ const toolbar=document.createElement("div");toolbar.className="lga-app-toolbar";
+ const label=document.createElement("strong");label.textContent="Selected LGA directory";
+ const close=document.createElement("button");close.type="button";close.textContent="← Back to all LGAs";
+ close.addEventListener("click",()=>{panel.hidden=true;grid.hidden=false;});
+ const open=document.createElement("a");open.target="_blank";open.rel="noopener";open.textContent="Open in new tab ↗";
+ toolbar.append(label,close,open);
+ const frame=document.createElement("iframe");frame.className="lga-app-frame";frame.loading="lazy";frame.title="Benue council ward and polling unit directory";
+ const note=document.createElement("p");note.className="lga-app-source";note.textContent="Directory data: Nigeria 2.0, which states that its register is sourced from INEC's IReV data and is licensed CC BY 4.0. Confirm current polling-unit assignments with INEC before operational use.";
+ panel.append(toolbar,frame,note);
+ benueDirectoryData.forEach(([name,wards,pus,url])=>{
+  const b=document.createElement("button");b.type="button";b.className="lga-app-card";
+  const strong=document.createElement("strong");strong.textContent=name+" LGA";
+  const meta=document.createElement("span");meta.textContent=wards+" wards · "+pus.toLocaleString()+" polling units";
+  b.append(strong,meta);
+  b.addEventListener("click",()=>{label.textContent=name+" LGA · "+wards+" wards · "+pus.toLocaleString()+" polling units";open.href=url;frame.src=url;panel.hidden=false;grid.hidden=true;});
+  grid.append(b);
+ });
+ root.append(intro,grid,panel);
+ oldMap.replaceWith(root);
+}
+document.addEventListener("DOMContentLoaded",function(){
+ document.querySelectorAll("#benueMap,#lgaDirectory").forEach(mountBenueAppDirectory);
+});
+
 function updateCountdown() {
     const target = new Date('2027-02-06T00:00:00+01:00').getTime();
     let diff = target - Date.now();
