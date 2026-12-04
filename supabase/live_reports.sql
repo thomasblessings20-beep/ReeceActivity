@@ -197,3 +197,4 @@ begin
   alter publication supabase_realtime add table public.live_agent_locations;
  end if;
 end $$;
+\nalter table public.live_agent_locations add column if not exists last_seen_at timestamptz not null default now();\n
