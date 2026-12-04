@@ -24,9 +24,28 @@ async function loadProfile(user) {
   el("logoutButton").hidden=false;
   setStatus("Signed in as "+(data.email||user.email)+" · "+roleName(data.role));
   await renderAccountTools();
+  await loadDashboardMetrics();
   await loadLiveReports();
   configureLiveLocationAccess();
   startLiveUpdates();
+}
+
+async function loadDashboardMetrics() {
+  const agentNode=el("dashboardAgentCount"), puNode=el("dashboardPuCount");
+  if(!activeProfile) {
+    if(agentNode) agentNode.textContent="—";
+    if(puNode) puNode.textContent="—";
+    return;
+  }
+  const {count:agentCount,error:agentError}=await supabase.from("profiles")
+    .select("id",{count:"exact",head:true}).eq("role","agent");
+  if(agentNode) agentNode.textContent=agentError?"—":String(agentCount??0);
+  const {data:rows,error:reportError}=await supabase.from("election_reports")
+    .select("lga,polling_unit_name").limit(1000);
+  if(puNode) {
+    const units=new Set((rows||[]).map(row=>(String(row.lga||"").trim().toLowerCase()+"|"+String(row.polling_unit_name||"").trim().toLowerCase())).filter(key=>key!=="|"));
+    puNode.textContent=reportError?"—":String(units.size);
+  }
 }
 
 async function renderAccountTools() {
@@ -350,6 +369,7 @@ el("liveReportForm")?.addEventListener("submit",async event=>{
       ? "Report submitted. "+mediaFailures+" attachment(s) could not be saved; please retry those files in a follow-up report."
       : "Report submitted successfully. It is now available to authorised live-report viewers.";
     await loadLiveReports();
+    await loadDashboardMetrics();
   } catch(error) {
     status.textContent=(reportId?"Report saved, but an additional step failed: ":"Report was not submitted: ")+(error.message||"Please try again.");
   } finally { button.disabled=false; }
