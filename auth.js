@@ -97,6 +97,7 @@ async function loadCommandCentre(){
 }
 
 el("refreshCommandCentre")?.addEventListener("click",()=>{loadCommandCentre();loadDashboardMetrics();});
+el("refreshSituationRoom")?.addEventListener("click",()=>loadCommandCentre());
 
 async function loadDashboardMetrics() {
   const agentNode=el("dashboardAgentCount"), puNode=el("dashboardPuCount");
