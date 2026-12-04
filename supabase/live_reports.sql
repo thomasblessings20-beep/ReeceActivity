@@ -167,3 +167,33 @@ begin
   alter publication supabase_realtime add table public.election_report_media;
  end if;
 end $$;
+
+
+-- Explicit opt-in agent GPS sharing; location is limited to the agent,
+-- administrators, and the agent's assigned sub-manager.
+create table if not exists public.live_agent_locations (
+ agent_id uuid primary key references public.profiles(id) on delete cascade,
+ latitude double precision not null check(latitude between -90 and 90),
+ longitude double precision not null check(longitude between -180 and 180),
+ accuracy_m double precision, heading double precision, speed_mps double precision,
+ updated_at timestamptz not null default now(), active boolean not null default true
+);
+create index if not exists live_agent_locations_active_updated_idx on public.live_agent_locations(active,updated_at desc);
+alter table public.live_agent_locations enable row level security;
+drop policy if exists "Agents can share their own live location" on public.live_agent_locations;
+create policy "Agents can share their own live location" on public.live_agent_locations for insert to authenticated
+with check(agent_id=(select auth.uid()) and private.current_user_role()='agent');
+drop policy if exists "Agents can update their own live location" on public.live_agent_locations;
+create policy "Agents can update their own live location" on public.live_agent_locations for update to authenticated
+using(agent_id=(select auth.uid())) with check(agent_id=(select auth.uid()) and private.current_user_role()='agent');
+drop policy if exists "Authorised viewers can see active agent locations" on public.live_agent_locations;
+create policy "Authorised viewers can see active agent locations" on public.live_agent_locations for select to authenticated
+using(agent_id=(select auth.uid()) or private.is_admin() or
+(private.current_user_role()='sub_manager' and exists(select 1 from public.profiles p where p.id=live_agent_locations.agent_id and p.manager_id=(select auth.uid()))));
+grant select,insert,update on public.live_agent_locations to authenticated;
+do $$
+begin
+ if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='live_agent_locations') then
+  alter publication supabase_realtime add table public.live_agent_locations;
+ end if;
+end $$;
