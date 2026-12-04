@@ -236,6 +236,47 @@ footer {
 .running-mate strong{color:#30435b}
 @media(max-width:520px){.candidate-heading h2{font-size:22px}.candidate-photo-wrap{height:160px}.featured-tag{font-size:9px;padding:6px 8px}.pdp-banner{padding:12px}}
 
+
+/* Full-width, unboxed Benue map treatment */
+.map-section{
+    background:transparent!important;
+    border:0!important;
+    border-radius:0!important;
+    box-shadow:none!important;
+    padding:0!important;
+    margin:24px 0 30px!important;
+}
+.map-section > h3,
+.map-section > .description{padding-left:2px}
+.map-layout{display:block!important}
+.map-layout > div:first-child{width:100%;min-width:0}
+.benue-map{
+    width:100%!important;
+    max-width:none!important;
+    aspect-ratio:16/9!important;
+    margin:0!important;
+    border:0!important;
+    border-radius:0!important;
+    background:transparent!important;
+    box-shadow:none!important;
+}
+.benue-map:before{
+    inset:2% 8%!important;
+    background:linear-gradient(145deg,#f7fffb,#d8f0e7)!important;
+}
+.benue-map:after{right:10%;bottom:7%;font-size:clamp(10px,1.2vw,14px)!important}
+.lga-pin{
+    padding:9px 11px!important;
+    font-size:clamp(9px,1.05vw,13px)!important;
+    border-radius:9px!important;
+    box-shadow:0 4px 14px #1233!important;
+}
+.lga-detail{margin-top:20px}
+@media(max-width:700px){
+    .benue-map{aspect-ratio:1/1.05!important}
+    .lga-pin{padding:6px 5px!important;font-size:8px!important;max-width:31%}
+}
+
 </style>
 </head>
 
@@ -336,7 +377,7 @@ footer {
 
     </div>
 
-    <div class="section">
+    <div class="section map-section">
         <h3>Explore Benue State · Select an LGA</h3>
         <p class="description">Tap a Local Government Area directly on the Benue map to open its polling-unit directory.</p>
         <div class="map-layout">
