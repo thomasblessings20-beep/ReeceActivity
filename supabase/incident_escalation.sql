@@ -63,3 +63,13 @@ drop trigger if exists incident_case_update_audit on public.incident_cases;
 create trigger incident_case_update_audit after update on public.incident_cases for each row execute function private.log_incident_case_event();
 insert into public.incident_cases(report_id,severity) select id,coalesce(incident_severity,'medium') from public.election_reports where report_type='incident' on conflict(report_id) do nothing;
 do $$ begin if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='incident_cases') then alter publication supabase_realtime add table public.incident_cases; end if; end $$;
+
+-- Assigned handlers may update case priority, status and response notes.
+drop policy if exists "Admins can manage incident cases" on public.incident_cases;
+drop policy if exists "Admins and assigned handlers can update incident cases" on public.incident_cases;
+create policy "Admins and assigned handlers can update incident cases"
+on public.incident_cases for update to authenticated
+using(private.is_admin() or assigned_to=(select auth.uid()))
+with check(private.is_admin() or assigned_to=(select auth.uid()));
+create index if not exists incident_case_audit_actor_idx on public.incident_case_audit(actor_id);
+create index if not exists incident_cases_updated_by_idx on public.incident_cases(updated_by);
