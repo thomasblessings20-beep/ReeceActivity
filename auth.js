@@ -250,8 +250,22 @@ async function loadLiveReports() {
   }
   const ids=visibleReports.map(report=>report.id);
   const {data:mediaRows,error:mediaError}=await supabase.from("election_report_media")
-    .select("id,report_id,storage_path,media_type,original_name,created_at")
+    .select("id,report_id,storage_path,media_type,original_name,created_at,sha256,byte_size,mime_type,hash_algorithm")
     .in("report_id",ids);
+  const {data:auditRows,error:auditError}=await supabase.from("election_report_audit")
+    .select("id,report_id,actor_id,event_type,previous_status,new_status,reviewer_note,evidence_sha256,evidence_name,created_at")
+    .in("report_id",ids).order("created_at",{ascending:true});
+  const actorIds=[...new Set((auditRows||[]).map(row=>row.actor_id).filter(Boolean))];
+  let actorNames=new Map();
+  if(actorIds.length) {
+    const {data:actors}=await supabase.from("profiles").select("id,email,full_name").in("id",actorIds);
+    actorNames=new Map((actors||[]).map(actor=>[actor.id,actor.full_name||actor.email||"Authorised user"]));
+  }
+  const auditByReport=new Map();
+  if(!auditError) for(const event of (auditRows||[])) {
+    if(!auditByReport.has(event.report_id)) auditByReport.set(event.report_id,[]);
+    auditByReport.get(event.report_id).push(event);
+  }
   const mediaByReport=new Map();
   if(!mediaError) {
     for(const media of (mediaRows||[])) {
@@ -287,21 +301,66 @@ async function loadLiveReports() {
         mediaWrap.append(link);
       }
       if(mediaWrap.childNodes.length) card.append(mediaWrap);
+      for(const media of evidence) {
+        const hashLine=media.sha256
+          ? "SHA-256 "+media.sha256+" · "+(media.byte_size==null?"size not recorded":(media.byte_size/1024/1024).toFixed(2)+" MB")
+          : "Integrity fingerprint not available for this older attachment.";
+        card.append(makeText("div","live-report-meta",hashLine));
+      }
     }
+    const history=auditByReport.get(report.id)||[];
+    const historyBox=document.createElement("details");
+    historyBox.className="report-audit-history";
+    const historySummary=makeText("summary","","Review & evidence history ("+history.length+")");
+    historyBox.append(historySummary);
+    const historyList=document.createElement("ol");
+    historyList.className="report-audit-list";
+    for(const item of history) {
+      const li=document.createElement("li");
+      const actor=actorNames.get(item.actor_id)||"System / unavailable account";
+      const eventLabel=item.event_type==="report_submitted"?"Report submitted":
+        item.event_type==="status_changed"?"Status changed: "+(item.previous_status||"—")+" → "+(item.new_status||"—"):
+        "Evidence attached";
+      li.append(makeText("strong","",eventLabel));
+      li.append(makeText("div","live-report-meta",actor+" · "+new Date(item.created_at).toLocaleString()));
+      if(item.reviewer_note) li.append(makeText("p","report-review-note","Reviewer note: "+item.reviewer_note));
+      if(item.evidence_sha256) li.append(makeText("div","live-report-meta","Evidence SHA-256: "+item.evidence_sha256));
+      if(item.evidence_name) li.append(makeText("div","live-report-meta",item.evidence_name));
+      historyList.append(li);
+    }
+    historyBox.append(historyList);
+    card.append(historyBox);
+    if(auditError) card.append(makeText("div","live-report-meta","Audit history could not be loaded."));
     if(activeProfile.role==="admin") {
       const admin=document.createElement("div"); admin.className="live-report-admin";
       admin.append(makeText("span","live-report-meta","Review status:"));
       const select=document.createElement("select");
       [["submitted","Submitted"],["under_review","Under review"],["verified","Verified"],["disputed","Disputed"]].forEach(([value,label])=>select.add(new Option(label,value)));
       select.value=report.status;
-      select.addEventListener("change",async()=>{
-        select.disabled=true;
-        const {error:updateError}=await supabase.from("election_reports").update({status:select.value,updated_at:new Date().toISOString()}).eq("id",report.id);
-        select.disabled=false;
-        if(updateError){alert("Could not update report status: "+updateError.message);select.value=report.status;}
+      const note=document.createElement("textarea");
+      note.className="review-note-input";
+      note.maxLength=2000;
+      note.rows=2;
+      note.placeholder="Reviewer note (required when changing status)";
+      note.setAttribute("aria-label","Reviewer note");
+      const saveReview=document.createElement("button");
+      saveReview.type="button";
+      saveReview.className="live-action";
+      saveReview.textContent="Save review decision";
+      saveReview.addEventListener("click",async()=>{
+        if(select.value!==report.status && !note.value.trim()) {
+          alert("Please add a short reviewer note explaining this status change.");
+          note.focus(); return;
+        }
+        saveReview.disabled=true;
+        const {error:updateError}=await supabase.rpc("review_election_report",{
+          p_report_id:report.id,p_status:select.value,p_reviewer_note:note.value.trim()||null
+        });
+        saveReview.disabled=false;
+        if(updateError){alert("Could not save review decision: "+updateError.message);}
         else await loadLiveReports();
       });
-      admin.append(select); card.append(admin);
+      admin.append(select,note,saveReview); card.append(admin);
     }
     fragment.append(card);
   }
@@ -320,6 +379,13 @@ el("liveReportLgaFilter")?.addEventListener("change",loadLiveReports);
 el("liveReportTypeFilter")?.addEventListener("change",loadLiveReports);
 el("liveReportStatusFilter")?.addEventListener("change",loadLiveReports);
 el("liveReportSearch")?.addEventListener("input",()=>{clearTimeout(window.liveReportSearchTimer);window.liveReportSearchTimer=setTimeout(loadLiveReports,250);});
+
+async function sha256File(file) {
+  if(!window.crypto?.subtle) throw new Error("This browser cannot calculate secure evidence fingerprints. Please use an updated browser over HTTPS.");
+  const bytes=await file.arrayBuffer();
+  const digest=await window.crypto.subtle.digest("SHA-256",bytes);
+  return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,"0")).join("");
+}
 
 el("liveReportForm")?.addEventListener("submit",async event=>{
   event.preventDefault();
@@ -353,6 +419,9 @@ el("liveReportForm")?.addEventListener("submit",async event=>{
     if(error) throw error;
     reportId=report.id;
     for(const file of files) {
+      let fingerprint;
+      try { fingerprint=await sha256File(file); }
+      catch(hashError) { mediaFailures++; continue; }
       const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-100);
       const unique=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+"-"+Math.random().toString(16).slice(2));
       const path=activeProfile.id+"/"+reportId+"/"+unique+"-"+safeName;
@@ -360,7 +429,8 @@ el("liveReportForm")?.addEventListener("submit",async event=>{
       if(uploadError){mediaFailures++;continue;}
       const {error:rowError}=await supabase.from("election_report_media").insert({
         report_id:reportId,uploaded_by:activeProfile.id,storage_path:path,
-        media_type:file.type.startsWith("image/")?"image":"video",original_name:file.name
+        media_type:file.type.startsWith("image/")?"image":"video",original_name:file.name,
+        sha256:fingerprint,byte_size:file.size,mime_type:file.type,hash_algorithm:"SHA-256"
       });
       if(rowError) mediaFailures++;
     }
