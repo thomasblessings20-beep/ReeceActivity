@@ -186,6 +186,35 @@ footer {
         padding: 28px 5%;
     }
 }
+
+/* Candidate directory visual upgrade */
+.candidate-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}
+.eyebrow{font-size:10px;font-weight:800;letter-spacing:2px;color:#0f9f83}
+.candidate-heading h2{font-size:27px;letter-spacing:-.7px;color:#15243b;margin:7px 0}
+.candidate-count{background:linear-gradient(135deg,#132b4b,#216b76);color:#fff;border-radius:16px;padding:13px 18px;text-align:center;min-width:76px;box-shadow:0 8px 22px #173b5b25}
+.candidate-count strong{display:block;font-size:27px}.candidate-count span{font-size:10px;color:#d5e8ee}
+.pdp-banner{display:flex;align-items:center;gap:13px;padding:16px;border-radius:16px;margin:16px 0 20px;background:linear-gradient(110deg,#571b32,#9b2447 58%,#d34b62);color:#fff;box-shadow:0 10px 25px #8b234329}
+.pdp-mark{width:54px;height:54px;border-radius:14px;background:#fff;color:#7e1739;display:grid;place-items:center;font-weight:900;font-size:16px;flex-shrink:0}
+.pdp-banner strong,.pdp-banner span{display:block}.pdp-banner div span{font-size:12px;color:#ffe3e9;margin-top:4px}.featured-tag{margin-left:auto;border:1px solid #ffffff70;border-radius:30px;padding:7px 10px;font-size:10px;white-space:nowrap}
+.candidate-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.candidate-card{display:flex;flex-direction:column;gap:0;background:#fff;border:1px solid #e3eaf2;border-radius:17px;padding:0;overflow:hidden;box-shadow:0 5px 18px #1b35500b;transition:transform .2s,box-shadow .2s}
+.candidate-card:hover{transform:translateY(-3px);box-shadow:0 12px 26px #1b355018}
+.candidate-card.pdp-featured{border:2px solid #a52a50;box-shadow:0 8px 24px #a52a5018}
+.candidate-photo-wrap{height:180px;position:relative;background:linear-gradient(135deg,#e7edf5,#d5e3e8);display:grid;place-items:center;overflow:hidden}
+.candidate-photo{width:100%;height:100%;object-fit:cover;display:none}
+.photo-placeholder{display:grid;place-items:center;gap:5px;color:#60748a}
+.photo-placeholder span{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#274762;font-size:19px;font-weight:900;box-shadow:0 5px 16px #203b5518}
+.photo-placeholder small{font-size:11px}
+.photo-upload{display:none}
+.photo-upload-label{position:absolute;right:10px;bottom:10px;background:#132b4b;color:#fff;padding:8px 12px;border-radius:30px;font-size:11px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px #142b4640}
+.candidate-info{padding:16px}
+.candidate-info h3{font-size:17px;color:#172b45;margin:7px 0}
+.candidate-info .party-name{font-size:10px;font-weight:800;letter-spacing:.6px;color:#0e8b78;text-transform:uppercase}
+.candidate-label{display:inline-block;background:#e7f6f1;color:#08785f;padding:5px 8px;border-radius:20px;font-size:9px;font-weight:800;text-transform:uppercase}
+.running-mate{font-size:12px;color:#718096;margin-top:12px;line-height:1.5}
+.running-mate strong{color:#30435b}
+@media(max-width:520px){.candidate-heading h2{font-size:22px}.candidate-photo-wrap{height:160px}.featured-tag{font-size:9px;padding:6px 8px}.pdp-banner{padding:12px}}
+
 </style>
 </head>
 
@@ -376,33 +405,187 @@ footer {
 
 <!-- CANDIDATES -->
 <div id="candidates" class="page">
-    <h2>Benue 2027 Governorship Tickets</h2>
-    <p class="description">Governorship candidates and running mates from the updated 12-ticket Benue list. Confirm any later INEC correction before election-day use.</p>
-    <div class="notice">Party initials are identifiers, not official ballot-emblem artwork. Candidate portraits have not been added because I could not verify reliable, correctly identified image files. Do not use unverified photos or symbols on election materials.</div>
-    <div class="cards">
-        <div class="card"><p>Tickets in updated list</p><h3>12</h3></div>
-        <div class="card"><p>Candidate positions</p><h3>24</h3></div>
+    <div class="candidate-heading">
+        <div><span class="eyebrow">BENUE STATE · 2027</span><h2>Governorship Candidates</h2><p class="description">Candidate directory and photo manager. PDP is displayed first as requested; all other listed parties remain available for balanced monitoring.</p></div>
+        <div class="candidate-count"><strong>12</strong><span>party tickets</span></div>
     </div>
+    <div class="notice">Photo tool: select “Add photo” on a candidate card to preview a portrait on this device. These demo uploads are stored only in this browser and are not yet shared with other users or saved to the server. Use correctly identified, authorised photos. Confirm the latest candidate details against INEC before publication.</div>
+    <div class="pdp-banner"><span class="pdp-mark">PDP</span><div><strong>Peoples Democratic Party</strong><span>Aondoakaa Michael Kaase · Governorship candidate</span></div><span class="featured-tag">Displayed first</span></div>
     <div class="candidate-grid">
-        <article class="candidate-card"><div class="party-mark">ADC</div><div><h4>Hembe Iorwase Herman</h4><div class="party-name">African Democratic Congress (ADC)</div><div class="candidate-label">Governorship candidate</div><div class="party-name" style="margin-top:6px;">Running mate: Abba John Abba</div></div></article>
-        <article class="candidate-card"><div class="party-mark">ADP</div><div><h4>Nyibiam Kwaghshir</h4><div class="party-name">Action Democratic Party (ADP)</div><div class="candidate-label">Governorship candidate</div><div class="party-name" style="margin-top:6px;">Running mate: Abu Adanu</div></div></article>
-        <article class="candidate-card"><div class="party-mark">APC</div><div><h4>Alia Hyacinth Iormem</h4><div class="party-name">All Progressives Congress (APC)</div><div class="candidate-label">Governorship candidate</div><div class="party-name" style="margin-top:6px;">Running mate: Ode Samuel</div></div></article>
-        <article class="candidate-card"><div class="party-mark">APM</div><div><h4>Adagba D. Iorhen</h4><div class="party-name">Allied Peoples Movement (APM)</div><div class="candidate-label">Governorship candidate</div><div class="party-name" style="margin-top:6px;">Running mate: Alade Ojonugwa Martha</div></div></article>
-        <article class="candidate-card"><div class="party-mark">APP</div><div><h4>Ujah Mercy Engole</h4><div class="party-name">Action Peoples Party (APP)</div><div class="candidate-label">Governorship candidate</div><div class="party-name" style="margin-top:6px;">Running mate: Gwanger Samuel Kavnen</div></div></article>
-        <article class="candidate-card"><div class="party-mark">DLA</div><div><h4>Ochenehi Dominic</h4><div class="party-name">Democratic Leadership Alliance (DLA)</div><div class="candidate-label">Governorship candidate</div><div class="party-name" style="margin-top:6px;">Running mate: Omeji Ochoechi</div></div></article>
-        <article class="candidate-card"><div class="party-mark">LP</div><div><h4>Byuan Mathias Terwase</h4><div class="party-name">Labour Party (LP)</div><div class="candidate-label">Governorship candidate</div><div class="party-name" style="margin-top:6px;">Running mate: Obetta Juliana</div></div></article>
-        <article class="candidate-card"><div class="party-mark">NDC</div><div><h4>Shija Terhemba</h4><div class="party-name">Nigeria Democratic Congress (NDC)</div><div class="candidate-label">Governorship candidate</div><div class="party-name" style="margin-top:6px;">Running mate: Edoh Raymond</div></div></article>
-        <article class="candidate-card"><div class="party-mark">NRM</div><div><h4>Wombo Terese Paul</h4><div class="party-name">National Rescue Movement (NRM)</div><div class="candidate-label">Governorship candidate</div><div class="party-name" style="margin-top:6px;">Running mate: Ogbu Pius Ogbu</div></div></article>
-        <article class="candidate-card"><div class="party-mark">PDP</div><div><h4>Aondoakaa Michael Kaase</h4><div class="party-name">Peoples Democratic Party (PDP)</div><div class="candidate-label">Governorship candidate</div><div class="party-name" style="margin-top:6px;">Running mate: Ogbenjuwa Oyije</div></div></article>
-        <article class="candidate-card"><div class="party-mark">PRP</div><div><h4>Chenge Roseline Ada</h4><div class="party-name">Peoples Redemption Party (PRP)</div><div class="candidate-label">Governorship candidate</div><div class="party-name" style="margin-top:6px;">Running mate: Ibu Emmanuel Gwaza</div></div></article>
-        <article class="candidate-card"><div class="party-mark">ZLP</div><div><h4>Ogbe Simon Ocheme</h4><div class="party-name">Zenith Labour Party (ZLP)</div><div class="candidate-label">Governorship candidate</div><div class="party-name" style="margin-top:6px;">Running mate: Gboko Robert</div></div></article>
+        <article class="candidate-card pdp-featured" data-party="PDP">
+            <div class="candidate-photo-wrap">
+                <img class="candidate-photo" id="photo-PDP" alt="Aondoakaa Michael Kaase portrait" src="" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+                <div class="photo-placeholder" id="placeholder-PDP"><span>PDP</span><small>Candidate photo</small></div>
+                <label class="photo-upload-label" for="upload-PDP">＋ Add photo</label>
+                <input class="photo-upload" id="upload-PDP" type="file" accept="image/*" onchange="previewCandidatePhoto(event,'PDP')">
+            </div>
+            <div class="candidate-info">
+                <div class="party-name">Peoples Democratic Party · PDP</div>
+                <h3>Aondoakaa Michael Kaase</h3>
+                <div class="candidate-label">Governorship candidate</div>
+                <p class="running-mate">Running mate: <strong>Ogbenjuwa Oyije</strong></p>
+            </div>
+        </article>
+        <article class="candidate-card " data-party="ADC">
+            <div class="candidate-photo-wrap">
+                <img class="candidate-photo" id="photo-ADC" alt="Hembe Iorwase Herman portrait" src="" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+                <div class="photo-placeholder" id="placeholder-ADC"><span>ADC</span><small>Candidate photo</small></div>
+                <label class="photo-upload-label" for="upload-ADC">＋ Add photo</label>
+                <input class="photo-upload" id="upload-ADC" type="file" accept="image/*" onchange="previewCandidatePhoto(event,'ADC')">
+            </div>
+            <div class="candidate-info">
+                <div class="party-name">African Democratic Congress · ADC</div>
+                <h3>Hembe Iorwase Herman</h3>
+                <div class="candidate-label">Governorship candidate</div>
+                <p class="running-mate">Running mate: <strong>Abba John Abba</strong></p>
+            </div>
+        </article>
+        <article class="candidate-card " data-party="ADP">
+            <div class="candidate-photo-wrap">
+                <img class="candidate-photo" id="photo-ADP" alt="Nyibiam Kwaghshir portrait" src="" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+                <div class="photo-placeholder" id="placeholder-ADP"><span>ADP</span><small>Candidate photo</small></div>
+                <label class="photo-upload-label" for="upload-ADP">＋ Add photo</label>
+                <input class="photo-upload" id="upload-ADP" type="file" accept="image/*" onchange="previewCandidatePhoto(event,'ADP')">
+            </div>
+            <div class="candidate-info">
+                <div class="party-name">Action Democratic Party · ADP</div>
+                <h3>Nyibiam Kwaghshir</h3>
+                <div class="candidate-label">Governorship candidate</div>
+                <p class="running-mate">Running mate: <strong>Abu Adanu</strong></p>
+            </div>
+        </article>
+        <article class="candidate-card " data-party="APC">
+            <div class="candidate-photo-wrap">
+                <img class="candidate-photo" id="photo-APC" alt="Alia Hyacinth Iormem portrait" src="" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+                <div class="photo-placeholder" id="placeholder-APC"><span>APC</span><small>Candidate photo</small></div>
+                <label class="photo-upload-label" for="upload-APC">＋ Add photo</label>
+                <input class="photo-upload" id="upload-APC" type="file" accept="image/*" onchange="previewCandidatePhoto(event,'APC')">
+            </div>
+            <div class="candidate-info">
+                <div class="party-name">All Progressives Congress · APC</div>
+                <h3>Alia Hyacinth Iormem</h3>
+                <div class="candidate-label">Governorship candidate</div>
+                <p class="running-mate">Running mate: <strong>Ode Samuel</strong></p>
+            </div>
+        </article>
+        <article class="candidate-card " data-party="APM">
+            <div class="candidate-photo-wrap">
+                <img class="candidate-photo" id="photo-APM" alt="Adagba D. Iorhen portrait" src="" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+                <div class="photo-placeholder" id="placeholder-APM"><span>APM</span><small>Candidate photo</small></div>
+                <label class="photo-upload-label" for="upload-APM">＋ Add photo</label>
+                <input class="photo-upload" id="upload-APM" type="file" accept="image/*" onchange="previewCandidatePhoto(event,'APM')">
+            </div>
+            <div class="candidate-info">
+                <div class="party-name">Allied Peoples Movement · APM</div>
+                <h3>Adagba D. Iorhen</h3>
+                <div class="candidate-label">Governorship candidate</div>
+                <p class="running-mate">Running mate: <strong>Alade Ojonugwa Martha</strong></p>
+            </div>
+        </article>
+        <article class="candidate-card " data-party="APP">
+            <div class="candidate-photo-wrap">
+                <img class="candidate-photo" id="photo-APP" alt="Ujah Mercy Engole portrait" src="" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+                <div class="photo-placeholder" id="placeholder-APP"><span>APP</span><small>Candidate photo</small></div>
+                <label class="photo-upload-label" for="upload-APP">＋ Add photo</label>
+                <input class="photo-upload" id="upload-APP" type="file" accept="image/*" onchange="previewCandidatePhoto(event,'APP')">
+            </div>
+            <div class="candidate-info">
+                <div class="party-name">Action Peoples Party · APP</div>
+                <h3>Ujah Mercy Engole</h3>
+                <div class="candidate-label">Governorship candidate</div>
+                <p class="running-mate">Running mate: <strong>Gwanger Samuel Kavnen</strong></p>
+            </div>
+        </article>
+        <article class="candidate-card " data-party="DLA">
+            <div class="candidate-photo-wrap">
+                <img class="candidate-photo" id="photo-DLA" alt="Ochenehi Dominic portrait" src="" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+                <div class="photo-placeholder" id="placeholder-DLA"><span>DLA</span><small>Candidate photo</small></div>
+                <label class="photo-upload-label" for="upload-DLA">＋ Add photo</label>
+                <input class="photo-upload" id="upload-DLA" type="file" accept="image/*" onchange="previewCandidatePhoto(event,'DLA')">
+            </div>
+            <div class="candidate-info">
+                <div class="party-name">Democratic Leadership Alliance · DLA</div>
+                <h3>Ochenehi Dominic</h3>
+                <div class="candidate-label">Governorship candidate</div>
+                <p class="running-mate">Running mate: <strong>Omeji Ochoechi</strong></p>
+            </div>
+        </article>
+        <article class="candidate-card " data-party="LP">
+            <div class="candidate-photo-wrap">
+                <img class="candidate-photo" id="photo-LP" alt="Byuan Mathias Terwase portrait" src="" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+                <div class="photo-placeholder" id="placeholder-LP"><span>LP</span><small>Candidate photo</small></div>
+                <label class="photo-upload-label" for="upload-LP">＋ Add photo</label>
+                <input class="photo-upload" id="upload-LP" type="file" accept="image/*" onchange="previewCandidatePhoto(event,'LP')">
+            </div>
+            <div class="candidate-info">
+                <div class="party-name">Labour Party · LP</div>
+                <h3>Byuan Mathias Terwase</h3>
+                <div class="candidate-label">Governorship candidate</div>
+                <p class="running-mate">Running mate: <strong>Obetta Juliana</strong></p>
+            </div>
+        </article>
+        <article class="candidate-card " data-party="NDC">
+            <div class="candidate-photo-wrap">
+                <img class="candidate-photo" id="photo-NDC" alt="Shija Terhemba portrait" src="" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+                <div class="photo-placeholder" id="placeholder-NDC"><span>NDC</span><small>Candidate photo</small></div>
+                <label class="photo-upload-label" for="upload-NDC">＋ Add photo</label>
+                <input class="photo-upload" id="upload-NDC" type="file" accept="image/*" onchange="previewCandidatePhoto(event,'NDC')">
+            </div>
+            <div class="candidate-info">
+                <div class="party-name">Nigeria Democratic Congress · NDC</div>
+                <h3>Shija Terhemba</h3>
+                <div class="candidate-label">Governorship candidate</div>
+                <p class="running-mate">Running mate: <strong>Edoh Raymond</strong></p>
+            </div>
+        </article>
+        <article class="candidate-card " data-party="NRM">
+            <div class="candidate-photo-wrap">
+                <img class="candidate-photo" id="photo-NRM" alt="Wombo Terese Paul portrait" src="" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+                <div class="photo-placeholder" id="placeholder-NRM"><span>NRM</span><small>Candidate photo</small></div>
+                <label class="photo-upload-label" for="upload-NRM">＋ Add photo</label>
+                <input class="photo-upload" id="upload-NRM" type="file" accept="image/*" onchange="previewCandidatePhoto(event,'NRM')">
+            </div>
+            <div class="candidate-info">
+                <div class="party-name">National Rescue Movement · NRM</div>
+                <h3>Wombo Terese Paul</h3>
+                <div class="candidate-label">Governorship candidate</div>
+                <p class="running-mate">Running mate: <strong>Ogbu Pius Ogbu</strong></p>
+            </div>
+        </article>
+        <article class="candidate-card " data-party="PRP">
+            <div class="candidate-photo-wrap">
+                <img class="candidate-photo" id="photo-PRP" alt="Chenge Roseline Ada portrait" src="" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+                <div class="photo-placeholder" id="placeholder-PRP"><span>PRP</span><small>Candidate photo</small></div>
+                <label class="photo-upload-label" for="upload-PRP">＋ Add photo</label>
+                <input class="photo-upload" id="upload-PRP" type="file" accept="image/*" onchange="previewCandidatePhoto(event,'PRP')">
+            </div>
+            <div class="candidate-info">
+                <div class="party-name">Peoples Redemption Party · PRP</div>
+                <h3>Chenge Roseline Ada</h3>
+                <div class="candidate-label">Governorship candidate</div>
+                <p class="running-mate">Running mate: <strong>Ibu Emmanuel Gwaza</strong></p>
+            </div>
+        </article>
+        <article class="candidate-card " data-party="ZLP">
+            <div class="candidate-photo-wrap">
+                <img class="candidate-photo" id="photo-ZLP" alt="Ogbe Simon Ocheme portrait" src="" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+                <div class="photo-placeholder" id="placeholder-ZLP"><span>ZLP</span><small>Candidate photo</small></div>
+                <label class="photo-upload-label" for="upload-ZLP">＋ Add photo</label>
+                <input class="photo-upload" id="upload-ZLP" type="file" accept="image/*" onchange="previewCandidatePhoto(event,'ZLP')">
+            </div>
+            <div class="candidate-info">
+                <div class="party-name">Zenith Labour Party · ZLP</div>
+                <h3>Ogbe Simon Ocheme</h3>
+                <div class="candidate-label">Governorship candidate</div>
+                <p class="running-mate">Running mate: <strong>Gboko Robert</strong></p>
+            </div>
+        </article>
     </div>
-    <div class="section" style="margin-top:18px;">
-        <h3>Official verification</h3>
-        <p class="description">Use INEC's updated governorship candidate publication and its clarification notices as the authority if entries differ.</p>
-        <p><a href="https://www.inecnigeria.org/press/updated-final-list-of-candidates-for-2027-governorship-election" target="_blank" rel="noopener">INEC updated final candidate lists</a></p>
-        <p style="margin-top:8px;"><a href="https://www.inecnigeria.org/press/clarification-on-the-omission-of-some-candidates-from-the-final-list-for-the-2027-governorship-election" target="_blank" rel="noopener">INEC clarification on omitted candidates</a></p>
-        <p style="margin-top:8px;"><a href="https://inecelectionresults.org/candidates/2027/governorship/benue" target="_blank" rel="noopener">Cross-check the Benue candidate and running-mate directory</a></p>
+    <div class="section" style="margin-top:22px;">
+        <h3>Candidate information verification</h3>
+        <p class="description">The candidate directory is based on the INEC Benue governorship final-list document. If any candidate or running mate changes, update this directory from the latest official INEC publication.</p>
+        <p><a href="https://inecnigeria.org/documents/uploads/2026/10/49a4fc1e-6899-450c-bc1f-0388cd9bc963-final-list-benue-governorship.pdf" target="_blank" rel="noopener">Open INEC Benue candidate list (PDF)</a></p>
+        <p style="margin-top:8px;"><a href="https://inecelectionresults.org/candidates/2027/governorship/benue" target="_blank" rel="noopener">View candidate and running-mate directory</a></p>
     </div>
 </div>
 
@@ -438,6 +621,39 @@ footer {
 </footer>
 
 <script>
+
+function previewCandidatePhoto(event, party) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { alert('Please choose an image file.'); return; }
+    if (file.size > 3 * 1024 * 1024) { alert('Please choose an image smaller than 3 MB.'); return; }
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const data = e.target.result;
+        const img = document.getElementById('photo-' + party);
+        const placeholder = document.getElementById('placeholder-' + party);
+        img.src = data;
+        img.style.display = 'block';
+        placeholder.style.display = 'none';
+        try { localStorage.setItem('mka_candidate_photo_' + party, data); }
+        catch(err) { alert('Photo preview loaded, but browser storage is full.'); }
+    };
+    reader.readAsDataURL(file);
+}
+function restoreCandidatePhotos() {
+    document.querySelectorAll('.candidate-photo').forEach(function(img) {
+        const party = img.id.replace('photo-', '');
+        try {
+            const saved = localStorage.getItem('mka_candidate_photo_' + party);
+            if (saved) {
+                img.src = saved;
+                img.style.display = 'block';
+                document.getElementById('placeholder-' + party).style.display = 'none';
+            }
+        } catch(err) {}
+    });
+}
+
 function showPage(pageId, button) {
 
     document.querySelectorAll('.page').forEach(page => {
@@ -452,6 +668,7 @@ function showPage(pageId, button) {
 
     button.classList.add('active');
 }
+document.addEventListener('DOMContentLoaded', restoreCandidatePhotos);
 </script>
 
 </body>
