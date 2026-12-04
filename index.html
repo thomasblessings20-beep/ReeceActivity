@@ -1516,6 +1516,7 @@ function mountBenueAppDirectory(oldMap){
  }
  Promise.all([loadBenueLeaflet(),loadBenueBoundaries()]).then(([L,data])=>{
   const map=L.map(mapNode,{scrollWheelZoom:false,zoomControl:true,maxBoundsViscosity:1}).setView([7.75,8.75],8);
+  host._leafletMap=map;
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap contributors'}).addTo(map);
   const features=(data.features||[]).filter(f=>{
    const p=f.properties||{};const n=String(p.shapeName||p.shapeName_en||p.NAME_2||p.name||'').toLowerCase().replace(/[^a-z]/g,'');
@@ -1563,6 +1564,11 @@ function showPage(pageId, button) {
     });
 
     document.getElementById(pageId).classList.add('active');
+    if(pageId==='situation-room'){
+        document.querySelectorAll('#situation-room .benue-live-map').forEach(mapNode=>{
+            if(mapNode._leafletMap) setTimeout(()=>mapNode._leafletMap.invalidateSize(),180);
+        });
+    }
 
     document.querySelectorAll('nav button').forEach(btn => {
         btn.classList.remove('active');
