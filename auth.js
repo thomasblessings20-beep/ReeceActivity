@@ -157,8 +157,8 @@ function parsePollingUnitCsv(source,sourceLabel){
    if(quoted&&source[i+1]==='"'){field+='"';i++;}
    else quoted=!quoted;
   }else if(ch===","&&!quoted){row.push(field);field="";}
-  else if((ch==="\\n"||ch==="\\r")&&!quoted){
-   if(ch==="\\r"&&source[i+1]==="\\n")i++;
+  else if((ch.charCodeAt(0)===10||ch.charCodeAt(0)===13)&&!quoted){
+   if(ch==="\\r"&&source.charCodeAt(i+1)===10)i++;
    row.push(field);field="";
    if(row.some(x=>String(x).trim()))matrix.push(row);
    row=[];
@@ -219,6 +219,7 @@ async function importPollingUnitCsv(){
  }catch(error){status.textContent="Import stopped after "+inserted+" records. "+error.message+" You can preview and retry; duplicate rows will be skipped."; }
  finally{button.disabled=pendingPollingUnitCsvRows.length===0;}
 }
+el("puRegistryCsv")?.addEventListener("change",()=>{pendingPollingUnitCsvRows=[];el("puCsvImport").disabled=true;el("puCsvStatus").textContent="File changed. Preview it before importing.";});
 el("puCsvPreview")?.addEventListener("click",previewPollingUnitCsv);
 el("puCsvImport")?.addEventListener("click",importPollingUnitCsv);
 
