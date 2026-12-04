@@ -1511,7 +1511,7 @@ function mountBenueAppDirectory(oldMap){
   const info=findInfo(name);if(!info)return;
   const [lga,wards,pus,url]=info;
   const detailHTML='<span class="eyebrow">SELECTED LOCAL GOVERNMENT</span><h4>'+lga+' LGA</h4><p><strong>'+wards+' wards</strong> · <strong>'+pus.toLocaleString()+' polling units</strong></p><p>Select the council ward in the directory below to view its polling units.</p><a class="pu-link" href="'+url+'" target="_blank" rel="noopener">Open '+lga+' ward & polling-unit directory ↗</a><iframe class="lga-directory-frame" loading="lazy" title="'+lga+' wards and polling units" src="'+url+'"></iframe><p class="map-note">Directory source: Nigeria 2.0. Confirm operational assignments with the official INEC locator before use.</p>';
-  ['lgaDetail','lgaDirectoryDetail'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=detailHTML;});
+  ['lgaDetail','lgaDirectoryDetail','situationLgaDetail'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=detailHTML;});
   const title=document.getElementById('lgaPageTitle');if(title)title.textContent=lga+' LGA · '+wards+' wards · '+pus.toLocaleString()+' polling units';
  }
  Promise.all([loadBenueLeaflet(),loadBenueBoundaries()]).then(([L,data])=>{
