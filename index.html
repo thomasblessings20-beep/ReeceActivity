@@ -26,10 +26,13 @@ header {
     padding: 20px;
 }
 
-.brand {
-    font-size: 21px;
-    font-weight: bold;
-}
+.brand-wrap{display:flex;align-items:center;gap:15px}
+.brand-logo{width:78px;height:78px;object-fit:cover;border:3px solid #fff;border-radius:16px;box-shadow:0 8px 24px #0005}
+.brand{font-size:25px;font-weight:900;letter-spacing:.8px}
+.brand-kicker{font-size:10px;letter-spacing:2px;color:#8ee3cd;font-weight:800;margin-bottom:5px}
+.header-copy{display:flex;flex-direction:column}
+.header-title{font-size:19px;font-weight:800;color:#fff;margin-top:4px}
+@media(max-width:520px){.brand-logo{width:62px;height:62px}.brand{font-size:21px}.header-title{font-size:15px}}
 
 .subtitle {
     color: #b9c9dc;
@@ -119,9 +122,24 @@ h2 {
     border: 1px solid #e2e8f0;
 }
 
-.section h3 {
-    margin-bottom: 12px;
-}
+.section h3{margin-bottom:12px}
+.countdown{background:linear-gradient(120deg,#102744,#176b68);color:#fff;border-radius:18px;padding:20px;margin:18px 0 22px;box-shadow:0 12px 28px #0c344329}
+.countdown .count-label{font-size:11px;letter-spacing:2px;color:#b8e8df;font-weight:800}
+.countdown h3{font-size:21px;margin:7px 0 15px}
+.count-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.count-unit{background:#ffffff16;border:1px solid #ffffff25;border-radius:12px;text-align:center;padding:12px 4px}
+.count-unit strong{display:block;font-size:27px;font-variant-numeric:tabular-nums}
+.count-unit span{font-size:10px;color:#c8e5e4;text-transform:uppercase}
+.map-layout{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:start}
+.benue-map{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:16px;background:linear-gradient(145deg,#e6f3f0,#f4f7fb);border:1px solid #d6e5e2;border-radius:16px;clip-path:polygon(8% 4%,88% 0,100% 19%,94% 82%,75% 96%,19% 100%,0 76%,4% 20%)}
+.lga-pin{border:1px solid #b7d7ce;background:#fff;color:#17483f;border-radius:8px;padding:9px 4px;font-size:10px;font-weight:800;min-height:43px;cursor:pointer;box-shadow:0 2px 5px #1234}
+.lga-pin:hover,.lga-pin.selected{background:#137b67;color:#fff;border-color:#137b67}
+.lga-detail{background:#f8fbfc;border:1px solid #dce7ed;border-radius:14px;padding:16px;min-height:210px}
+.lga-detail h4{font-size:18px;color:#15304b;margin:7px 0}
+.lga-detail p{font-size:12px;color:#68788a;line-height:1.6}
+.pu-link{display:inline-block;margin-top:12px;background:#153b5b;color:#fff;text-decoration:none;padding:10px 13px;border-radius:8px;font-size:12px;font-weight:700}
+.map-note{font-size:11px;color:#6b7b8c;line-height:1.5;margin:10px 0 0}
+@media(max-width:700px){.map-layout{grid-template-columns:1fr}.benue-map{gap:5px;padding:12px}.lga-pin{font-size:9px;min-height:40px}.count-unit strong{font-size:22px}}
 
 .notice {
     background: #fff7e6;
@@ -221,12 +239,14 @@ footer {
 <body>
 
 <header>
-    <div class="brand">
-        MKA 2027
-    </div>
-
-    <div class="subtitle">
-        CYBER ELECTION MONITOR
+    <div class="brand-wrap">
+        <img class="brand-logo" src="https://mka2027.com/9.jpeg" alt="Chief Michael Kaase Aondoakaa official campaign portrait">
+        <div class="header-copy">
+            <div class="brand-kicker">BENUE STATE · 2027</div>
+            <div class="brand">MKA 2027</div>
+            <div class="header-title">CYBER ELECTION MONITOR</div>
+            <div class="subtitle">Independent field observation · LGA to polling unit</div>
+        </div>
     </div>
 
     <div class="demo">
@@ -277,6 +297,18 @@ footer {
         Live reporting will be connected in a later stage.
     </div>
 
+    <div class="countdown">
+        <div class="count-label">BENUE GOVERNORSHIP ELECTION</div>
+        <h3>Countdown to Election Day</h3>
+        <div class="count-grid">
+            <div class="count-unit"><strong id="cd-days">--</strong><span>Days</span></div>
+            <div class="count-unit"><strong id="cd-hours">--</strong><span>Hours</span></div>
+            <div class="count-unit"><strong id="cd-minutes">--</strong><span>Minutes</span></div>
+            <div class="count-unit"><strong id="cd-seconds">--</strong><span>Seconds</span></div>
+        </div>
+        <p style="font-size:11px;color:#c8e5e4;margin-top:12px">Saturday, 6 February 2027 · Date published in INEC election timetable</p>
+    </div>
+
     <div class="cards">
 
         <div class="card">
@@ -299,6 +331,46 @@ footer {
             <h3>0</h3>
         </div>
 
+    </div>
+
+    <div class="section">
+        <h3>Explore Benue State · Select an LGA</h3>
+        <p class="description">Choose any Local Government Area to open its monitoring page and polling-unit directory.</p>
+        <div class="map-layout">
+            <div>
+                <div class="benue-map" id="benueMap">
+                    <button class="lga-pin" onclick="openLGA('Logo')">LOGO</button>
+                    <button class="lga-pin" onclick="openLGA('Ukum')">UKUM</button>
+                    <button class="lga-pin" onclick="openLGA('Katsina-Ala')">KATSINA-ALA</button>
+                    <button class="lga-pin" onclick="openLGA('Konshisha')">KONSHISHA</button>
+                    <button class="lga-pin" onclick="openLGA('Kwande')">KWANDE</button>
+                    <button class="lga-pin" onclick="openLGA('Ushongo')">USHONGO</button>
+                    <button class="lga-pin" onclick="openLGA('Vandeikya')">VANDEIKYA</button>
+                    <button class="lga-pin" onclick="openLGA('Gboko')">GBOKO</button>
+                    <button class="lga-pin" onclick="openLGA('Buruku')">BURUKU</button>
+                    <button class="lga-pin" onclick="openLGA('Tarka')">TARKA</button>
+                    <button class="lga-pin" onclick="openLGA('Guma')">GUMA</button>
+                    <button class="lga-pin" onclick="openLGA('Makurdi')">MAKURDI</button>
+                    <button class="lga-pin" onclick="openLGA('Gwer West')">GWER WEST</button>
+                    <button class="lga-pin" onclick="openLGA('Gwer East')">GWER EAST</button>
+                    <button class="lga-pin" onclick="openLGA('Apa')">APA</button>
+                    <button class="lga-pin" onclick="openLGA('Agatu')">AGATU</button>
+                    <button class="lga-pin" onclick="openLGA('Otukpo')">OTUKPO</button>
+                    <button class="lga-pin" onclick="openLGA('Ohimini')">OHIMINI</button>
+                    <button class="lga-pin" onclick="openLGA('Ado')">ADO</button>
+                    <button class="lga-pin" onclick="openLGA('Ogbadibo')">OGBADIBO</button>
+                    <button class="lga-pin" onclick="openLGA('Okpokwu')">OKPOKWU</button>
+                    <button class="lga-pin" onclick="openLGA('Obi')">OBI</button>
+                    <button class="lga-pin" onclick="openLGA('Oju')">OJU</button>
+                </div>
+                <p class="map-note">Interactive LGA selector (schematic layout, not a boundary-accurate geographic map). Select an LGA to view its monitoring page.</p>
+            </div>
+            <div class="lga-detail" id="lgaDetail">
+                <span class="eyebrow">LGA MONITORING</span>
+                <h4>Select a Local Government</h4>
+                <p>Choose one of the 23 LGAs. Its ward and polling-unit directory will appear here when verified data is loaded.</p>
+            </div>
+        </div>
     </div>
 
     <div class="section">
@@ -343,15 +415,15 @@ footer {
     </p>
 
     <div class="section">
-        <h3>23 Local Government Areas</h3>
-        <p class="description">
-            The verified LGA, ward and polling-unit
-            directory will be added in the next development stage.
-        </p>
-
-        <div class="item">Administrative directory: Pending verification</div>
-        <div class="item">Ward assignments: Pending setup</div>
-        <div class="item">Polling-unit assignments: Pending setup</div>
+        <h3 id="lgaPageTitle">Select a Local Government Area</h3>
+        <p class="description">Select an LGA from the dashboard map or from this directory.</p>
+        <div class="benue-map" id="lgaDirectory">
+            <button class="lga-pin" onclick="openLGA('Logo')">LOGO</button><button class="lga-pin" onclick="openLGA('Ukum')">UKUM</button><button class="lga-pin" onclick="openLGA('Katsina-Ala')">KATSINA-ALA</button><button class="lga-pin" onclick="openLGA('Konshisha')">KONSHISHA</button><button class="lga-pin" onclick="openLGA('Kwande')">KWANDE</button><button class="lga-pin" onclick="openLGA('Ushongo')">USHONGO</button><button class="lga-pin" onclick="openLGA('Vandeikya')">VANDEIKYA</button><button class="lga-pin" onclick="openLGA('Gboko')">GBOKO</button><button class="lga-pin" onclick="openLGA('Buruku')">BURUKU</button><button class="lga-pin" onclick="openLGA('Tarka')">TARKA</button><button class="lga-pin" onclick="openLGA('Guma')">GUMA</button><button class="lga-pin" onclick="openLGA('Makurdi')">MAKURDI</button><button class="lga-pin" onclick="openLGA('Gwer West')">GWER WEST</button><button class="lga-pin" onclick="openLGA('Gwer East')">GWER EAST</button><button class="lga-pin" onclick="openLGA('Apa')">APA</button><button class="lga-pin" onclick="openLGA('Agatu')">AGATU</button><button class="lga-pin" onclick="openLGA('Otukpo')">OTUKPO</button><button class="lga-pin" onclick="openLGA('Ohimini')">OHIMINI</button><button class="lga-pin" onclick="openLGA('Ado')">ADO</button><button class="lga-pin" onclick="openLGA('Ogbadibo')">OGBADIBO</button><button class="lga-pin" onclick="openLGA('Okpokwu')">OKPOKWU</button><button class="lga-pin" onclick="openLGA('Obi')">OBI</button><button class="lga-pin" onclick="openLGA('Oju')">OJU</button>
+        </div>
+        <div class="lga-detail" id="lgaDirectoryDetail" style="margin-top:15px">
+            <h4>Polling-unit directory</h4>
+            <p>Choose an LGA. Verified ward and polling-unit records are not yet imported, so no polling-unit names or locations are being guessed.</p>
+        </div>
     </div>
 
 </div>
@@ -654,6 +726,29 @@ function restoreCandidatePhotos() {
     });
 }
 
+function openLGA(name) {
+    const detail = document.getElementById('lgaDetail');
+    const directoryDetail = document.getElementById('lgaDirectoryDetail');
+    const html = '<span class="eyebrow">SELECTED LOCAL GOVERNMENT</span><h4>' + name + ' LGA</h4><p>Ward list: awaiting verified INEC directory import.</p><p>Polling units: awaiting verified INEC directory import.</p><p style="margin-top:8px;font-size:11px;color:#8a5a13">This page is ready to receive the official polling-unit records. No polling-unit data is invented.</p><a class="pu-link" href="#lgas" onclick="return false">Polling-unit directory · Pending data</a>';
+    if (detail) detail.innerHTML = html;
+    if (directoryDetail) directoryDetail.innerHTML = html;
+    const title = document.getElementById('lgaPageTitle');
+    if (title) title.textContent = name + ' LGA · Polling-unit directory';
+    document.querySelectorAll('.lga-pin').forEach(b => b.classList.toggle('selected', b.textContent.trim().toLowerCase() === name.toLowerCase()));
+    const lgaButton = Array.from(document.querySelectorAll('nav button')).find(b => b.textContent.trim() === 'LGA Monitoring');
+    if (lgaButton) showPage('lgas', lgaButton);
+}
+function updateCountdown() {
+    const target = new Date('2027-02-06T00:00:00+01:00').getTime();
+    let diff = target - Date.now();
+    if (diff < 0) diff = 0;
+    const days = Math.floor(diff / 86400000);
+    const hours = Math.floor((diff % 86400000) / 3600000);
+    const minutes = Math.floor((diff % 3600000) / 60000);
+    const seconds = Math.floor((diff % 60000) / 1000);
+    const values = { 'cd-days':days, 'cd-hours':hours, 'cd-minutes':minutes, 'cd-seconds':seconds };
+    Object.keys(values).forEach(id => { const el=document.getElementById(id); if(el) el.textContent=String(values[id]).padStart(2,'0'); });
+}
 function showPage(pageId, button) {
 
     document.querySelectorAll('.page').forEach(page => {
@@ -668,7 +763,7 @@ function showPage(pageId, button) {
 
     button.classList.add('active');
 }
-document.addEventListener('DOMContentLoaded', restoreCandidatePhotos);
+document.addEventListener('DOMContentLoaded', function(){ restoreCandidatePhotos(); updateCountdown(); setInterval(updateCountdown,1000); });
 </script>
 
 </body>
