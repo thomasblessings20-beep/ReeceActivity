@@ -726,17 +726,52 @@ function restoreCandidatePhotos() {
     });
 }
 
+const benueLgaInfo = {
+"Ado":{hq:"Igumale",zone:"Benue South"},
+"Agatu":{hq:"Obagaji",zone:"Benue South"},
+"Apa":{hq:"Ugbokpo",zone:"Benue South"},
+"Buruku":{hq:"Buruku",zone:"Benue North-West"},
+"Gboko":{hq:"Gboko",zone:"Benue North-West"},
+"Guma":{hq:"Gbajimba",zone:"Benue North-West"},
+"Gwer East":{hq:"Aliade",zone:"Benue North-West"},
+"Gwer West":{hq:"Naka",zone:"Benue North-West"},
+"Katsina-Ala":{hq:"Katsina-Ala",zone:"Benue North-East"},
+"Konshisha":{hq:"Tse-Agberagba",zone:"Benue North-East"},
+"Kwande":{hq:"Adikpo",zone:"Benue North-East"},
+"Logo":{hq:"Ugba",zone:"Benue North-East"},
+"Makurdi":{hq:"Makurdi",zone:"Benue North-West"},
+"Obi":{hq:"Obarike-Ito",zone:"Benue South"},
+"Ogbadibo":{hq:"Otukpa",zone:"Benue South"},
+"Ohimini":{hq:"Idekpa",zone:"Benue South"},
+"Oju":{hq:"Oju",zone:"Benue South"},
+"Okpokwu":{hq:"Okpoga",zone:"Benue South"},
+"Otukpo":{hq:"Otukpo",zone:"Benue South"},
+"Tarka":{hq:"Wannune",zone:"Benue North-West"},
+"Ukum":{hq:"Sankera",zone:"Benue North-East"},
+"Ushongo":{hq:"Lessel",zone:"Benue North-East"},
+"Vandeikya":{hq:"Vandeikya",zone:"Benue North-East"}
+};
+const selectedOfficialPUs = {
+"Ado":[["Igumale I","IGAH","07-01-04-004"],["Igumale II","CAMP. MRKT SQ","07-01-05-001"],["Igumale II","UMU- IGBOKE","07-01-05-003"],["Ijigban","IJIGBAN ONUEBOR","07-01-06-001"],["Ogege","ST. JSPH PRIM. SCH. UDEBO ORIJO","07-01-07-001"]],
+"Agatu":[["Egba","AILA PRIMARY SCHOOL","07-02-01-001"],["Egba","AILA MARKET SQUARE","07-02-01-002"],["Enungba","ENUNGBA PRIMARY SCHOOL","07-02-02-001"],["Obagaji","OBAGAJI PRIMARY SCHOOL","07-02-03-003"],["Odugbeho","ODUGBEHO PRIMARY SCHOOL","07-02-04-001"]],
+"Kwande":[["Menev","BEFORE USO MARKET SQUARE","07-011-08-011"],["Tondov I","LGEA PRIMARY SCHOOL MBAKUNU I","07-011-09-003"],["Tondov I","LGEA PRIMARY SCHOOL MBAKUNU II","07-011-09-004"],["Tondov II","LGEA PRIMARY SCHOOL KOTI","07-011-10-001"],["Usar","TYOGBENDA MARKET SQUARE","07-011-11-003"]],
+"Guma":[["Nzorov","GOVT SC,TECH COLLEGE GBAJIMBA","07-06-08-020"],["Saghev","TSE GINDE LGA SCHOOL GINDE","07-06-09-014"],["Saghev","TSEABI MARKET SQUARE","07-06-09-032"],["Uvir","KASEYO LGA PRIMARY SCHOOL KASEYO","07-06-10-009"]],
+"Gwer East":[["Akpachayi","AINU LGED SCHOOL","07-07-01-001"],["Akpachayi","AKPACHAYI LGED","07-07-01-004"],["Aliade Town","ALIADE LGED SCHOOL I","07-07-02-002"],["Gbemacha","ADUKU RCM SCHOOL","07-07-03-001"]],
+"Logo":[["Mbadyul","ABEDA MARKET SQUARE","07-12-01-006"],["Mbagber","NKST PRIMARY SCHOOL ANYIIR","07-12-02-002"],["Mbater","ASOM VILLAGE SQUARE","07-12-03-001"],["Mbayam","LGEA PRIMARY SCHOOL TSENGE","07-12-04-003"],["Tombo","AYILAMO MARKET SQUARE","07-12-07-014"]]
+};
 function openLGA(name) {
-    const detail = document.getElementById('lgaDetail');
-    const directoryDetail = document.getElementById('lgaDirectoryDetail');
-    const html = '<span class="eyebrow">SELECTED LOCAL GOVERNMENT</span><h4>' + name + ' LGA</h4><p>Ward list: awaiting verified INEC directory import.</p><p>Polling units: awaiting verified INEC directory import.</p><p style="margin-top:8px;font-size:11px;color:#8a5a13">This page is ready to receive the official polling-unit records. No polling-unit data is invented.</p><a class="pu-link" href="#lgas" onclick="return false">Polling-unit directory · Pending data</a>';
-    if (detail) detail.innerHTML = html;
-    if (directoryDetail) directoryDetail.innerHTML = html;
-    const title = document.getElementById('lgaPageTitle');
-    if (title) title.textContent = name + ' LGA · Polling-unit directory';
-    document.querySelectorAll('.lga-pin').forEach(b => b.classList.toggle('selected', b.textContent.trim().toLowerCase() === name.toLowerCase()));
-    const lgaButton = Array.from(document.querySelectorAll('nav button')).find(b => b.textContent.trim() === 'LGA Monitoring');
-    if (lgaButton) showPage('lgas', lgaButton);
+    const info=benueLgaInfo[name]||{hq:"Not listed",zone:"Benue State"};
+    const rows=selectedOfficialPUs[name]||[];
+    const list=rows.length ? '<h5 style="margin:16px 0 8px;color:#17334e">Selected INEC mock-exercise entries</h5><p style="font-size:11px;color:#94621a;margin-bottom:8px">Partial sample only — not the complete polling-unit register.</p><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr><th style="text-align:left;padding:7px;border-bottom:1px solid #dce5ec">Ward</th><th style="text-align:left;padding:7px;border-bottom:1px solid #dce5ec">Polling unit / location</th><th style="text-align:left;padding:7px;border-bottom:1px solid #dce5ec">INEC code</th></tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td style="padding:7px;border-bottom:1px solid #edf1f5">'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>' : '<p style="font-size:12px;color:#94621a;margin-top:12px">No sample rows for this LGA are included in the mock-exercise extract loaded here. Use INEC’s live locator for current records.</p>';
+    const html='<span class="eyebrow">SELECTED LOCAL GOVERNMENT</span><h4>'+name+' LGA</h4><p>Headquarters: <strong>'+info.hq+'</strong><br>Senatorial zone: <strong>'+info.zone+'</strong></p>'+list+'<a class="pu-link" href="https://cvr.inecnigeria.org/locator/browse/7/" target="_blank" rel="noopener">Open INEC Benue live locator ↗</a><p style="font-size:10px;color:#758397;margin-top:9px">Confirm final polling-unit assignments against INEC before deployment.</p>';
+    const detail=document.getElementById('lgaDetail'), directoryDetail=document.getElementById('lgaDirectoryDetail');
+    if(detail) detail.innerHTML=html;
+    if(directoryDetail) directoryDetail.innerHTML=html;
+    const title=document.getElementById('lgaPageTitle');
+    if(title) title.textContent=name+' LGA · Ward and polling-unit directory';
+    document.querySelectorAll('.lga-pin').forEach(b=>b.classList.toggle('selected',b.textContent.trim().toLowerCase()===name.toLowerCase()));
+    const navButton=Array.from(document.querySelectorAll('nav button')).find(b=>b.textContent.trim()==='LGA Monitoring');
+    if(navButton) showPage('lgas',navButton);
 }
 function updateCountdown() {
     const target = new Date('2027-02-06T00:00:00+01:00').getTime();
