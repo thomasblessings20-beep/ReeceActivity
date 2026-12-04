@@ -13,6 +13,7 @@ A PDP-focused election-monitoring workspace for authorised field users and revie
 - Structured field reports for opening, accreditation, voting, counting, results, incidents, and other observations.
 - Election Results Verification Centre with polling-unit result capture, per-party tallies, arithmetic validation, private result-sheet evidence, review statuses, reviewer notes, append-only status audit trail, and role-scoped CSV export of visible submissions.
 - Incident Escalation & Emergency Response Centre: incident reports automatically open cases, prioritise severity, support administrator assignment, allow assigned handlers to record response actions, and retain an append-only activity timeline.
+- Role-scoped Operations Analytics with exact accessible KPIs and charts for reports by LGA/category, seven-day activity, incident status and result-review status.
 - Private photo/video evidence storage with role-scoped access, upload-time SHA-256 fingerprints, and a browser-side re-download verification action.
 - Append-only report audit history for submissions, evidence attachments, and review-status changes.
 - Administrator review decisions saved through a permission-checked database function with a reviewer note.
