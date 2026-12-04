@@ -215,12 +215,21 @@ async function loadLiveReports() {
     feed.replaceChildren(makeText("div","live-empty","Could not load reports: "+error.message));
     return;
   }
+  const search=(el("liveReportSearch")?.value||"").trim().toLowerCase();
+  const typeFilter=el("liveReportTypeFilter")?.value||"";
+  const statusFilter=el("liveReportStatusFilter")?.value||"";
+  const visibleReports=(reports||[]).filter(report=>{
+    if(typeFilter && report.report_type!==typeFilter) return false;
+    if(statusFilter && report.status!==statusFilter) return false;
+    if(search && ![report.title,report.details,report.polling_unit_name,report.ward,report.lga,report.polling_unit_code].some(value=>String(value||"").toLowerCase().includes(search))) return false;
+    return true;
+  });
   if(el("dashboardLiveReportCount")) el("dashboardLiveReportCount").textContent=String(reports?.length||0);
-  if(!reports?.length) {
-    feed.replaceChildren(makeText("div","live-empty","No live reports have been submitted in the selected area yet."));
+  if(!visibleReports.length) {
+    feed.replaceChildren(makeText("div","live-empty",reports?.length?"No reports match these filters.":"No live reports have been submitted in the selected area yet."));
     return;
   }
-  const ids=reports.map(report=>report.id);
+  const ids=visibleReports.map(report=>report.id);
   const {data:mediaRows,error:mediaError}=await supabase.from("election_report_media")
     .select("id,report_id,storage_path,media_type,original_name,created_at")
     .in("report_id",ids);
@@ -234,7 +243,7 @@ async function loadLiveReports() {
     }
   }
   const fragment=document.createDocumentFragment();
-  for(const report of reports) {
+  for(const report of visibleReports) {
     const card=document.createElement("article"); card.className="live-report-card";
     const top=document.createElement("div"); top.className="live-report-top";
     const heading=document.createElement("div");
@@ -289,6 +298,9 @@ function startLiveUpdates() {
 }
 
 el("liveReportLgaFilter")?.addEventListener("change",loadLiveReports);
+el("liveReportTypeFilter")?.addEventListener("change",loadLiveReports);
+el("liveReportStatusFilter")?.addEventListener("change",loadLiveReports);
+el("liveReportSearch")?.addEventListener("input",()=>{clearTimeout(window.liveReportSearchTimer);window.liveReportSearchTimer=setTimeout(loadLiveReports,250);});
 
 el("liveReportForm")?.addEventListener("submit",async event=>{
   event.preventDefault();
