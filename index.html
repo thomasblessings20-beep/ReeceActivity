@@ -308,6 +308,32 @@ footer {
 @media(max-width:760px){.live-report-shell{grid-template-columns:1fr}.live-report-top{flex-direction:column}}
 
 .live-location-panel{margin:18px 0}.live-location-start,.live-location-stop{border:0;border-radius:9px;padding:12px 16px;font-weight:700;margin:6px 8px 6px 0;cursor:pointer}.live-location-start{background:#087f5b;color:#fff}.live-location-stop{background:#a83232;color:#fff}.live-location-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}.live-location-card{border:1px solid #cbd5e1;border-radius:10px;padding:14px;background:#fff;color:#172033}.live-location-card h4{margin:0 0 7px}.live-location-card p{margin:5px 0;font-size:13px}.live-location-card a{color:#087f5b;font-weight:700}.live-location-state{display:inline-block;border-radius:20px;padding:4px 8px;font-size:11px;font-weight:700;background:#dcfce7;color:#166534}@media(max-width:600px){.live-location-list{grid-template-columns:1fr}}
+
+/* Atmospheric menu backgrounds: only the currently opened page receives imagery */
+.page{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;margin:0 0 22px;padding:clamp(16px,3vw,28px);background:#f2f5f9}
+.page.active::before{content:"";position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center;opacity:1;transition:background-image .25s ease}
+.page.active::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(135deg,rgba(9,24,43,.82),rgba(12,43,58,.62));pointer-events:none}
+.page.active>*{position:relative}
+#dashboard.page.active::before{background-image:url('https://images.unsplash.com/photo-1540910419892-4a36d2c3266c?auto=format&fit=crop&w=1800&q=85')}
+#agents.page.active::before{background-image:url('https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1800&q=85')}
+#login.page.active::before{background-image:url('https://images.unsplash.com/photo-1557597774-9d273605dfa9?auto=format&fit=crop&w=1800&q=85')}
+#lgas.page.active::before{background-image:url('https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1800&q=85')}
+#reports.page.active::before{background-image:url('https://images.unsplash.com/photo-1455390582262-044cbestand?auto=format&fit=crop&w=1800&q=85')}
+#live-reports.page.active::before{background-image:url('https://images.unsplash.com/photo-1504711434969-e33886168f5c?auto=format&fit=crop&w=1800&q=85')}
+#incidents.page.active::before{background-image:url('https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=1800&q=85')}
+#candidates.page.active::before{background-image:url('https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?auto=format&fit=crop&w=1800&q=85')}
+.page.active h2,.page.active h3,.page.active h4,.page.active>p{color:#fff}
+.page.active .description{color:#e2eaf2}
+.page.active .notice{background:rgba(255,248,230,.96)}
+.page.active .section,.page.active .card,.page.active .live-report-form,.page.active .live-report-card,.page.active .live-empty,.page.active .candidate-card,.page.active .lga-detail{background:rgba(255,255,255,.95);backdrop-filter:blur(5px)}
+#agents.page.active{padding-top:64px}
+#agents.page.active::after{background:linear-gradient(135deg,rgba(39,8,26,.78),rgba(15,32,50,.65))}
+#agents.page.active .page-agent-tag{display:block}
+#agents.page.active:has(#accountRoleTitle)::before{background-position:center 35%}
+#agents.page.active::marker{content:""}
+#agents.page.active .section:first-of-type{border-top:4px solid #9d2449}
+#agents.page.active .section:first-of-type::before{content:"PDP AGENT · ILLUSTRATIVE FIELD REPRESENTATIVE";display:inline-block;background:#a51f4b;color:#fff;font-size:11px;font-weight:900;letter-spacing:1.2px;padding:9px 13px;border-radius:6px;margin-bottom:14px;box-shadow:0 5px 18px #0004}
+@media(max-width:600px){.page{border-radius:12px;padding:14px}.page.active::before{background-position:center}.page.active::after{background:linear-gradient(135deg,rgba(9,24,43,.86),rgba(12,43,58,.72))}}
 </style>
 </head>
 
