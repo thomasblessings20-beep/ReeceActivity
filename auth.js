@@ -935,6 +935,7 @@ el("logoutButton").addEventListener("click",async()=>{
   await loadLiveReports();
   await loadResultCentre();
   await loadIncidentCentre();
+  await loadOperationsAnalytics();
 });
 
 el("createAccountForm").addEventListener("submit",async event=>{
@@ -970,6 +971,9 @@ supabase.auth.onAuthStateChange(async(_event,session)=>{
     await stopAgentLocationSharing();
     if(liveChannel){supabase.removeChannel(liveChannel);liveChannel=null;}
     await loadLiveReports();
+    await loadResultCentre();
+    await loadIncidentCentre();
+    await loadOperationsAnalytics();
   }
 });
 supabase.auth.getSession().then(async({data,error})=>{
