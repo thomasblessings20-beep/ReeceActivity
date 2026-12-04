@@ -611,11 +611,32 @@ function checkResultArithmetic(){
 }
 ["resultAccredited","resultValid","resultRejected","resultCast"].forEach(id=>el(id)?.addEventListener("input",checkResultArithmetic));
 el("resultPartyTallies")?.addEventListener("input",checkResultArithmetic);
+
+let currentResultExportRows=[];
+let currentResultExportTallies=new Map();
+function exportVisibleResultCsv(){
+ if(!activeProfile||!currentResultExportRows.length){alert("There are no visible result submissions to export.");return;}
+ const headers=["Submission ID","LGA","Ward","Polling Unit","INEC PU Code","Accredited Voters","Valid Votes","Rejected Ballots","Total Votes Cast",...resultParties.map(p=>p[0]+" Votes"),"Review Status","Observer Note","Reviewer Note","Submitted At"];
+ const quote=value=>{let s=String(value??"");if(/^[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
+ const lines=[headers.map(quote).join(",")];
+ currentResultExportRows.forEach(row=>{
+  const tallyMap=currentResultExportTallies.get(row.id)||new Map();
+  const values=[row.id,row.lga,row.ward,row.polling_unit_name,row.polling_unit_code,row.accredited_voters,row.total_valid_votes,row.rejected_ballots,row.total_votes_cast,...resultParties.map(p=>tallyMap.get(p[0])||0),row.status,row.observer_note,row.reviewer_note,row.created_at];
+  lines.push(values.map(quote).join(","));
+ });
+ const blob=new Blob(["\\uFEFF"+lines.join("\\r\\n")],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob),link=document.createElement("a");
+ link.href=url;link.download="benue-election-results-"+new Date().toISOString().slice(0,10)+".csv";
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+el("exportResultCsv")?.addEventListener("click",exportVisibleResultCsv);
+
 function resultStatusLabel(value){return String(value||"submitted").replace("_"," ");}
 async function loadResultCentre(){
  const feed=el("resultSubmissionFeed");if(!feed)return;
  buildResultPartyInputs();
  const role=activeProfile?.role;
+ if(el("exportResultCsv"))el("exportResultCsv").hidden=!role;
  el("resultSubmissionForm").hidden=!(role==="agent"||role==="admin");
  el("resultCentreAccess").textContent=!role
   ?"Sign in as an authorised agent, sub-manager or administrator to access result submissions."
@@ -636,6 +657,7 @@ async function loadResultCentre(){
  if(el("resultDisputedCount"))el("resultDisputedCount").textContent=String(allRows.filter(x=>x.status==="disputed").length);
  if(!allRows.length){feed.replaceChildren(makeText("div","live-empty","No result submissions match this view yet."));return;}
  const ids=allRows.map(x=>x.id);
+ currentResultExportRows=allRows;
  const [talliesRes,evidenceRes,auditRes]=await Promise.all([
   supabase.from("election_result_tallies").select("*").in("submission_id",ids),
   supabase.from("election_result_evidence").select("*").in("submission_id",ids),
@@ -643,6 +665,8 @@ async function loadResultCentre(){
  ]);
  const tallyMap=new Map(),evidenceMap=new Map(),auditMap=new Map();
  (talliesRes.data||[]).forEach(x=>{if(!tallyMap.has(x.submission_id))tallyMap.set(x.submission_id,[]);tallyMap.get(x.submission_id).push(x);});
+ currentResultExportTallies=new Map();
+ (talliesRes.data||[]).forEach(x=>{if(!currentResultExportTallies.has(x.submission_id))currentResultExportTallies.set(x.submission_id,new Map());currentResultExportTallies.get(x.submission_id).set(x.party_code,Number(x.votes));});
  (evidenceRes.data||[]).forEach(x=>evidenceMap.set(x.submission_id,x));
  (auditRes.data||[]).forEach(x=>{if(!auditMap.has(x.submission_id))auditMap.set(x.submission_id,[]);auditMap.get(x.submission_id).push(x);});
  const fragment=document.createDocumentFragment();
