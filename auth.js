@@ -15,6 +15,135 @@ const setStatus = (message, error=false) => {
 };
 const escapeText = value => String(value ?? "");
 
+
+let pollingUnitRegistryRows=[];
+let selectedPollingUnitRecord=null;
+const normalisePu=value=>String(value||"").trim().toLowerCase().replace(/\s+/g," ");
+function pollingUnitMatches(row,unit){
+ const sameName=normalisePu(row.polling_unit_name)===normalisePu(unit.polling_unit_name);
+ if(unit.polling_unit_code){
+  return String(row.polling_unit_code||"").trim().toUpperCase()===String(unit.polling_unit_code).trim().toUpperCase()||(!row.polling_unit_code&&sameName);
+ }
+ return sameName&&!row.polling_unit_code;
+}
+function renderPollingUnitRegistry(){
+ const host=el("puRegistryList");if(!host)return;
+ const term=normalisePu(el("puRegistrySearch")?.value),lga=el("puRegistryLgaFilter")?.value||"";
+ const rows=pollingUnitRegistryRows.filter(row=>(!lga||row.lga===lga)&&(!term||[row.polling_unit_name,row.polling_unit_code,row.ward,row.lga].some(v=>normalisePu(v).includes(term))));
+ host.replaceChildren();
+ if(!rows.length){host.append(makeText("p","pu-centre-muted",pollingUnitRegistryRows.length?"No polling units match this search.":"No polling units have been registered yet. An administrator can add the first record below."));return;}
+ rows.forEach(unit=>{
+  const card=document.createElement("article");card.className="pu-registry-card";
+  const copy=document.createElement("div");
+  copy.append(makeText("h4","",unit.polling_unit_name),makeText("p","",unit.lga+" LGA · "+unit.ward+" Ward"),makeText("p","",unit.polling_unit_code?"INEC code: "+unit.polling_unit_code:"INEC code not entered"));
+  copy.append(makeText("span","pu-status "+(unit.verification_status==="checked"?"checked":""),unit.verification_status==="checked"?"Checked":"Unverified"));
+  const open=document.createElement("button");open.type="button";open.textContent="Open record";open.addEventListener("click",()=>loadPollingUnitDetail(unit));
+  card.append(copy,open);host.append(card);
+ });
+}
+async function loadPollingUnitCentre(){
+ const host=el("puRegistryList");if(!host)return;
+ const admin=activeProfile?.role==="admin";
+ if(el("puRegistryAdminPanel"))el("puRegistryAdminPanel").hidden=!admin;
+ if(!activeProfile){
+  if(el("puRegistryCount"))el("puRegistryCount").textContent="—";
+  if(el("puRegistryAccess"))el("puRegistryAccess").textContent="Sign in to view the polling-unit register.";
+  host.replaceChildren(makeText("p","pu-centre-muted","Sign in to load polling-unit records."));return;
+ }
+ if(el("puRegistryAccess"))el("puRegistryAccess").textContent=admin?"Administrator access: add and update directory records. All authenticated monitoring roles can read the register.":"Read-only directory access. Contact an administrator to add or correct a polling-unit record.";
+ host.replaceChildren(makeText("p","pu-centre-muted","Loading polling-unit directory…"));
+ const {data,error}=await supabase.from("polling_unit_registry").select("*").order("lga").order("ward").order("polling_unit_name").limit(2000);
+ if(error){host.replaceChildren(makeText("p","pu-centre-muted","Could not load polling-unit directory: "+error.message));return;}
+ pollingUnitRegistryRows=data||[];
+ if(el("puRegistryCount"))el("puRegistryCount").textContent=pollingUnitRegistryRows.length.toLocaleString();
+ renderPollingUnitRegistry();
+ if(selectedPollingUnitRecord){const updated=pollingUnitRegistryRows.find(x=>x.id===selectedPollingUnitRecord.id);if(updated)await loadPollingUnitDetail(updated,false);}
+}
+function puHistoryItem(title,detail,stamp){
+ const card=document.createElement("article");card.className="pu-history-item";
+ card.append(makeText("h4","",title),makeText("p","",detail),makeText("p","",stamp?new Date(stamp).toLocaleString():"Date not recorded"));return card;
+}
+async function loadPollingUnitDetail(unit,showLoading=true){
+ selectedPollingUnitRecord=unit;const host=el("puSelectedDetail");if(!host)return;
+ if(showLoading)host.replaceChildren(makeText("p","pu-centre-muted","Loading this polling unit's secure history…"));
+ const [reportRes,resultRes,registryAuditRes]=await Promise.all([
+  supabase.from("election_reports").select("*").eq("lga",unit.lga).eq("ward",unit.ward).order("created_at",{ascending:false}).limit(500),
+  supabase.from("election_result_submissions").select("*").eq("lga",unit.lga).eq("ward",unit.ward).order("created_at",{ascending:false}).limit(500),
+  supabase.from("polling_unit_registry_audit").select("*").eq("polling_unit_id",unit.id).order("created_at",{ascending:false}).limit(50)
+ ]);
+ if(reportRes.error||resultRes.error){host.replaceChildren(makeText("p","pu-centre-muted","History could not be loaded for this account. "+(reportRes.error?.message||resultRes.error?.message||"")));return;}
+ const reports=(reportRes.data||[]).filter(row=>pollingUnitMatches(row,unit)),results=(resultRes.data||[]).filter(row=>pollingUnitMatches(row,unit));
+ const reportIds=reports.map(x=>x.id),resultIds=results.map(x=>x.id);
+ const [incidentsRes,mediaRes,reportAuditRes,resultEvidenceRes,resultAuditRes]=await Promise.all([
+  reportIds.length?supabase.from("incident_cases").select("*").in("report_id",reportIds):Promise.resolve({data:[],error:null}),
+  reportIds.length?supabase.from("election_report_media").select("*").in("report_id",reportIds):Promise.resolve({data:[],error:null}),
+  reportIds.length?supabase.from("election_report_audit").select("*").in("report_id",reportIds).order("created_at",{ascending:false}):Promise.resolve({data:[],error:null}),
+  resultIds.length?supabase.from("election_result_evidence").select("*").in("submission_id",resultIds):Promise.resolve({data:[],error:null}),
+  resultIds.length?supabase.from("election_result_audit").select("*").in("submission_id",resultIds).order("created_at",{ascending:false}):Promise.resolve({data:[],error:null})
+ ]);
+ const incidents=incidentsRes.data||[],media=mediaRes.data||[],reportAudits=reportAuditRes.data||[],resultEvidence=resultEvidenceRes.data||[],resultAudits=resultAuditRes.data||[],registryAudits=registryAuditRes.data||[];
+ const fragment=document.createDocumentFragment(),head=document.createElement("div");head.className="pu-detail-head";
+ const heading=document.createElement("div");
+ heading.append(makeText("span","eyebrow",unit.lga.toUpperCase()+" · "+unit.ward.toUpperCase()+" WARD"),makeText("h3","",unit.polling_unit_name),makeText("p","",unit.polling_unit_code?"INEC code: "+unit.polling_unit_code:"No INEC code recorded · "+unit.source_label));
+ if(unit.source_url){const link=document.createElement("a");link.href=unit.source_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open directory source ↗";heading.append(link);}
+ const controls=document.createElement("div");controls.append(makeText("span","pu-status "+(unit.verification_status==="checked"?"checked":""),unit.verification_status==="checked"?"Checked":"Unverified"));
+ if(activeProfile?.role==="admin"){
+  const verify=document.createElement("button");verify.type="button";verify.className="pu-verify-btn";verify.style.marginTop="8px";verify.textContent=unit.verification_status==="checked"?"Mark unverified":"Mark as checked";
+  verify.addEventListener("click",async()=>{verify.disabled=true;const {error}=await supabase.from("polling_unit_registry").update({verification_status:unit.verification_status==="checked"?"unverified":"checked"}).eq("id",unit.id);verify.disabled=false;if(error)alert("Could not update verification: "+error.message);else await loadPollingUnitCentre();});
+  controls.append(document.createElement("br"),verify);
+ }
+ head.append(heading,controls);fragment.append(head);
+ const metrics=document.createElement("div");metrics.className="pu-detail-metrics";
+ [[reports.length,"Field reports"],[incidents.length,"Incident cases"],[media.length,"Evidence files"],[results.length,"Result submissions"]].forEach(([n,label])=>{const item=document.createElement("article");item.append(makeText("strong","",n.toLocaleString()),makeText("span","",label));metrics.append(item);});
+ fragment.append(metrics,makeText("p","pu-centre-muted","History is limited to records visible to your signed-in role. Matching uses the INEC code when present; legacy entries without a code use exact LGA, ward and polling-unit name. The directory is not a live official INEC feed."));
+ fragment.append(makeText("h4","pu-history-title","Field report and incident history"));
+ const history=document.createElement("div");history.className="pu-history-list";
+ if(!reports.length)history.append(makeText("p","pu-history-empty","No matching field reports are visible for this polling unit."));
+ for(const report of reports){
+  const item=puHistoryItem((report.title||"Field report")+" · "+String(report.status||"unreviewed").replaceAll("_"," "),report.report_type.toUpperCase()+" · "+(report.details||"No narrative supplied"),report.observed_at||report.created_at);
+  media.filter(x=>x.report_id===report.id).forEach(file=>{
+   item.append(makeText("p","",file.original_name+" · "+(file.sha256?"SHA-256 fingerprint recorded":"No fingerprint recorded")));
+   supabase.storage.from("election-evidence").createSignedUrl(file.storage_path,1800).then(({data})=>{if(data?.signedUrl){const a=document.createElement("a");a.href=data.signedUrl;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Open private evidence ↗";item.append(a);}});
+  });
+  incidents.filter(x=>x.report_id===report.id).forEach(x=>item.append(makeText("p","","Incident: "+x.severity+" · "+x.status+(x.response_note?" · "+x.response_note:""))));
+  const events=reportAudits.filter(x=>x.report_id===report.id);
+  if(events.length){const audit=document.createElement("div");audit.className="pu-audit-list";events.forEach(x=>audit.append(makeText("p","",x.event_type.replaceAll("_"," ")+" · "+(x.new_status||"")+" · "+new Date(x.created_at).toLocaleString()+(x.reviewer_note?" · "+x.reviewer_note:"")+(x.evidence_sha256?" · SHA-256 "+x.evidence_sha256:""))));item.append(audit);}
+  history.append(item);
+ }
+ fragment.append(history,makeText("h4","pu-history-title","Result submission and verification history"));
+ const resultHistory=document.createElement("div");resultHistory.className="pu-history-list";
+ if(!results.length)resultHistory.append(makeText("p","pu-history-empty","No matching result submissions are visible for this polling unit."));
+ for(const result of results){
+  const item=puHistoryItem("Result submission · "+result.status,"Election date: "+(result.election_date||"Not recorded")+" · Accredited voters: "+result.accredited_voters+" · Valid votes: "+result.total_valid_votes+" · Rejected: "+result.rejected_ballots+" · Total cast: "+result.total_votes_cast+(result.reviewer_note?" · Reviewer note: "+result.reviewer_note:""),result.created_at);
+  resultEvidence.filter(x=>x.submission_id===result.id).forEach(file=>{
+   item.append(makeText("p","",file.original_name+" · "+(file.sha256?"SHA-256 fingerprint recorded":"No fingerprint recorded")));
+   supabase.storage.from("election-evidence").createSignedUrl(file.storage_path,1800).then(({data})=>{if(data?.signedUrl){const a=document.createElement("a");a.href=data.signedUrl;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Open result evidence ↗";item.append(a);}});
+  });
+  const events=resultAudits.filter(x=>x.submission_id===result.id);
+  if(events.length){const audit=document.createElement("div");audit.className="pu-audit-list";events.forEach(x=>audit.append(makeText("p","",x.event_type.replaceAll("_"," ")+" · "+(x.previous_status||"")+" → "+(x.new_status||"")+" · "+new Date(x.created_at).toLocaleString()+(x.reviewer_note?" · "+x.reviewer_note:""))));item.append(audit);}
+  resultHistory.append(item);
+ }
+ fragment.append(resultHistory,makeText("h4","pu-history-title","Polling-unit directory change history"));
+ const registryHistory=document.createElement("div");registryHistory.className="pu-history-list";
+ if(registryAudits.length)registryAudits.forEach(x=>registryHistory.append(puHistoryItem("Directory record "+x.event_type,"Recorded by an authorised account. Changes are retained in the append-only register audit.",x.created_at)));
+ else registryHistory.append(makeText("p","pu-history-empty","No directory changes have been recorded."));
+ fragment.append(registryHistory);host.replaceChildren(fragment);
+}
+async function savePollingUnitRegistry(event){
+ event.preventDefault();if(activeProfile?.role!=="admin")return;
+ const status=el("puRegistryFormStatus"),button=el("puRegistrySubmit");
+ const payload={lga:el("puNewLga").value,ward:el("puNewWard").value.trim(),polling_unit_name:el("puNewName").value.trim(),polling_unit_code:el("puNewCode").value.trim()||null,source_label:el("puNewSource").value.trim(),source_url:el("puNewSourceUrl").value.trim()||null,created_by:activeProfile.id};
+ button.disabled=true;status.textContent="Saving directory record…";
+ const {data,error}=await supabase.from("polling_unit_registry").insert(payload).select("*").single();button.disabled=false;
+ if(error){status.textContent=error.code==="23505"?"This polling unit is already registered by code or LGA, ward and name.":error.message;return;}
+ el("puRegistryForm").reset();el("puNewSource").value="Administrator-entered reference";status.textContent="Polling unit added. Its verification status remains unverified until checked.";
+ await loadPollingUnitCentre();await loadPollingUnitDetail(data);
+}
+el("puRegistryForm")?.addEventListener("submit",savePollingUnitRegistry);
+el("puRegistryRefresh")?.addEventListener("click",loadPollingUnitCentre);
+el("puRegistrySearch")?.addEventListener("input",renderPollingUnitRegistry);
+el("puRegistryLgaFilter")?.addEventListener("change",renderPollingUnitRegistry);
+
 async function loadProfile(user) {
   const {data,error}=await supabase.from("profiles")
     .select("id,email,role,manager_id,full_name")
@@ -27,7 +156,9 @@ async function loadProfile(user) {
   await restoreReportDraft();
   await loadDashboardMetrics();
   await loadCommandCentre();
+  await loadPollingUnitCentre();
   await loadLiveReports();
+  await loadPollingUnitCentre();
   await loadResultCentre();
   await loadIncidentCentre();
   await loadOperationsAnalytics();
@@ -481,6 +612,7 @@ function startLiveUpdates() {
   if(liveChannel) supabase.removeChannel(liveChannel);
   liveChannel=supabase.channel("live-election-reports")
     .on("postgres_changes",{event:"*",schema:"public",table:"election_reports"},()=>{loadLiveReports();loadOperationsAnalytics();loadCommandCentre();})
+    .on("postgres_changes",{event:"*",schema:"public",table:"polling_unit_registry"},()=>{loadPollingUnitCentre();})
     .on("postgres_changes",{event:"*",schema:"public",table:"live_agent_locations"},()=>{loadLiveLocations();loadCommandCentre();})
     .on("postgres_changes",{event:"*",schema:"public",table:"election_result_submissions"},()=>{loadResultCentre();loadOperationsAnalytics();loadCommandCentre();})
     .on("postgres_changes",{event:"*",schema:"public",table:"incident_cases"},()=>{loadIncidentCentre();loadOperationsAnalytics();loadCommandCentre();})
@@ -1051,6 +1183,7 @@ supabase.auth.onAuthStateChange(async(_event,session)=>{
     await stopAgentLocationSharing();
     if(liveChannel){supabase.removeChannel(liveChannel);liveChannel=null;}
     await loadLiveReports();
+    await loadPollingUnitCentre();
     await loadCommandCentre();
     await loadResultCentre();
     await loadIncidentCentre();
