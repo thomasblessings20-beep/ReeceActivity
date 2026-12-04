@@ -160,3 +160,10 @@ create policy "Users can view evidence for permitted reports" on storage.objects
 drop function if exists public.can_view_election_report(uuid);
 drop function if exists public.current_user_role();
 drop function if exists public.is_admin();
+
+do $$
+begin
+ if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='election_report_media') then
+  alter publication supabase_realtime add table public.election_report_media;
+ end if;
+end $$;
