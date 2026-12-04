@@ -47,12 +47,12 @@ create or replace function private.log_incident_case_event() returns trigger lan
 declare v_event text;
 begin
  if tg_op='INSERT' then
-  insert into public.incident_case_audit(incident_id,actor_id,event_type,new_severity,new_status,new_assigned_to,note) values(new.id,new.updated_by,'incident_opened',new.severity,new.status,new.assigned_to,'Incident case created from field report.');
+  insert into public.incident_case_audit(incident_id,actor_id,event_type,new_severity,new_status,new_assigned_to,note) values(new.id,auth.uid(),'incident_opened',new.severity,new.status,new.assigned_to,'Incident case created from field report.');
   return new;
  end if;
  if new.severity is distinct from old.severity or new.status is distinct from old.status or new.assigned_to is distinct from old.assigned_to or new.response_note is distinct from old.response_note then
   v_event:=case when new.status is distinct from old.status then 'status_updated' when new.assigned_to is distinct from old.assigned_to then 'assignment_updated' when new.severity is distinct from old.severity then 'priority_updated' else 'response_note_added' end;
-  insert into public.incident_case_audit(incident_id,actor_id,event_type,old_severity,new_severity,old_status,new_status,old_assigned_to,new_assigned_to,note) values(new.id,new.updated_by,v_event,old.severity,new.severity,old.status,new.status,old.assigned_to,new.assigned_to,new.response_note);
+  insert into public.incident_case_audit(incident_id,actor_id,event_type,old_severity,new_severity,old_status,new_status,old_assigned_to,new_assigned_to,note) values(new.id,auth.uid(),v_event,old.severity,new.severity,old.status,new.status,old.assigned_to,new.assigned_to,new.response_note);
  end if;
  return new;
 end $$;
@@ -70,6 +70,6 @@ drop policy if exists "Admins and assigned handlers can update incident cases" o
 create policy "Admins and assigned handlers can update incident cases"
 on public.incident_cases for update to authenticated
 using(private.is_admin() or assigned_to=(select auth.uid()))
-with check(private.is_admin() or assigned_to=(select auth.uid()));
+with check(updated_by=(select auth.uid()) and (private.is_admin() or assigned_to=(select auth.uid())));
 create index if not exists incident_case_audit_actor_idx on public.incident_case_audit(actor_id);
 create index if not exists incident_cases_updated_by_idx on public.incident_cases(updated_by);
