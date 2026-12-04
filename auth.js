@@ -671,7 +671,7 @@ async function loadResultCentre(){
    if(evidence.sha256)card.append(makeText("div","result-audit-line","SHA-256: "+evidence.sha256+" · "+(Number(evidence.byte_size||0)/1024/1024).toFixed(2)+" MB"));
   }
   const history=auditMap.get(row.id)||[];
-  history.forEach(ev=>card.append(makeText("div","result-audit-line","Review "+resultStatusLabel(ev.previous_status)+" → "+resultStatusLabel(ev.new_status)+" · "+new Date(ev.created_at).toLocaleString()+(ev.reviewer_note?" · "+ev.reviewer_note:""))));
+  history.forEach(ev=>card.append(makeText("div","result-audit-line",(ev.event_type==="result_submitted"?"Submission recorded":"Review "+resultStatusLabel(ev.previous_status)+" → "+resultStatusLabel(ev.new_status))+" · "+new Date(ev.created_at).toLocaleString()+(ev.reviewer_note?" · "+ev.reviewer_note:""))));
   if(row.reviewer_note)card.append(makeText("p","report-review-note","Reviewer note: "+row.reviewer_note));
   if(role==="admin"&&row.status!=="verified"&&row.status!=="disputed"){
    const tools=document.createElement("div");tools.className="result-review-tools";
