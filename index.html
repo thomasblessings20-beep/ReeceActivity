@@ -593,6 +593,23 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
 .command-chip{flex-shrink:0;border-radius:20px;padding:4px 7px;background:#e6f0ef;color:#42605d;font-size:9px;font-weight:800;text-transform:uppercase}.command-chip.critical,.command-chip.disputed{background:#ffe3df;color:#a52a26}.command-chip.high,.command-chip.pending{background:#fff0d7;color:#8d5c13}.command-chip.verified,.command-chip.resolved{background:#dff5e8;color:#20663d}
 .command-restricted{font-size:9px;color:#6b7d7d}.command-footnote{display:block;color:#718184;font-size:9px;line-height:1.5;margin-top:10px}.command-map-action{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding:13px 15px;border:1px solid #ffffff27;border-radius:13px;background:#ffffff0b}.command-map-action strong,.command-map-action span{display:block}.command-map-action strong{font-size:12px;color:#fff}.command-map-action span{font-size:10px;color:#c8dfdc;margin-top:4px}.command-map-action button{background:#d8f3e7}.command-updated{text-align:right;color:#c8dfdc;font-size:9px;margin:10px 2px 0}
 @media(max-width:720px){.command-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.command-centre-grid{grid-template-columns:1fr}.command-centre{border-radius:16px}}
+
+/* Live Election Situation Room */
+.situation-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;padding:24px;border-radius:18px;background:linear-gradient(120deg,#102b46,#155c63);color:#fff;margin-bottom:16px}
+.situation-heading .eyebrow{color:#a8e8d7}.situation-heading h2{color:#fff;margin:5px 0;font-size:clamp(24px,3vw,34px)}.situation-heading p{color:#d3e7e6;margin:0;font-size:12px;max-width:650px;line-height:1.6}
+.situation-refresh{border:1px solid #a6d6ca;border-radius:10px;padding:10px 13px;background:#ffffff12;color:#fff;font-weight:800;font-size:11px;cursor:pointer}
+.situation-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.situation-kpis article{background:#fff;border:1px solid #dce8e7;border-radius:13px;padding:15px;box-shadow:0 4px 16px #153b4c0c}
+.situation-kpis span,.situation-kpis small{display:block;color:#61747b;font-size:10px}.situation-kpis strong{display:block;color:#123c4c;font-size:clamp(24px,3vw,32px);margin:4px 0;font-variant-numeric:tabular-nums}.situation-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,.9fr);gap:14px;align-items:start}
+.situation-map-panel,.situation-feed-panel{background:#fff;border:1px solid #dce5ed;border-radius:15px;padding:14px;box-shadow:0 5px 20px #0e2d4510;min-width:0}
+.situation-panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}.situation-panel-head h3{margin:0;color:#15364b;font-size:14px}.situation-panel-head .eyebrow{color:#078071}.situation-panel-head button{border:0;border-radius:8px;padding:7px 9px;background:#e6f5f0;color:#12644f;font-size:10px;font-weight:800;cursor:pointer}
+.situation-map-panel .benue-live-map{height:min(68vh,680px);min-height:480px;border:0;border-radius:10px}
+.map-legend{font-size:10px;color:#526b73;display:flex;align-items:center;gap:6px}.map-legend i{width:8px;height:8px;border-radius:50%;background:#27a99a;display:inline-block}
+.situation-lga-detail{margin-top:10px;padding:12px;border-radius:10px;background:#edf7f4;color:#254b4c;font-size:11px}.situation-lga-detail p{margin:5px 0 0;color:#627779}
+.situation-feed-column{display:grid;gap:12px}.situation-feed-panel .command-list{max-height:245px;overflow:auto}.situation-updated{color:#687b80}.situation-disclaimer{font-size:10px;color:#687b80;margin-top:8px;line-height:1.5}
+@media(max-width:850px){.situation-layout{grid-template-columns:1fr}.situation-map-panel .benue-live-map{height:58vh;min-height:420px}}
+@media(max-width:560px){.situation-heading{padding:17px;border-radius:14px}.situation-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.situation-map-panel{padding:9px}.situation-map-panel .benue-live-map{min-height:390px;height:54vh}}
+
 </style>
 </head>
 
@@ -618,6 +635,8 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
     <button class="active" onclick="showPage('dashboard',this)">
         Dashboard
     </button>
+
+    <button onclick="showPage('situation-room',this)">Situation Room</button>
 
     <button onclick="showPage('lgas',this)">
         LGA Monitoring
@@ -792,6 +811,59 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
         </div>
     </div>
 
+</div>
+
+<!-- LIVE ELECTION SITUATION ROOM -->
+<div id="situation-room" class="page">
+ <div class="situation-heading">
+  <div><span class="eyebrow">BENUE STATE · OPERATIONS DESK</span><h2>Live Election Situation Room</h2><p>Monitor field observations, active incidents and voluntary agent check-ins from one operational screen.</p></div>
+  <button type="button" class="situation-refresh" onclick="loadCommandCentre()">Refresh live data ↻</button>
+ </div>
+ <div class="situation-kpis">
+  <article><span>Field reports</span><strong id="roomCommandReportCount">—</strong></article>
+  <article><span>Open incidents</span><strong id="roomCommandIncidentCount">—</strong><small id="roomCommandCriticalCount">Critical: —</small></article>
+  <article><span>Awaiting result review</span><strong id="roomCommandPendingResults">—</strong></article>
+  <article><span>Verified results</span><strong id="roomCommandVerifiedResults">—</strong></article>
+ </div>
+ <div class="situation-layout">
+  <section class="situation-map-panel">
+   <div class="situation-panel-head"><div><span class="eyebrow">GEOGRAPHIC OVERVIEW</span><h3>Benue State · 23 LGAs</h3></div><span class="map-legend"><i></i> Select an LGA</span></div>
+   <div class="benue-map" id="situationBenueMap" role="group" aria-label="Clickable map of Benue State local government areas">
+                    <button class="lga-pin" style="left:49%;top:17%" onclick="openLGA('Logo')" aria-label="Open Logo Local Government Area">LOGO</button>
+                    <button class="lga-pin" style="left:77%;top:21%" onclick="openLGA('Ukum')" aria-label="Open Ukum Local Government Area">UKUM</button>
+                    <button class="lga-pin" style="left:83%;top:37%" onclick="openLGA('Katsina-Ala')" aria-label="Open Katsina-Ala Local Government Area">KATSINA-ALA</button>
+                    <button class="lga-pin" style="left:74%;top:61%" onclick="openLGA('Konshisha')" aria-label="Open Konshisha Local Government Area">KONSHISHA</button>
+                    <button class="lga-pin" style="left:85%;top:75%" onclick="openLGA('Kwande')" aria-label="Open Kwande Local Government Area">KWANDE</button>
+                    <button class="lga-pin" style="left:69%;top:73%" onclick="openLGA('Ushongo')" aria-label="Open Ushongo Local Government Area">USHONGO</button>
+                    <button class="lga-pin" style="left:71%;top:87%" onclick="openLGA('Vandeikya')" aria-label="Open Vandeikya Local Government Area">VANDEIKYA</button>
+                    <button class="lga-pin" style="left:58%;top:57%" onclick="openLGA('Gboko')" aria-label="Open Gboko Local Government Area">GBOKO</button>
+                    <button class="lga-pin" style="left:68%;top:46%" onclick="openLGA('Buruku')" aria-label="Open Buruku Local Government Area">BURUKU</button>
+                    <button class="lga-pin" style="left:52%;top:45%" onclick="openLGA('Tarka')" aria-label="Open Tarka Local Government Area">TARKA</button>
+                    <button class="lga-pin" style="left:43%;top:27%" onclick="openLGA('Guma')" aria-label="Open Guma Local Government Area">GUMA</button>
+                    <button class="lga-pin" style="left:43%;top:43%" onclick="openLGA('Makurdi')" aria-label="Open Makurdi Local Government Area">MAKURDI</button>
+                    <button class="lga-pin" style="left:30%;top:43%" onclick="openLGA('Gwer West')" aria-label="Open Gwer West Local Government Area">GWER WEST</button>
+                    <button class="lga-pin" style="left:43%;top:59%" onclick="openLGA('Gwer East')" aria-label="Open Gwer East Local Government Area">GWER EAST</button>
+                    <button class="lga-pin" style="left:19%;top:28%" onclick="openLGA('Apa')" aria-label="Open Apa Local Government Area">APA</button>
+                    <button class="lga-pin" style="left:15%;top:46%" onclick="openLGA('Agatu')" aria-label="Open Agatu Local Government Area">AGATU</button>
+                    <button class="lga-pin" style="left:30%;top:68%" onclick="openLGA('Otukpo')" aria-label="Open Otukpo Local Government Area">OTUKPO</button>
+                    <button class="lga-pin" style="left:40%;top:76%" onclick="openLGA('Ohimini')" aria-label="Open Ohimini Local Government Area">OHIMINI</button>
+                    <button class="lga-pin" style="left:24%;top:87%" onclick="openLGA('Ado')" aria-label="Open Ado Local Government Area">ADO</button>
+                    <button class="lga-pin" style="left:16%;top:75%" onclick="openLGA('Ogbadibo')" aria-label="Open Ogbadibo Local Government Area">OGBADIBO</button>
+                    <button class="lga-pin" style="left:22%;top:60%" onclick="openLGA('Okpokwu')" aria-label="Open Okpokwu Local Government Area">OKPOKWU</button>
+                    <button class="lga-pin" style="left:50%;top:84%" onclick="openLGA('Obi')" aria-label="Open Obi Local Government Area">OBI</button>
+                    <button class="lga-pin" style="left:60%;top:88%" onclick="openLGA('Oju')" aria-label="Open Oju Local Government Area">OJU</button>
+                </div>
+   <div class="situation-lga-detail" id="situationLgaDetail"><strong>Explore Benue</strong><p>Select an LGA on the map to open its ward and polling-unit directory.</p></div>
+  </section>
+  <div class="situation-feed-column">
+   <section class="situation-feed-panel"><div class="situation-panel-head"><h3>Latest field reports</h3><button type="button" onclick="showPage('live-reports',document.getElementById('liveReportsNav'))">Open reports →</button></div><div id="roomCommandLatestReports" class="command-list"><p>Sign in to load field reports.</p></div></section>
+   <section class="situation-feed-panel"><div class="situation-panel-head"><h3>Active incident watch</h3><button type="button" onclick="showPage('incident-centre',document.querySelector('nav button[onclick*=incident-centre]'))">Response centre →</button></div><div id="roomCommandIncidentWatch" class="command-list"><p>Sign in to load incidents.</p></div></section>
+   <section class="situation-feed-panel"><div class="situation-panel-head"><h3>Authorised agent check-ins</h3><span class="command-restricted">Admin / assigned sub-manager</span></div><div id="roomCommandAgentLocations" class="command-list"><p>Voluntary GPS check-ins only.</p></div></section>
+   <section class="situation-feed-panel"><div class="situation-panel-head"><h3>Result review queue</h3><button type="button" onclick="showPage('results-centre',document.querySelector('nav button[onclick*=results-centre]'))">Review results →</button></div><div id="roomCommandResultWatch" class="command-list"><p>Sign in to load result activity.</p></div></section>
+  </div>
+ </div>
+ <p id="roomCommandCentreUpdated" class="command-updated situation-updated">Waiting for secure account data…</p>
+ <p class="situation-disclaimer">This is an operational monitoring view, not an official election result or emergency dispatch service. Reports remain unverified until reviewed.</p>
 </div>
 
 <!-- LGA MONITORING -->
