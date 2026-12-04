@@ -45,3 +45,16 @@ There is no public sign-up form. Only the Edge Function can provision new role a
 
 ## Important
 After the SQL script and function are deployed, open the site, sign in as the initial administrator, and create the sub-manager and agent accounts. The Live Reports tab is connected to the private election_reports tables and evidence bucket. Agents and administrators can submit time-stamped reports with photos/videos. Admins can view all reports and review their status; sub-managers can view reports from their assigned agents. Reports are field observations and are not official election results.
+
+
+## 5. Live field reports and evidence uploads
+
+The live-reporting module is configured in the connected Supabase project. For a fresh project, run `supabase/live_reports.sql` in SQL Editor after `supabase/schema.sql`.
+
+- Agents and admins can submit time-stamped reports.
+- Admins can read all reports; sub-managers can read reports from their assigned agents; agents can read their own reports.
+- Photos and videos are stored in the private `election-evidence` bucket and are only served to users allowed to view the associated report.
+- The `election_reports` table is enabled for Supabase Realtime.
+- Report status changes are restricted to admins.
+
+The Live Reports page displays agent-submitted field observations and uploaded clips. It is not a continuous CCTV or live camera-streaming service, and submissions are not official election results until independently verified.
