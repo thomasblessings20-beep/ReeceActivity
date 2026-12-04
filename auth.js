@@ -24,6 +24,7 @@ async function loadProfile(user) {
   el("logoutButton").hidden=false;
   setStatus("Signed in as "+(data.email||user.email)+" · "+roleName(data.role));
   await renderAccountTools();
+  await restoreReportDraft();
   await loadDashboardMetrics();
   await loadLiveReports();
   configureLiveLocationAccess();
@@ -413,6 +414,104 @@ async function sha256File(file) {
   return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,"0")).join("");
 }
 
+const REPORT_DRAFT_DB="benue-election-watch-local";
+function openReportDraftDb() {
+  return new Promise((resolve,reject)=>{
+    if(!("indexedDB" in window)){reject(new Error("This browser does not support on-device drafts."));return;}
+    const request=indexedDB.open(REPORT_DRAFT_DB,1);
+    request.onupgradeneeded=()=> {
+      const db=request.result;
+      if(!db.objectStoreNames.contains("drafts")) db.createObjectStore("drafts",{keyPath:"userId"});
+    };
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error||new Error("Could not open local draft storage."));
+  });
+}
+async function getReportDraft(userId) {
+  const db=await openReportDraftDb();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction("drafts","readonly");
+    const request=tx.objectStore("drafts").get(userId);
+    request.onsuccess=()=>resolve(request.result||null);
+    request.onerror=()=>reject(request.error||new Error("Could not read saved draft."));
+    tx.oncomplete=()=>db.close();
+  });
+}
+async function putReportDraft(draft) {
+  const db=await openReportDraftDb();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction("drafts","readwrite");
+    tx.objectStore("drafts").put(draft);
+    tx.oncomplete=()=>{db.close();resolve();};
+    tx.onerror=()=>{db.close();reject(tx.error||new Error("Could not save draft."));};
+    tx.onabort=()=>{db.close();reject(tx.error||new Error("Draft save was cancelled."));};
+  });
+}
+async function removeReportDraft(userId) {
+  const db=await openReportDraftDb();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction("drafts","readwrite");
+    tx.objectStore("drafts").delete(userId);
+    tx.oncomplete=()=>{db.close();resolve();};
+    tx.onerror=()=>{db.close();reject(tx.error||new Error("Could not delete saved draft."));};
+    tx.onabort=()=>{db.close();reject(tx.error||new Error("Draft deletion was cancelled."));};
+  });
+}
+async function restoreReportDraft() {
+  if(!activeProfile || !["agent","admin"].includes(activeProfile.role)) return;
+  const status=el("reportDraftStatus");
+  try {
+    const draft=await getReportDraft(activeProfile.id);
+    if(!draft) return;
+    el("liveLga").value=draft.lga||"";
+    el("liveWard").value=draft.ward||"";
+    el("livePollingUnit").value=draft.polling_unit_name||"";
+    el("livePollingCode").value=draft.polling_unit_code||"";
+    el("liveReportType").value=draft.report_type||"opening";
+    el("liveReportTitle").value=draft.title||"";
+    el("liveReportDetails").value=draft.details||"";
+    if(status) status.textContent="Saved draft restored from this device · "+new Date(draft.savedAt).toLocaleString()+". Add attachments again if needed.";
+    if(el("deleteReportDraft")) el("deleteReportDraft").hidden=false;
+  } catch(error) {
+    if(status) status.textContent="On-device draft could not be restored: "+(error.message||"storage unavailable");
+  }
+}
+el("saveReportDraft")?.addEventListener("click",async()=>{
+  const status=el("reportDraftStatus");
+  if(!activeProfile || !["agent","admin"].includes(activeProfile.role)) {
+    if(status) status.textContent="Sign in as an agent or administrator to save a report draft.";
+    return;
+  }
+  const draft={
+    userId:activeProfile.id,
+    lga:el("liveLga").value,
+    ward:el("liveWard").value.trim(),
+    polling_unit_name:el("livePollingUnit").value.trim(),
+    polling_unit_code:el("livePollingCode").value.trim(),
+    report_type:el("liveReportType").value,
+    title:el("liveReportTitle").value.trim(),
+    details:el("liveReportDetails").value.trim(),
+    savedAt:new Date().toISOString()
+  };
+  try {
+    await putReportDraft(draft);
+    if(status) status.textContent="Draft saved on this device · "+new Date(draft.savedAt).toLocaleString()+". It has not been sent to the server.";
+    if(el("deleteReportDraft")) el("deleteReportDraft").hidden=false;
+  } catch(error) {
+    if(status) status.textContent="Could not save draft: "+(error.message||"local storage unavailable");
+  }
+});
+el("deleteReportDraft")?.addEventListener("click",async()=>{
+  if(!activeProfile) return;
+  try {
+    await removeReportDraft(activeProfile.id);
+    el("deleteReportDraft").hidden=true;
+    el("reportDraftStatus").textContent="Saved draft deleted from this device.";
+  } catch(error) {
+    el("reportDraftStatus").textContent="Could not delete saved draft: "+(error.message||"storage unavailable");
+  }
+});
+
 el("liveReportForm")?.addEventListener("submit",async event=>{
   event.preventDefault();
   const button=el("liveReportSubmit"), status=el("liveReportFormStatus");
@@ -461,6 +560,13 @@ el("liveReportForm")?.addEventListener("submit",async event=>{
       if(rowError) mediaFailures++;
     }
     el("liveReportForm").reset();
+    try {
+      await removeReportDraft(activeProfile.id);
+      if(el("deleteReportDraft")) el("deleteReportDraft").hidden=true;
+      if(el("reportDraftStatus")) el("reportDraftStatus").textContent="Saved draft cleared because the report was submitted.";
+    } catch(draftError) {
+      if(el("reportDraftStatus")) el("reportDraftStatus").textContent="Report submitted, but the saved local draft could not be cleared. Delete it manually on this device.";
+    }
     status.textContent=mediaFailures
       ? "Report submitted. "+mediaFailures+" attachment(s) could not be saved; please retry those files in a follow-up report."
       : "Report submitted successfully. It is now available to authorised live-report viewers.";
