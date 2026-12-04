@@ -60,7 +60,7 @@ async function loadCommandCentre(){
   supabase.from("election_result_submissions").select("id",{count:"exact",head:true}).in("status",["submitted","under_review"]),
   supabase.from("election_result_submissions").select("id",{count:"exact",head:true}).eq("status","verified"),
   supabase.from("election_reports").select("id,title,lga,ward,polling_unit_name,report_type,status,created_at").order("created_at",{ascending:false}).limit(5),
-  supabase.from("incident_cases").select("id,severity,status,created_at,report_id").in("status",["open","acknowledged","investigating"]).order("created_at",{ascending:false}).limit(5),
+  supabase.from("incident_cases").select("id,severity,status,created_at,report:election_reports(lga,ward,polling_unit_name,title)").in("status",["open","acknowledged","investigating"]).order("created_at",{ascending:false}).limit(5),
   supabase.from("election_result_submissions").select("id,lga,ward,polling_unit_name,status,created_at").order("created_at",{ascending:false}).limit(5)
  ]);
  const setCount=(id,res)=>{if(el(id))el(id).textContent=res.error?"—":Number(res.count||0).toLocaleString();};
@@ -78,7 +78,7 @@ async function loadCommandCentre(){
  else if(!incidents.data?.length)commandMessage("commandIncidentWatch","No incident cases are currently open.");
  else{
   const incidentHost=el("commandIncidentWatch");incidentHost.replaceChildren();
-  incidents.data.forEach(r=>commandRow("commandIncidentWatch",r.severity.toUpperCase()+" priority incident",r.status.replaceAll("_"," ")+" · "+new Date(r.created_at).toLocaleString(),r.severity,r.severity==="critical"?"critical":r.severity==="high"?"high":""));
+  incidents.data.forEach(r=>{const report=r.report||{};const place=[report.lga,report.ward,report.polling_unit_name].filter(Boolean).join(" · ")||"Location not recorded";commandRow("commandIncidentWatch",r.severity.toUpperCase()+" priority · "+place,(report.title?report.title+" · ":"")+r.status.replaceAll("_"," ")+" · "+new Date(r.created_at).toLocaleString(),r.severity,r.severity==="critical"?"critical":r.severity==="high"?"high":"");});
  }
  if(results.error)commandMessage("commandResultWatch","Result submissions are not available to this account.");
  else if(!results.data?.length)commandMessage("commandResultWatch","No result submissions have been recorded yet.");
