@@ -624,7 +624,7 @@ function exportVisibleResultCsv(){
   const values=[row.id,row.lga,row.ward,row.polling_unit_name,row.polling_unit_code,row.accredited_voters,row.total_valid_votes,row.rejected_ballots,row.total_votes_cast,...resultParties.map(p=>tallyMap.get(p[0])||0),row.status,row.observer_note,row.reviewer_note,row.created_at];
   lines.push(values.map(quote).join(","));
  });
- const blob=new Blob(["\\uFEFF"+lines.join("\\r\\n")],{type:"text/csv;charset=utf-8"});
+ const blob=new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
  const url=URL.createObjectURL(blob),link=document.createElement("a");
  link.href=url;link.download="benue-election-results-"+new Date().toISOString().slice(0,10)+".csv";
  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
