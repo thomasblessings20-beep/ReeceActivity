@@ -20,6 +20,7 @@ let pollingUnitRegistryRows=[];
 let selectedPollingUnitRecord=null;
 const normalisePu=value=>String(value||"").trim().toLowerCase().replace(/\s+/g," ");
 function pollingUnitMatches(row,unit){
+ if(row.polling_unit_id&&row.polling_unit_id===unit.id)return true;
  const sameName=normalisePu(row.polling_unit_name)===normalisePu(unit.polling_unit_name);
  if(unit.polling_unit_code){
   return String(row.polling_unit_code||"").trim().toUpperCase()===String(unit.polling_unit_code).trim().toUpperCase()||(!row.polling_unit_code&&sameName);
