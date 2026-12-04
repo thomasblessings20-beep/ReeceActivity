@@ -1,15 +1,15 @@
-# Benue Election Watch
+# PDP Cyber Monitor 2027
 
-An independent election-observation workspace for authorised field observers and review teams in Benue State, Nigeria.
+A PDP-focused election-monitoring workspace for authorised field users and review teams in Benue State, Nigeria. The title identifies its intended political context; it does not by itself establish formal authorisation or endorsement by the PDP.
 
-> **Status: demonstration build.** This project is not operated, approved, accredited, or endorsed by INEC or any political party. It is not yet certified for election-day deployment. All operational claims, polling-unit records, candidate details, and public-facing reports must be checked against current authoritative sources before use.
+ > **Status: demonstration build.** This is not an INEC platform and must not be represented as an official PDP service unless the appropriate party authority has formally authorised it. It is not yet certified for election-day deployment. All operational claims, polling-unit records, candidate details, and public-facing reports must be checked against current authoritative sources before use.
 
 ## Current capabilities
 
 - Supabase email/password authentication and role-aware screens for administrators, sub-managers, and agents.
 - Administrator account creation and agent-to-sub-manager assignment through the `manage-user` Edge Function.
 - Benue LGA directory and map navigation.
-- Candidate reference directory with party tickets presented alphabetically and without featured-party styling.
+- Candidate reference directory with party tickets presented alphabetically; candidate information and photographs require verification against current authoritative sources.
 - Structured field reports for opening, accreditation, voting, counting, results, incidents, and other observations.
 - Private photo/video evidence storage with role-scoped access, upload-time SHA-256 fingerprints, and a browser-side re-download verification action.
 - Append-only report audit history for submissions, evidence attachments, and review-status changes.
@@ -34,7 +34,7 @@ The Supabase project must have the required schema, RLS policies, storage bucket
 
 ## Data quality and reporting rules
 
-1. A submitted report is not automatically verified.
+1. A submitted report is not automatically verified. Political affiliation does not change evidence standards or review status.
 2. Preserve the distinction between `submitted`, `under_review`, `verified`, and `disputed`. Each status change is recorded in an append-only audit table with reviewer identity, timestamp, previous/new status, and a note.
 3. SHA-256 fingerprints are calculated in the submitting browser and stored with evidence metadata. The Verify File action downloads the stored object and recalculates its fingerprint. This detects mismatches against the saved value, but it is not a trusted server-side forensic attestation; an independent evidence-handling process is still required.
 4. Do not publish allegations as facts. Record what the observer personally saw, when and where it happened, and what remains unconfirmed.
