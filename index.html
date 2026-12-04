@@ -441,6 +441,12 @@ footer{background:#0c2037;color:#c5d5e3}footer strong{color:#fff}
 .evidence-verify[data-result="match"]{background:#e6f6ee;color:#126345;border:1px solid #b9e3cf}
 .evidence-verify[data-result="mismatch"]{background:#fff0ed;color:#a12d21;border:1px solid #f0c5bd}
 
+
+.draft-controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.live-report-form .draft-secondary{width:auto;margin:0;padding:9px 11px;background:#eef4f7;color:#26465c;border:1px solid #d2e0e8;font-size:11px}
+.live-report-form .draft-secondary:hover{background:#e2edf1}
+#reportDraftStatus{margin:8px 0 2px}
+
 </style>
 </head>
 
@@ -766,6 +772,11 @@ footer{background:#0c2037;color:#c5d5e3}footer strong{color:#fff}
             <label for="liveReportMedia">Attach photos or videos (up to 5 files, 50 MB each)</label>
             <input id="liveReportMedia" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" multiple>
             <p class="live-privacy">Avoid uploading images of voters' faces, ballot choices, identity documents, or private information unless there is a lawful and necessary reason. Do not put anyone at risk.</p>
+            <div class="draft-controls">
+                <button id="saveReportDraft" type="button" class="draft-secondary">Save draft on this device</button>
+                <button id="deleteReportDraft" type="button" class="draft-secondary" hidden>Delete saved draft</button>
+            </div>
+            <p id="reportDraftStatus" class="live-report-meta" role="status" aria-live="polite">Drafts stay in this browser on this device. Attachments are not saved with a draft.</p>
             <button id="liveReportSubmit" type="submit">Send live report</button>
             <p id="liveReportFormStatus" class="live-report-meta" role="status" aria-live="polite"></p>
         </form>
