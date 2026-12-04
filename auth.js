@@ -178,7 +178,7 @@ async function loadLiveLocations() {
     card.append(makeText("h4","",names.get(row.agent_id)||"Agent"));
     card.append(makeText("span","live-location-state","GPS LIVE"));
     card.append(makeText("p","","Lat "+row.latitude.toFixed(5)+" · Lon "+row.longitude.toFixed(5)));
-    card.append(makeText("p","","GPS fix "+new Date(row.updated_at).toLocaleTimeString()+" · Online "+new Date(row.last_seen_at||row.updated_at).toLocaleTimeString()+" · Accuracy ±"+Math.round(row.accuracy_m||0)+" m));
+    card.append(makeText("p","","GPS fix "+new Date(row.updated_at).toLocaleTimeString()+" · Online "+new Date(row.last_seen_at||row.updated_at).toLocaleTimeString()+" · Accuracy ±"+Math.round(row.accuracy_m||0)+" m"));
     const link=document.createElement("a");link.href="https://www.google.com/maps?q="+encodeURIComponent(row.latitude+","+row.longitude);
     link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open location in Google Maps";
     card.append(link);fragment.append(card);
