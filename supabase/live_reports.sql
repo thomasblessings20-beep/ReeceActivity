@@ -1,0 +1,102 @@
+-- Live field-reporting module for MKA 2027 Cyber Election Monitor
+-- Applied to Supabase project zyjmlppjfllfesessksg.
+create table if not exists public.election_reports (
+  id uuid primary key default gen_random_uuid(),
+  created_by uuid not null references public.profiles(id) on delete restrict,
+  lga text not null, ward text not null, polling_unit_name text not null,
+  polling_unit_code text,
+  report_type text not null check (report_type in ('opening','accreditation','voting','counting','results','incident','other')),
+  title text not null, details text not null,
+  observed_at timestamptz not null default now(),
+  status text not null default 'submitted' check (status in ('submitted','under_review','verified','disputed')),
+  created_at timestamptz not null default now(), updated_at timestamptz not null default now(),
+  latitude double precision, longitude double precision
+);
+create index if not exists election_reports_created_at_idx on public.election_reports(created_at desc);
+create index if not exists election_reports_lga_idx on public.election_reports(lga);
+create index if not exists election_reports_creator_idx on public.election_reports(created_by);
+
+create table if not exists public.election_report_media (
+  id uuid primary key default gen_random_uuid(),
+  report_id uuid not null references public.election_reports(id) on delete cascade,
+  uploaded_by uuid not null references public.profiles(id) on delete restrict,
+  storage_path text not null unique,
+  media_type text not null check (media_type in ('image','video')),
+  original_name text, created_at timestamptz not null default now()
+);
+create index if not exists election_report_media_report_idx on public.election_report_media(report_id);
+
+create or replace function public.can_view_election_report(p_report_id uuid)
+returns boolean language sql stable security definer set search_path=public
+as $$
+  select exists (
+    select 1 from public.election_reports r
+    left join public.profiles owner_profile on owner_profile.id=r.created_by
+    where r.id=p_report_id and (
+      r.created_by=(select auth.uid()) or public.is_admin()
+      or (public.current_user_role()='sub_manager' and owner_profile.manager_id=(select auth.uid()))
+    )
+  );
+$$;
+revoke all on function public.can_view_election_report(uuid) from public;
+grant execute on function public.can_view_election_report(uuid) to authenticated;
+
+alter table public.election_reports enable row level security;
+alter table public.election_report_media enable row level security;
+
+drop policy if exists "Report viewers can read permitted reports" on public.election_reports;
+create policy "Report viewers can read permitted reports" on public.election_reports
+for select to authenticated using (
+  created_by=(select auth.uid()) or public.is_admin()
+  or (public.current_user_role()='sub_manager' and exists (
+    select 1 from public.profiles p where p.id=election_reports.created_by and p.manager_id=(select auth.uid())
+  ))
+);
+drop policy if exists "Agents and admins can submit reports" on public.election_reports;
+create policy "Agents and admins can submit reports" on public.election_reports
+for insert to authenticated with check (
+  created_by=(select auth.uid()) and public.current_user_role() in ('agent','admin')
+);
+drop policy if exists "Admins can update report status" on public.election_reports;
+create policy "Admins can update report status" on public.election_reports
+for update to authenticated using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "Permitted users can read report media" on public.election_report_media;
+create policy "Permitted users can read report media" on public.election_report_media
+for select to authenticated using (public.can_view_election_report(report_id));
+drop policy if exists "Report owners and admins can add media" on public.election_report_media;
+create policy "Report owners and admins can add media" on public.election_report_media
+for insert to authenticated with check (
+  uploaded_by=(select auth.uid()) and exists (
+    select 1 from public.election_reports r where r.id=report_id
+    and (r.created_by=(select auth.uid()) or public.is_admin())
+  )
+);
+
+grant select,insert,update on public.election_reports to authenticated;
+grant select,insert on public.election_report_media to authenticated;
+
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values('election-evidence','election-evidence',false,52428800,
+array['image/jpeg','image/png','image/webp','video/mp4','video/webm','video/quicktime'])
+on conflict(id) do update set public=false,file_size_limit=52428800,allowed_mime_types=excluded.allowed_mime_types;
+
+drop policy if exists "Reporters upload evidence to own folder" on storage.objects;
+create policy "Reporters upload evidence to own folder" on storage.objects
+for insert to authenticated with check (
+  bucket_id='election-evidence' and (storage.foldername(name))[1]=(select auth.uid())::text
+);
+drop policy if exists "Users can view evidence for permitted reports" on storage.objects;
+create policy "Users can view evidence for permitted reports" on storage.objects
+for select to authenticated using (
+  bucket_id='election-evidence' and exists (
+    select 1 from public.election_report_media m
+    where m.storage_path=storage.objects.name and public.can_view_election_report(m.report_id)
+  )
+);
+do $$
+begin
+ if not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='election_reports') then
+  alter publication supabase_realtime add table public.election_reports;
+ end if;
+end $$;
