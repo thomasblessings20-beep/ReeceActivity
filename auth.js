@@ -29,6 +29,7 @@ async function loadProfile(user) {
   await loadLiveReports();
   await loadResultCentre();
   await loadIncidentCentre();
+  await loadOperationsAnalytics();
   configureLiveLocationAccess();
   startLiveUpdates();
 }
@@ -399,10 +400,10 @@ async function loadLiveReports() {
 function startLiveUpdates() {
   if(liveChannel) supabase.removeChannel(liveChannel);
   liveChannel=supabase.channel("live-election-reports")
-    .on("postgres_changes",{event:"*",schema:"public",table:"election_reports"},()=>loadLiveReports())
+    .on("postgres_changes",{event:"*",schema:"public",table:"election_reports"},()=>{loadLiveReports();loadOperationsAnalytics();})
     .on("postgres_changes",{event:"*",schema:"public",table:"live_agent_locations"},()=>loadLiveLocations())
-    .on("postgres_changes",{event:"*",schema:"public",table:"election_result_submissions"},()=>loadResultCentre())
-    .on("postgres_changes",{event:"*",schema:"public",table:"incident_cases"},()=>loadIncidentCentre())
+    .on("postgres_changes",{event:"*",schema:"public",table:"election_result_submissions"},()=>{loadResultCentre();loadOperationsAnalytics();})
+    .on("postgres_changes",{event:"*",schema:"public",table:"incident_cases"},()=>{loadIncidentCentre();loadOperationsAnalytics();})
     .subscribe();
 }
 
@@ -637,6 +638,62 @@ function exportVisibleResultCsv(){
 el("exportResultCsv")?.addEventListener("click",exportVisibleResultCsv);
 
 function resultStatusLabel(value){return String(value||"submitted").replace("_"," ");}
+
+
+function drawAnalyticsBars(hostId,entries){
+ const host=el(hostId);if(!host)return;host.replaceChildren();
+ if(!entries.length){host.append(makeText("div","analytics-empty","No accessible records to chart yet."));return;}
+ const max=Math.max(1,...entries.map(x=>x.value));
+ entries.forEach(item=>{
+  const row=document.createElement("div");row.className="analytics-bar-row";
+  row.append(makeText("div","analytics-bar-label",item.label));
+  const track=document.createElement("div");track.className="analytics-bar-track";
+  const fill=document.createElement("div");fill.className="analytics-bar-fill";fill.style.width=(item.value/max*100)+"%";track.append(fill);
+  row.append(track,makeText("div","analytics-bar-value",String(item.value)));host.append(row);
+ });
+}
+async function loadOperationsAnalytics(){
+ if(!el("analytics-centre"))return;
+ if(!activeProfile){
+  ["analyticsReportTotal","analyticsOpenIncidents","analyticsResultTotal","analyticsVerifiedResults"].forEach(id=>{if(el(id))el(id).textContent="—";});
+  ["analyticsLgaBars","analyticsCategoryBars","analyticsDailyBars","analyticsIncidentBars","analyticsResultBars"].forEach(id=>drawAnalyticsBars(id,[]));
+  return;
+ }
+ const [reportsRes,incidentsRes,resultsRes]=await Promise.all([
+  supabase.from("election_reports").select("id,lga,report_type,status,created_at",{count:"exact"}).order("created_at",{ascending:false}).limit(1000),
+  supabase.from("incident_cases").select("id,severity,status,created_at",{count:"exact"}).order("created_at",{ascending:false}).limit(1000),
+  supabase.from("election_result_submissions").select("id,status,created_at",{count:"exact"}).order("created_at",{ascending:false}).limit(1000)
+ ]);
+ if(reportsRes.error||incidentsRes.error||resultsRes.error){
+  if(el("analyticsUpdatedAt"))el("analyticsUpdatedAt").textContent="Analytics could not load all data. Check your account permissions or refresh.";
+  return;
+ }
+ const reports=reportsRes.data||[],incidents=incidentsRes.data||[],results=resultsRes.data||[];
+ const openIncidents=incidents.filter(x=>["open","acknowledged","investigating"].includes(x.status)).length;
+ if(el("analyticsReportTotal"))el("analyticsReportTotal").textContent=Number(reportsRes.count??reports.length).toLocaleString();
+ if(el("analyticsOpenIncidents"))el("analyticsOpenIncidents").textContent=Number(openIncidents).toLocaleString();
+ if(el("analyticsResultTotal"))el("analyticsResultTotal").textContent=Number(resultsRes.count??results.length).toLocaleString();
+ if(el("analyticsVerifiedResults"))el("analyticsVerifiedResults").textContent=String(results.filter(x=>x.status==="verified").length);
+ const lgaCounts=new Map(),categoryCounts=new Map();
+ reports.forEach(x=>{const lga=x.lga||"Not recorded",type=(x.report_type||"other").replaceAll("_"," ");lgaCounts.set(lga,(lgaCounts.get(lga)||0)+1);categoryCounts.set(type,(categoryCounts.get(type)||0)+1);});
+ drawAnalyticsBars("analyticsLgaBars",[...lgaCounts].map(([label,value])=>({label,value})).sort((a,b)=>b.value-a.value).slice(0,10));
+ drawAnalyticsBars("analyticsCategoryBars",[...categoryCounts].map(([label,value])=>({label,value})).sort((a,b)=>b.value-a.value));
+ const today=new Date();today.setHours(0,0,0,0);
+ const daily=[];
+ for(let offset=6;offset>=0;offset--){
+  const date=new Date(today);date.setDate(today.getDate()-offset);
+  const key=date.toLocaleDateString();
+  const value=reports.filter(x=>new Date(x.created_at).toLocaleDateString()===key).length;
+  daily.push({label:date.toLocaleDateString(undefined,{weekday:"short"}),value});
+ }
+ drawAnalyticsBars("analyticsDailyBars",daily);
+ const statusNames=[["open","Open"],["acknowledged","Acknowledged"],["investigating","Investigating"],["resolved","Resolved"],["closed","Closed"]];
+ drawAnalyticsBars("analyticsIncidentBars",statusNames.map(([key,label])=>({label,value:incidents.filter(x=>x.status===key).length})));
+ drawAnalyticsBars("analyticsResultBars",["submitted","under_review","verified","disputed"].map(key=>({label:key.replaceAll("_"," "),value:results.filter(x=>x.status===key).length})));
+ if(el("analyticsCoverageNote"))el("analyticsCoverageNote").textContent="Counts use exact totals where shown. Charts are based on up to the latest 1,000 records visible to your account.";
+ if(el("analyticsUpdatedAt"))el("analyticsUpdatedAt").textContent="Updated "+new Date().toLocaleString()+" · Latest accessible records";
+}
+el("refreshAnalytics")?.addEventListener("click",loadOperationsAnalytics);
 
 async function loadIncidentCentre(){
  const host=el("incidentQueue");if(!host)return;
