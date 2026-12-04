@@ -629,6 +629,9 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
 @media(max-width:720px){.pu-registry-list{grid-template-columns:1fr}.pu-registry-form{grid-template-columns:repeat(2,minmax(0,1fr))}.pu-detail-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.pu-filter-row,.pu-registry-form{grid-template-columns:1fr}.pu-registry-form #puRegistryFormStatus{grid-column:auto}.pu-centre-hero{padding:17px}}
 
+
+.pu-csv-import{margin-top:16px;padding:13px;border:1px dashed #b9d6cd;border-radius:11px;background:#f7fbf9}.pu-csv-import h4{margin:0 0 5px;color:#1d4e4b;font-size:12px}.pu-csv-import p{font-size:10px;color:#667b7a;line-height:1.5}.pu-csv-import label{display:block;font-size:10px;color:#536b6a;margin:8px 0 5px}.pu-csv-import input{font-size:11px;max-width:100%}.pu-csv-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.pu-csv-actions button{border:0;border-radius:8px;background:#1b7065;color:#fff;padding:8px 11px;font-size:10px;font-weight:800}.pu-csv-actions button:disabled{opacity:.45;cursor:not-allowed}
+
 </style>
 </head>
 
@@ -1092,6 +1095,13 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
    <label>Source URL (optional)<input id="puNewSourceUrl" type="url" maxlength="500" placeholder="https://..."></label>
    <button type="submit" id="puRegistrySubmit">Add polling unit</button><span id="puRegistryFormStatus" role="status"></span>
   </form>
+  <div class="pu-csv-import">
+   <h4>Bulk import a polling-unit CSV</h4>
+   <p>Use a trusted directory export with columns for LGA, ward, polling-unit name and (where available) INEC code. The import validates Benue LGAs, skips duplicate records and leaves every imported record unverified.</p>
+   <label for="puRegistryCsv">Choose CSV file</label><input id="puRegistryCsv" type="file" accept=".csv,text/csv">
+   <div class="pu-csv-actions"><button type="button" id="puCsvPreview">Preview CSV</button><button type="button" id="puCsvImport" disabled>Import valid records</button></div>
+   <div id="puCsvStatus" role="status" class="pu-centre-muted">No CSV selected.</div>
+  </div>
  </section>
  <section class="pu-detail-shell" id="puSelectedDetail"><div class="pu-detail-empty"><strong>Select a polling unit</strong><p>Its reporting, incident, evidence and result history will appear here.</p></div></section>
 </div>
