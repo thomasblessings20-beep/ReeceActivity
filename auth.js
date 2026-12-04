@@ -147,6 +147,81 @@ el("puRegistryRefresh")?.addEventListener("click",loadPollingUnitCentre);
 el("puRegistrySearch")?.addEventListener("input",renderPollingUnitRegistry);
 el("puRegistryLgaFilter")?.addEventListener("change",renderPollingUnitRegistry);
 
+
+let pendingPollingUnitCsvRows=[];
+function parsePollingUnitCsv(source,sourceLabel){
+ const matrix=[];let row=[],field="",quoted=false;
+ for(let i=0;i<source.length;i++){
+  const ch=source[i];
+  if(ch==='"'){
+   if(quoted&&source[i+1]==='"'){field+='"';i++;}
+   else quoted=!quoted;
+  }else if(ch===","&&!quoted){row.push(field);field="";}
+  else if((ch==="\\n"||ch==="\\r")&&!quoted){
+   if(ch==="\\r"&&source[i+1]==="\\n")i++;
+   row.push(field);field="";
+   if(row.some(x=>String(x).trim()))matrix.push(row);
+   row=[];
+  }else field+=ch;
+ }
+ row.push(field);if(row.some(x=>String(x).trim()))matrix.push(row);
+ if(matrix.length<2)throw new Error("The CSV must contain a header row and at least one data row.");
+ const key=value=>String(value||"").trim().toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
+ const headers=matrix[0].map(key);
+ const pick=(record,names)=>{for(const name of names){const ix=headers.indexOf(name);if(ix>=0)return String(record[ix]||"").trim();}return "";};
+ const lgas=["Ado","Agatu","Apa","Buruku","Gboko","Guma","Gwer East","Gwer West","Katsina-Ala","Konshisha","Kwande","Logo","Makurdi","Obi","Ogbadibo","Ohimini","Oju","Okpokwu","Otukpo","Tarka","Ukum","Ushongo","Vandeikya"];
+ const validLga=new Map(lgas.map(x=>[x.toLowerCase(),x]));
+ const valid=[],errors=[];
+ matrix.slice(1).forEach((record,index)=>{
+  const rawLga=pick(record,["lga","local_government_area","local_government","local_govt","local_govt_area"]);
+  const lga=validLga.get(rawLga.toLowerCase());
+  const ward=pick(record,["ward","ward_name"]);
+  const name=pick(record,["polling_unit_name","polling_unit","pu_name","polling_station","polling_station_name","name"]);
+  const code=pick(record,["polling_unit_code","pu_code","inec_code","code"]);
+  const source=pick(record,["source_label","source","source_name"])||sourceLabel;
+  const sourceUrl=pick(record,["source_url","source_link","url"]);
+  const issues=[];
+  if(!lga)issues.push("unknown Benue LGA");
+  if(!ward)issues.push("missing ward");
+  if(!name)issues.push("missing polling-unit name");
+  if(sourceUrl&&!/^https?:\/\//i.test(sourceUrl))issues.push("source URL must start with http:// or https://");
+  if(issues.length){errors.push("Row "+(index+2)+": "+issues.join(", "));return;}
+  valid.push({lga,ward,polling_unit_name:name,polling_unit_code:code||null,source_label:source,source_url:sourceUrl||null});
+ });
+ return {valid,errors,total:matrix.length-1};
+}
+async function previewPollingUnitCsv(){
+ const file=el("puRegistryCsv")?.files?.[0],status=el("puCsvStatus"),importButton=el("puCsvImport");
+ if(!file){status.textContent="Choose a CSV file first.";pendingPollingUnitCsvRows=[];importButton.disabled=true;return;}
+ if(file.size>10*1024*1024){status.textContent="CSV file must be 10 MB or smaller.";pendingPollingUnitCsvRows=[];importButton.disabled=true;return;}
+ try{
+  const parsed=parsePollingUnitCsv(await file.text(),file.name);
+  pendingPollingUnitCsvRows=parsed.valid;
+  importButton.disabled=parsed.valid.length===0||activeProfile?.role!=="admin";
+  status.textContent="Preview: "+parsed.total+" data rows · "+parsed.valid.length+" valid · "+parsed.errors.length+" need correction. "+parsed.errors.slice(0,8).join(" | ")+(parsed.errors.length>8?" | and "+(parsed.errors.length-8)+" more errors.":"");
+ }catch(error){pendingPollingUnitCsvRows=[];importButton.disabled=true;status.textContent=error.message;}
+}
+async function importPollingUnitCsv(){
+ if(activeProfile?.role!=="admin"||!pendingPollingUnitCsvRows.length)return;
+ const button=el("puCsvImport"),status=el("puCsvStatus");button.disabled=true;
+ let inserted=0,skipped=0;
+ try{
+  for(let i=0;i<pendingPollingUnitCsvRows.length;i+=200){
+   const batch=pendingPollingUnitCsvRows.slice(i,i+200);
+   status.textContent="Importing batch "+(Math.floor(i/200)+1)+" of "+Math.ceil(pendingPollingUnitCsvRows.length/200)+"…";
+   const {data,error}=await supabase.rpc("import_polling_unit_registry",{p_rows:batch});
+   if(error)throw error;
+   inserted+=Number(data||0);skipped+=batch.length-Number(data||0);
+  }
+  status.textContent="Import complete: "+inserted.toLocaleString()+" added; "+skipped.toLocaleString()+" duplicate record(s) skipped. Imported units remain unverified until checked.";
+  pendingPollingUnitCsvRows=[];el("puRegistryCsv").value="";
+  await loadPollingUnitCentre();
+ }catch(error){status.textContent="Import stopped after "+inserted+" records. "+error.message+" You can preview and retry; duplicate rows will be skipped."; }
+ finally{button.disabled=pendingPollingUnitCsvRows.length===0;}
+}
+el("puCsvPreview")?.addEventListener("click",previewPollingUnitCsv);
+el("puCsvImport")?.addEventListener("click",importPollingUnitCsv);
+
 async function loadProfile(user) {
   const {data,error}=await supabase.from("profiles")
     .select("id,email,role,manager_id,full_name")
