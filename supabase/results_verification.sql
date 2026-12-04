@@ -164,3 +164,42 @@ do $$ begin
   alter publication supabase_realtime add table public.election_result_submissions;
  end if;
 end $$;
+
+
+-- Harden evidence ownership and party code validation in the transactional submit function.
+create or replace function private.submit_election_result(
+ p_lga text,p_ward text,p_polling_unit_name text,p_polling_unit_code text,
+ p_accredited_voters integer,p_total_valid_votes integer,p_rejected_ballots integer,
+ p_total_votes_cast integer,p_observer_note text,p_tallies jsonb,p_evidence jsonb default null
+) returns uuid language plpgsql security definer set search_path=public,private,pg_temp
+as $$
+declare v_uid uuid := auth.uid(); v_id uuid; v_sum bigint; v_item jsonb;
+begin
+ if v_uid is null then raise exception 'Authentication required'; end if;
+ if private.current_user_role() not in ('agent','admin') then raise exception 'Only agents and administrators may submit results'; end if;
+ if coalesce(trim(p_lga),'')='' or coalesce(trim(p_ward),'')='' or coalesce(trim(p_polling_unit_name),'')='' then raise exception 'LGA, ward and polling unit are required'; end if;
+ if p_accredited_voters<0 or p_total_valid_votes<0 or p_rejected_ballots<0 or p_total_votes_cast<0 or p_total_votes_cast>p_accredited_voters or p_total_valid_votes+p_rejected_ballots<>p_total_votes_cast then raise exception 'Result totals do not balance'; end if;
+ if jsonb_typeof(p_tallies)<>'array' then raise exception 'Party tallies must be an array'; end if;
+ select coalesce(sum((x->>'votes')::bigint),0) into v_sum from jsonb_array_elements(p_tallies) x;
+ if v_sum<>p_total_valid_votes then raise exception 'Sum of party votes must equal total valid votes'; end if;
+ for v_item in select value from jsonb_array_elements(p_tallies) loop
+  if upper(trim(v_item->>'party_code')) not in ('A','ADC','ADP','APC','APM','APP','DLA','LP','NDC','NDP','NRM','PDP','PRP','SDP','ZLP') then raise exception 'Unrecognised party code in result tally'; end if;
+  if coalesce(trim(v_item->>'candidate_name'),'')='' or (v_item->>'votes') is null then raise exception 'Each party tally needs a candidate name and vote count'; end if;
+ end loop;
+ if p_evidence is not null then
+  if coalesce(p_evidence->>'storage_path','') not like v_uid::text||'/results/%' then raise exception 'Evidence must be uploaded to your own result folder'; end if;
+  if not exists(select 1 from storage.objects o where o.bucket_id='election-evidence' and o.name=p_evidence->>'storage_path') then raise exception 'The uploaded evidence file could not be found'; end if;
+  if coalesce(p_evidence->>'mime_type','') not in ('image/jpeg','image/png','image/webp') then raise exception 'Unsupported evidence image type'; end if;
+ end if;
+ insert into public.election_result_submissions(created_by,lga,ward,polling_unit_name,polling_unit_code,accredited_voters,total_valid_votes,rejected_ballots,total_votes_cast,observer_note)
+ values(v_uid,trim(p_lga),trim(p_ward),trim(p_polling_unit_name),nullif(trim(p_polling_unit_code),''),p_accredited_voters,p_total_valid_votes,p_rejected_ballots,p_total_votes_cast,nullif(trim(p_observer_note),'')) returning id into v_id;
+ for v_item in select value from jsonb_array_elements(p_tallies) loop
+  insert into public.election_result_tallies(submission_id,party_code,candidate_name,votes)
+  values(v_id,upper(trim(v_item->>'party_code')),trim(v_item->>'candidate_name'),(v_item->>'votes')::integer);
+ end loop;
+ if p_evidence is not null then
+  insert into public.election_result_evidence(submission_id,uploaded_by,storage_path,original_name,mime_type,byte_size,sha256)
+  values(v_id,v_uid,p_evidence->>'storage_path',p_evidence->>'original_name',p_evidence->>'mime_type',nullif(p_evidence->>'byte_size','')::bigint,p_evidence->>'sha256');
+ end if;
+ return v_id;
+end $$;
