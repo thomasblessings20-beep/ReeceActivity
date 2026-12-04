@@ -3,33 +3,37 @@ import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 let activeProfile = null;
+let liveChannel = null;
 const el = id => document.getElementById(id);
+const roleName = role => ({admin:"Admin",sub_manager:"Sub-manager",agent:"Agent"}[role] || "Unknown role");
 const setStatus = (message, error=false) => {
   const node=el("authStatus");
   if(node){node.textContent=message;node.style.color=error?"#b42318":"#526176";}
 };
-const roleName = role => ({admin:"Admin",sub_manager:"Sub-manager",agent:"Agent"}[role] || "Unknown role");
+const escapeText = value => String(value ?? "");
 
 async function loadProfile(user) {
   const {data,error}=await supabase.from("profiles")
     .select("id,email,role,manager_id,full_name")
     .eq("id",user.id).single();
-  if(error) throw new Error("Your sign-in succeeded, but your role profile is missing. Ask the system administrator to finish account setup.");
+  if(error) throw new Error("Your sign-in succeeded, but your role profile could not be loaded. Ask the system administrator to finish account setup.");
   activeProfile=data;
   el("logoutButton").hidden=false;
   setStatus("Signed in as "+(data.email||user.email)+" · "+roleName(data.role));
   await renderAccountTools();
+  await loadLiveReports();
+  startLiveUpdates();
 }
 
 async function renderAccountTools() {
   const role=activeProfile?.role;
   el("accountRoleTitle").textContent=role ? "Signed in · "+roleName(role) : "Sign in required";
   el("accountRoleMessage").textContent=role==="admin"
-    ? "Administrator access: create sub-manager and agent accounts, assign agents, and review all accounts."
+    ? "Administrator access: create sub-managers and agents, assign agents, review all accounts, and monitor statewide live election reports."
     : role==="sub_manager"
-      ? "Sub-manager access: create agents for your team and review agents assigned to you."
+      ? "Sub-manager access: create agents for your team and review reports submitted by agents assigned to you."
       : role==="agent"
-        ? "Agent access: your account is active. Use the reporting sections available to your field role."
+        ? "Agent access: submit time-stamped field observations and supporting photos or videos from your polling unit."
         : "Sign in through Account Login to view the tools permitted for your role.";
   el("createAccountForm").hidden=!(role==="admin"||role==="sub_manager");
   if(role==="admin") {
@@ -79,6 +83,175 @@ async function loadManagedAccounts() {
   }
 }
 
+function setLiveAccess() {
+  const role=activeProfile?.role;
+  const form=el("liveReportForm");
+  const access=el("liveReportAccess");
+  if(!role) {
+    form.hidden=true;
+    access.textContent="Sign in with an authorised agent, sub-manager or administrator account to view reports. Agents and administrators can submit reports.";
+    return;
+  }
+  access.textContent=role==="admin"
+    ? "Administrator view: statewide reports from all visible polling units. New submissions stream into this feed."
+    : role==="sub_manager"
+      ? "Sub-manager view: reports submitted by you and agents assigned to your team."
+      : "Agent view: submit reports from your polling unit and review your own submissions.";
+  form.hidden=!(role==="agent"||role==="admin");
+}
+
+function makeText(tag, className, value) {
+  const node=document.createElement(tag);
+  if(className) node.className=className;
+  node.textContent=escapeText(value);
+  return node;
+}
+
+async function loadLiveReports() {
+  const feed=el("liveReportFeed");
+  if(!feed) return;
+  setLiveAccess();
+  if(!activeProfile) {
+    feed.replaceChildren(makeText("div","live-empty","Sign in to load live reports."));
+    if(el("dashboardLiveReportCount")) el("dashboardLiveReportCount").textContent="—";
+    return;
+  }
+  feed.replaceChildren(makeText("div","live-empty","Loading field reports…"));
+  let query=supabase.from("election_reports").select("*").order("created_at",{ascending:false}).limit(100);
+  const selectedLga=el("liveReportLgaFilter")?.value;
+  if(selectedLga) query=query.eq("lga",selectedLga);
+  const {data:reports,error}=await query;
+  if(error) {
+    feed.replaceChildren(makeText("div","live-empty","Could not load reports: "+error.message));
+    return;
+  }
+  if(el("dashboardLiveReportCount")) el("dashboardLiveReportCount").textContent=String(reports?.length||0);
+  if(!reports?.length) {
+    feed.replaceChildren(makeText("div","live-empty","No live reports have been submitted in the selected area yet."));
+    return;
+  }
+  const ids=reports.map(report=>report.id);
+  const {data:mediaRows,error:mediaError}=await supabase.from("election_report_media")
+    .select("id,report_id,storage_path,media_type,original_name,created_at")
+    .in("report_id",ids);
+  const mediaByReport=new Map();
+  if(!mediaError) {
+    for(const media of (mediaRows||[])) {
+      const {data:urlData}=await supabase.storage.from("election-evidence").createSignedUrl(media.storage_path,3600);
+      const entry={...media,url:urlData?.signedUrl||null};
+      if(!mediaByReport.has(media.report_id)) mediaByReport.set(media.report_id,[]);
+      mediaByReport.get(media.report_id).push(entry);
+    }
+  }
+  const fragment=document.createDocumentFragment();
+  for(const report of reports) {
+    const card=document.createElement("article"); card.className="live-report-card";
+    const top=document.createElement("div"); top.className="live-report-top";
+    const heading=document.createElement("div");
+    heading.append(makeText("div","live-report-meta",report.lga+" LGA · "+report.ward+" Ward"));
+    heading.append(makeText("h4","",report.title));
+    heading.append(makeText("div","live-report-meta",report.polling_unit_name+(report.polling_unit_code?" · INEC code "+report.polling_unit_code:"")));
+    const status=makeText("span","live-status "+report.status,report.status.replace("_"," "));
+    top.append(heading,status); card.append(top);
+    card.append(makeText("div","live-report-meta",report.report_type.toUpperCase()+" · Observed "+new Date(report.observed_at).toLocaleString()+" · Submitted "+new Date(report.created_at).toLocaleString()));
+    card.append(makeText("p","live-report-body",report.details));
+    const evidence=mediaByReport.get(report.id)||[];
+    if(evidence.length) {
+      const mediaWrap=document.createElement("div"); mediaWrap.className="live-media";
+      for(const media of evidence) {
+        if(!media.url) continue;
+        const link=document.createElement("a"); link.href=media.url; link.target="_blank"; link.rel="noopener noreferrer";
+        if(media.media_type==="image") {
+          const img=document.createElement("img"); img.src=media.url; img.alt=media.original_name||"Field evidence photo"; img.loading="lazy"; link.append(img);
+        } else {
+          const video=document.createElement("video"); video.src=media.url; video.controls=true; video.preload="metadata"; link.append(video);
+        }
+        mediaWrap.append(link);
+      }
+      if(mediaWrap.childNodes.length) card.append(mediaWrap);
+    }
+    if(activeProfile.role==="admin") {
+      const admin=document.createElement("div"); admin.className="live-report-admin";
+      admin.append(makeText("span","live-report-meta","Review status:"));
+      const select=document.createElement("select");
+      [["submitted","Submitted"],["under_review","Under review"],["verified","Verified"],["disputed","Disputed"]].forEach(([value,label])=>select.add(new Option(label,value)));
+      select.value=report.status;
+      select.addEventListener("change",async()=>{
+        select.disabled=true;
+        const {error:updateError}=await supabase.from("election_reports").update({status:select.value,updated_at:new Date().toISOString()}).eq("id",report.id);
+        select.disabled=false;
+        if(updateError){alert("Could not update report status: "+updateError.message);select.value=report.status;}
+        else await loadLiveReports();
+      });
+      admin.append(select); card.append(admin);
+    }
+    fragment.append(card);
+  }
+  feed.replaceChildren(fragment);
+}
+
+function startLiveUpdates() {
+  if(liveChannel) supabase.removeChannel(liveChannel);
+  liveChannel=supabase.channel("live-election-reports")
+    .on("postgres_changes",{event:"*",schema:"public",table:"election_reports"},()=>loadLiveReports())
+    .subscribe();
+}
+
+el("liveReportLgaFilter")?.addEventListener("change",loadLiveReports);
+
+el("liveReportForm")?.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const button=el("liveReportSubmit"), status=el("liveReportFormStatus");
+  if(!activeProfile || !["agent","admin"].includes(activeProfile.role)) {
+    status.textContent="Only signed-in agents and administrators can submit reports.";
+    return;
+  }
+  const files=Array.from(el("liveReportMedia").files||[]);
+  const allowed=["image/jpeg","image/png","image/webp","video/mp4","video/webm","video/quicktime"];
+  if(files.length>5){status.textContent="Please attach no more than 5 files.";return;}
+  if(files.some(file=>!allowed.includes(file.type)||file.size>50*1024*1024)) {
+    status.textContent="Each attachment must be a JPG, PNG, WEBP, MP4, WEBM or MOV file no larger than 50 MB.";
+    return;
+  }
+  button.disabled=true; status.textContent="Sending report…";
+  let reportId=null, mediaFailures=0;
+  try {
+    const payload={
+      created_by:activeProfile.id,
+      lga:el("liveLga").value,
+      ward:el("liveWard").value.trim(),
+      polling_unit_name:el("livePollingUnit").value.trim(),
+      polling_unit_code:el("livePollingCode").value.trim()||null,
+      report_type:el("liveReportType").value,
+      title:el("liveReportTitle").value.trim(),
+      details:el("liveReportDetails").value.trim(),
+      observed_at:new Date().toISOString()
+    };
+    const {data:report,error}=await supabase.from("election_reports").insert(payload).select("*").single();
+    if(error) throw error;
+    reportId=report.id;
+    for(const file of files) {
+      const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-100);
+      const unique=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+"-"+Math.random().toString(16).slice(2));
+      const path=activeProfile.id+"/"+reportId+"/"+unique+"-"+safeName;
+      const {error:uploadError}=await supabase.storage.from("election-evidence").upload(path,file,{contentType:file.type,upsert:false});
+      if(uploadError){mediaFailures++;continue;}
+      const {error:rowError}=await supabase.from("election_report_media").insert({
+        report_id:reportId,uploaded_by:activeProfile.id,storage_path:path,
+        media_type:file.type.startsWith("image/")?"image":"video",original_name:file.name
+      });
+      if(rowError) mediaFailures++;
+    }
+    el("liveReportForm").reset();
+    status.textContent=mediaFailures
+      ? "Report submitted. "+mediaFailures+" attachment(s) could not be saved; please retry those files in a follow-up report."
+      : "Report submitted successfully. It is now available to authorised live-report viewers.";
+    await loadLiveReports();
+  } catch(error) {
+    status.textContent=(reportId?"Report saved, but an additional step failed: ":"Report was not submitted: ")+(error.message||"Please try again.");
+  } finally { button.disabled=false; }
+});
+
 el("newUserRole").addEventListener("change",()=>{
   if(activeProfile?.role==="admin") el("assignedManagerWrap").hidden=el("newUserRole").value!=="agent";
 });
@@ -93,8 +266,8 @@ el("loginForm").addEventListener("submit",async event=>{
     });
     if(error) throw error;
     await loadProfile(data.user);
-    const agentsNav=[...document.querySelectorAll("nav button")].find(b=>b.textContent.trim()==="Agents");
-    if(agentsNav && window.showPage) window.showPage("agents",agentsNav);
+    const liveNav=el("liveReportsNav");
+    if(liveNav && window.showPage) window.showPage("live-reports",liveNav);
   } catch(error) { setStatus(error.message||"Sign-in failed.",true); }
   finally { if(button) button.disabled=false; }
 });
@@ -102,6 +275,7 @@ el("loginForm").addEventListener("submit",async event=>{
 el("logoutButton").addEventListener("click",async()=>{
   const {error}=await supabase.auth.signOut();
   if(error){setStatus(error.message,true);return;}
+  if(liveChannel){await supabase.removeChannel(liveChannel);liveChannel=null;}
   activeProfile=null;
   el("logoutButton").hidden=true;
   el("accountStats").hidden=true;
@@ -110,6 +284,7 @@ el("logoutButton").addEventListener("click",async()=>{
   el("accountRoleMessage").textContent="Sign in through Account Login to view the tools permitted for your role.";
   el("managedAccounts").replaceChildren();
   setStatus("You have signed out.");
+  await loadLiveReports();
 });
 
 el("createAccountForm").addEventListener("submit",async event=>{
@@ -140,12 +315,19 @@ supabase.auth.onAuthStateChange(async(_event,session)=>{
     try { await loadProfile(session.user); }
     catch(error) { setStatus(error.message,true); }
   }
-  if(!session) activeProfile=null;
+  if(!session) {
+    activeProfile=null;
+    if(liveChannel){supabase.removeChannel(liveChannel);liveChannel=null;}
+    await loadLiveReports();
+  }
 });
 supabase.auth.getSession().then(async({data,error})=>{
   if(error){setStatus(error.message,true);return;}
   if(data.session) {
     try { await loadProfile(data.session.user); }
     catch(error) { setStatus(error.message,true); }
-  } else setStatus("Connected to Supabase. Sign in with an account issued by the administrator.");
+  } else {
+    setStatus("Connected to Supabase. Sign in with an account issued by the administrator.");
+    await loadLiveReports();
+  }
 });
