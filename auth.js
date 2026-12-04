@@ -655,6 +655,9 @@ async function loadIncidentCentre(){
  const visible=(cases||[]).filter(x=>{const r=reportMap.get(x.report_id);return r&&(!lga||r.lga===lga);});
  if(el("incidentOpenCount"))el("incidentOpenCount").textContent=String((cases||[]).filter(x=>["open","acknowledged","investigating"].includes(x.status)).length);
  if(el("incidentCriticalCount"))el("incidentCriticalCount").textContent=String((cases||[]).filter(x=>x.severity==="critical"&&!["resolved","closed"].includes(x.status)).length);
+ const criticalCount=(cases||[]).filter(x=>x.severity==="critical"&&!["resolved","closed"].includes(x.status)).length;
+ if(el("incidentCriticalAlert"))el("incidentCriticalAlert").hidden=criticalCount===0;
+ if(el("incidentCriticalAlertText"))el("incidentCriticalAlertText").textContent=criticalCount+" critical incident(s) remain unresolved. Review and assign a response owner.";
  if(el("incidentActiveCount"))el("incidentActiveCount").textContent=String((cases||[]).filter(x=>x.status==="investigating").length);
  if(el("incidentResolvedCount"))el("incidentResolvedCount").textContent=String((cases||[]).filter(x=>["resolved","closed"].includes(x.status)).length);
  if(!visible.length){host.replaceChildren(makeText("div","live-empty","No incidents match this queue view."));return;}
