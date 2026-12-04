@@ -17,6 +17,7 @@ An independent election-observation workspace for authorised field observers and
 - Live report feed with LGA, category, status, and text filters (latest 100 visible reports).
 - Explicit opt-in GPS sharing for agents; location access is permission-based and should be stopped when field activity ends.
 - Dashboard metrics based on data visible to the signed-in account.
+- Explicitly saved, account-scoped on-device report drafts using IndexedDB for low-connectivity work; drafts are not automatically uploaded and do not include attachments.
 
 ## Technology
 
@@ -54,6 +55,8 @@ The Supabase project must have the required schema, RLS policies, storage bucket
 - Conduct a supervised pilot before expanding coverage. Never treat demonstration data or placeholder counts as election results.
 
 ## Privacy and safety
+
+On-device drafts are stored in the browser's IndexedDB and are not encrypted by this application. They remain on the device until submitted or manually deleted. Use trusted devices only and clear drafts on shared phones. Drafts do not include photo/video attachments and are not automatically synchronised.
 
 GPS is designed as an explicit opt-in feature. Agents should understand who can view their location, why it is needed, and when sharing stops. Do not enable covert tracking or publish live agent coordinates publicly. Restrict evidence access, minimise personal data, and delete material according to a documented retention schedule.
 
