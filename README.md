@@ -11,7 +11,7 @@ A PDP-focused election-monitoring workspace for authorised field users and revie
 - Benue LGA directory and map navigation.
 - Candidate reference directory with party tickets presented alphabetically; candidate information and photographs require verification against current authoritative sources.
 - Structured field reports for opening, accreditation, voting, counting, results, incidents, and other observations.
-- Election Results Verification Centre with polling-unit result capture, per-party tallies, arithmetic validation, private result-sheet evidence, review statuses, reviewer notes, and an append-only status audit trail.
+- Election Results Verification Centre with polling-unit result capture, per-party tallies, arithmetic validation, private result-sheet evidence, review statuses, reviewer notes, append-only status audit trail, and role-scoped CSV export of visible submissions.
 - Private photo/video evidence storage with role-scoped access, upload-time SHA-256 fingerprints, and a browser-side re-download verification action.
 - Append-only report audit history for submissions, evidence attachments, and review-status changes.
 - Administrator review decisions saved through a permission-checked database function with a reviewer note.
