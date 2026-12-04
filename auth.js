@@ -659,21 +659,23 @@ async function loadOperationsAnalytics(){
   ["analyticsLgaBars","analyticsCategoryBars","analyticsDailyBars","analyticsIncidentBars","analyticsResultBars"].forEach(id=>drawAnalyticsBars(id,[]));
   return;
  }
- const [reportsRes,incidentsRes,resultsRes]=await Promise.all([
+ const [reportsRes,incidentsRes,resultsRes,openCountRes,verifiedCountRes]=await Promise.all([
   supabase.from("election_reports").select("id,lga,report_type,status,created_at",{count:"exact"}).order("created_at",{ascending:false}).limit(1000),
   supabase.from("incident_cases").select("id,severity,status,created_at",{count:"exact"}).order("created_at",{ascending:false}).limit(1000),
-  supabase.from("election_result_submissions").select("id,status,created_at",{count:"exact"}).order("created_at",{ascending:false}).limit(1000)
+  supabase.from("election_result_submissions").select("id,status,created_at",{count:"exact"}).order("created_at",{ascending:false}).limit(1000),
+  supabase.from("incident_cases").select("id",{count:"exact",head:true}).in("status",["open","acknowledged","investigating"]),
+  supabase.from("election_result_submissions").select("id",{count:"exact",head:true}).eq("status","verified")
  ]);
- if(reportsRes.error||incidentsRes.error||resultsRes.error){
+ if(reportsRes.error||incidentsRes.error||resultsRes.error||openCountRes.error||verifiedCountRes.error){
   if(el("analyticsUpdatedAt"))el("analyticsUpdatedAt").textContent="Analytics could not load all data. Check your account permissions or refresh.";
   return;
  }
  const reports=reportsRes.data||[],incidents=incidentsRes.data||[],results=resultsRes.data||[];
- const openIncidents=incidents.filter(x=>["open","acknowledged","investigating"].includes(x.status)).length;
+ const openIncidents=Number(openCountRes.count??incidents.filter(x=>["open","acknowledged","investigating"].includes(x.status)).length);
  if(el("analyticsReportTotal"))el("analyticsReportTotal").textContent=Number(reportsRes.count??reports.length).toLocaleString();
  if(el("analyticsOpenIncidents"))el("analyticsOpenIncidents").textContent=Number(openIncidents).toLocaleString();
  if(el("analyticsResultTotal"))el("analyticsResultTotal").textContent=Number(resultsRes.count??results.length).toLocaleString();
- if(el("analyticsVerifiedResults"))el("analyticsVerifiedResults").textContent=String(results.filter(x=>x.status==="verified").length);
+ if(el("analyticsVerifiedResults"))el("analyticsVerifiedResults").textContent=Number(verifiedCountRes.count??results.filter(x=>x.status==="verified").length).toLocaleString();
  const lgaCounts=new Map(),categoryCounts=new Map();
  reports.forEach(x=>{const lga=x.lga||"Not recorded",type=(x.report_type||"other").replaceAll("_"," ");lgaCounts.set(lga,(lgaCounts.get(lga)||0)+1);categoryCounts.set(type,(categoryCounts.get(type)||0)+1);});
  drawAnalyticsBars("analyticsLgaBars",[...lgaCounts].map(([label,value])=>({label,value})).sort((a,b)=>b.value-a.value).slice(0,10));
