@@ -85,7 +85,7 @@ async function loadPollingUnitDetail(unit,showLoading=true){
  const fragment=document.createDocumentFragment(),head=document.createElement("div");head.className="pu-detail-head";
  const heading=document.createElement("div");
  heading.append(makeText("span","eyebrow",unit.lga.toUpperCase()+" · "+unit.ward.toUpperCase()+" WARD"),makeText("h3","",unit.polling_unit_name),makeText("p","",unit.polling_unit_code?"INEC code: "+unit.polling_unit_code:"No INEC code recorded · "+unit.source_label));
- if(unit.source_url){const link=document.createElement("a");link.href=unit.source_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open directory source ↗";heading.append(link);}
+ if(unit.source_url&&/^https?:\\/\\//i.test(unit.source_url)){const link=document.createElement("a");link.href=unit.source_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open directory source ↗";heading.append(link);}
  const controls=document.createElement("div");controls.append(makeText("span","pu-status "+(unit.verification_status==="checked"?"checked":""),unit.verification_status==="checked"?"Checked":"Unverified"));
  if(activeProfile?.role==="admin"){
   const verify=document.createElement("button");verify.type="button";verify.className="pu-verify-btn";verify.style.marginTop="8px";verify.textContent=unit.verification_status==="checked"?"Mark unverified":"Mark as checked";
@@ -100,7 +100,7 @@ async function loadPollingUnitDetail(unit,showLoading=true){
  const history=document.createElement("div");history.className="pu-history-list";
  if(!reports.length)history.append(makeText("p","pu-history-empty","No matching field reports are visible for this polling unit."));
  for(const report of reports){
-  const item=puHistoryItem((report.title||"Field report")+" · "+String(report.status||"unreviewed").replaceAll("_"," "),report.report_type.toUpperCase()+" · "+(report.details||"No narrative supplied"),report.observed_at||report.created_at);
+  const item=puHistoryItem((report.title||"Field report")+" · "+String(report.status||"unreviewed").replaceAll("_"," "),String(report.report_type||"observation").toUpperCase()+" · "+(report.details||"No narrative supplied"),report.observed_at||report.created_at);
   media.filter(x=>x.report_id===report.id).forEach(file=>{
    item.append(makeText("p","",file.original_name+" · "+(file.sha256?"SHA-256 fingerprint recorded":"No fingerprint recorded")));
    supabase.storage.from("election-evidence").createSignedUrl(file.storage_path,1800).then(({data})=>{if(data?.signedUrl){const a=document.createElement("a");a.href=data.signedUrl;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Open private evidence ↗";item.append(a);}});
@@ -158,7 +158,6 @@ async function loadProfile(user) {
   await loadCommandCentre();
   await loadPollingUnitCentre();
   await loadLiveReports();
-  await loadPollingUnitCentre();
   await loadResultCentre();
   await loadIncidentCentre();
   await loadOperationsAnalytics();
