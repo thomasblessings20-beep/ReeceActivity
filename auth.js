@@ -767,6 +767,7 @@ el("logoutButton").addEventListener("click",async()=>{
   el("managedAccounts").replaceChildren();
   setStatus("You have signed out.");
   await loadLiveReports();
+  await loadResultCentre();
 });
 
 el("createAccountForm").addEventListener("submit",async event=>{
