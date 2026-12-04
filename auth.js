@@ -36,14 +36,19 @@ async function loadProfile(user) {
 }
 
 
+function commandTargetIds(hostId){
+ const mirror="room"+hostId.charAt(0).toUpperCase()+hostId.slice(1);
+ return [hostId,mirror].filter((id,index,all)=>all.indexOf(id)===index&&el(id));
+}
 function commandRow(hostId,title,detail,chipText,chipClass=""){
- const host=el(hostId);if(!host)return;
- const row=document.createElement("div");row.className="command-row";
- const copy=document.createElement("div");copy.append(makeText("strong","",title),makeText("small","",detail));
- row.append(copy,makeText("span","command-chip "+chipClass,chipText));host.append(row);
+ commandTargetIds(hostId).forEach(id=>{
+  const host=el(id),row=document.createElement("div");row.className="command-row";
+  const copy=document.createElement("div");copy.append(makeText("strong","",title),makeText("small","",detail));
+  row.append(copy,makeText("span","command-chip "+chipClass,chipText));host.append(row);
+ });
 }
 function commandMessage(hostId,message){
- const host=el(hostId);if(host)host.replaceChildren(makeText("p","",message));
+ commandTargetIds(hostId).forEach(id=>el(id).replaceChildren(makeText("p","",message)));
 }
 async function loadCommandCentre(){
  if(!el("commandLatestReports"))return;
@@ -63,10 +68,10 @@ async function loadCommandCentre(){
   supabase.from("incident_cases").select("id,severity,status,created_at,report:election_reports(lga,ward,polling_unit_name,title)").in("status",["open","acknowledged","investigating"]).order("created_at",{ascending:false}).limit(5),
   supabase.from("election_result_submissions").select("id,lga,ward,polling_unit_name,status,created_at").order("created_at",{ascending:false}).limit(5)
  ]);
- const setCount=(id,res)=>{if(el(id))el(id).textContent=res.error?"—":Number(res.count||0).toLocaleString();};
+ const setCount=(id,res)=>commandTargetIds(id).forEach(target=>{el(target).textContent=res.error?"—":Number(res.count||0).toLocaleString();});
  setCount("commandReportCount",reportsCount);setCount("commandIncidentCount",incidentsCount);
  setCount("commandPendingResults",pendingCount);setCount("commandVerifiedResults",verifiedCount);
- if(el("commandCriticalCount"))el("commandCriticalCount").textContent=criticalCount.error?"Critical: —":"Critical: "+Number(criticalCount.count||0);
+ commandTargetIds("commandCriticalCount").forEach(id=>{el(id).textContent=criticalCount.error?"Critical: —":"Critical: "+Number(criticalCount.count||0);});
  const reportHost=el("commandLatestReports");
  if(reportHost){
   reportHost.replaceChildren();
@@ -88,7 +93,7 @@ async function loadCommandCentre(){
  }
  if(["admin","sub_manager"].includes(activeProfile.role))await loadLiveLocations();
  else commandMessage("commandAgentLocations","Your GPS location is private unless you choose to share it. Agent check-ins are visible only to authorised administrators and assigned sub-managers.");
- if(el("commandCentreUpdated"))el("commandCentreUpdated").textContent="Updated "+new Date().toLocaleString()+" · Visible to "+roleName(activeProfile.role);
+ commandTargetIds("commandCentreUpdated").forEach(id=>{el(id).textContent="Updated "+new Date().toLocaleString()+" · Visible to "+roleName(activeProfile.role);});
 }
 
 el("refreshCommandCentre")?.addEventListener("click",()=>{loadCommandCentre();loadDashboardMetrics();});
@@ -247,7 +252,7 @@ async function stopAgentLocationSharing() {
   if(el("stopLiveLocation")) el("stopLiveLocation").hidden=true;
 }
 async function loadLiveLocations() {
-  const host=el("liveLocationList"),commandHost=el("commandAgentLocations");
+  const host=el("liveLocationList"),commandHost=el("commandAgentLocations"),roomCommandHost=el("roomCommandAgentLocations");
   if(!activeProfile || !["admin","sub_manager"].includes(activeProfile.role)){
    if(commandHost)commandMessage("commandAgentLocations","Agent GPS sharing is voluntary and is not visible to other agents.");
    return;
@@ -281,7 +286,8 @@ async function loadLiveLocations() {
    const mapLink=document.createElement("a");mapLink.href=link.href;mapLink.target="_blank";mapLink.rel="noopener noreferrer";mapLink.textContent="Map ↗";mapLink.className="command-chip";mini.append(copy,mapLink);miniFragment.append(mini);
   }
   if(host)host.replaceChildren(fullFragment);
-  if(commandHost)commandHost.replaceChildren(miniFragment);
+  if(commandHost)commandHost.replaceChildren(miniFragment.cloneNode(true));
+  if(roomCommandHost)roomCommandHost.replaceChildren(miniFragment);
 }
 el("startLiveLocation")?.addEventListener("click",startAgentLocationSharing);
 el("stopLiveLocation")?.addEventListener("click",stopAgentLocationSharing);
