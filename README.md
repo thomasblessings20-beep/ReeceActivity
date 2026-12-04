@@ -11,7 +11,9 @@ An independent election-observation workspace for authorised field observers and
 - Benue LGA directory and map navigation.
 - Candidate reference directory with party tickets presented alphabetically and without featured-party styling.
 - Structured field reports for opening, accreditation, voting, counting, results, incidents, and other observations.
-- Private photo/video evidence storage with role-scoped access.
+- Private photo/video evidence storage with role-scoped access, upload-time SHA-256 fingerprints, and a browser-side re-download verification action.
+- Append-only report audit history for submissions, evidence attachments, and review-status changes.
+- Administrator review decisions saved through a permission-checked database function with a reviewer note.
 - Live report feed with LGA, category, status, and text filters (latest 100 visible reports).
 - Explicit opt-in GPS sharing for agents; location access is permission-based and should be stopped when field activity ends.
 - Dashboard metrics based on data visible to the signed-in account.
@@ -32,16 +34,17 @@ The Supabase project must have the required schema, RLS policies, storage bucket
 ## Data quality and reporting rules
 
 1. A submitted report is not automatically verified.
-2. Preserve the distinction between `submitted`, `under_review`, `verified`, and `disputed`.
-3. Do not publish allegations as facts. Record what the observer personally saw, when and where it happened, and what remains unconfirmed.
-4. Use the current INEC polling-unit register as the authority for official polling-unit names, codes, and boundaries. Third-party directories are reference aids only.
-5. Candidate names, running mates, party status, and photographs must be rechecked against the latest INEC publication. Photographs currently shown are reference images, not identity certification.
-6. Never use this system to collect ballot choices, intimidate voters, profile voters, or expose sensitive personal information.
+2. Preserve the distinction between `submitted`, `under_review`, `verified`, and `disputed`. Each status change is recorded in an append-only audit table with reviewer identity, timestamp, previous/new status, and a note.
+3. SHA-256 fingerprints are calculated in the submitting browser and stored with evidence metadata. The Verify File action downloads the stored object and recalculates its fingerprint. This detects mismatches against the saved value, but it is not a trusted server-side forensic attestation; an independent evidence-handling process is still required.
+4. Do not publish allegations as facts. Record what the observer personally saw, when and where it happened, and what remains unconfirmed.
+5. Use the current INEC polling-unit register as the authority for official polling-unit names, codes, and boundaries. Third-party directories are reference aids only.
+6. Candidate names, running mates, party status, and photographs must be rechecked against the latest INEC publication. Photographs currently shown are reference images, not identity certification.
+7. Never use this system to collect ballot choices, intimidate voters, profile voters, or expose sensitive personal information.
 
 ## Before any real election deployment
 
 - Complete an independent security review of Supabase RLS, Storage policies, Edge Functions, account creation, and role assignment.
-- Add a tamper-evident review history recording who changed a report status, when, and why.
+- Independently review the append-only audit and evidence fingerprint implementation, and consider a server-side evidence hashing service for stronger chain-of-custody assurance.
 - Add evidence integrity hashes, upload metadata, retention controls, and a documented chain-of-custody procedure.
 - Add offline-safe report drafts and reliable retry/synchronisation for low-connectivity areas.
 - Import and validate an authoritative polling-unit/ward directory; map coverage must be checked against official boundary data.
