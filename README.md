@@ -16,7 +16,7 @@ A PDP-focused election-monitoring workspace for authorised field users and revie
 - Role-scoped Operations Analytics with exact accessible KPIs and charts for reports by LGA/category, seven-day activity, incident status and result-review status.
 - Benue Command Centre dashboard with role-scoped field-report, incident and result-review KPIs, latest activity queues, authorised voluntary GPS check-ins, a Benue map shortcut, manual refresh and Supabase Realtime updates.
 - Dedicated Live Election Situation Room with an interactive Benue LGA map, role-scoped report and incident queues, result-review progress, authorised voluntary GPS check-ins and live refresh.
-- Polling Unit Intelligence Centre with an administrator-maintained Benue polling-unit registry, read-only access for signed-in monitoring roles, append-only directory audit history, per-unit field report/incident/evidence/result history, verification status, and database-level linkage for new reports and result submissions. The register is not prefilled with unverified names; import or enter records from a trusted directory source.
+- Polling Unit Intelligence Centre with an administrator-maintained Benue polling-unit registry, read-only access for signed-in monitoring roles, append-only directory audit history, per-unit field report/incident/evidence/result history, verification status, and database-level foreign-key linkage for new reports and result submissions. Administrators can add records individually or preview and bulk-import a validated CSV in duplicate-safe batches. The register is not prefilled with unverified names; import or enter records from a trusted directory source.
 - Private photo/video evidence storage with role-scoped access, upload-time SHA-256 fingerprints, and a browser-side re-download verification action.
 - Append-only report audit history for submissions, evidence attachments, and review-status changes.
 - Administrator review decisions saved through a permission-checked database function with a reviewer note.
@@ -73,3 +73,8 @@ If GitHub Pages is enabled for the `main` branch, the expected project URL is:
 https://thomasblessings20-beep.github.io/ReeceActivity/
 
 The URL is only a preview address; GitHub Pages deployment and the live site's backend connectivity must be verified separately.
+
+
+### Polling-unit CSV import
+
+The administrator-only import accepts a CSV header row with `lga`, `ward`, `polling_unit_name`, and optional `polling_unit_code`, `source_label`, and `source_url`. It also recognises common header variants such as `local_government_area`, `polling_unit`, `pu_name`, and `inec_code`. Preview validates Benue's 23 LGA names before import. Rows are sent in batches of 200; database imports accept at most 500 rows per call and skip unique duplicates. All imported records remain `unverified` until an administrator checks them against a trusted source.
