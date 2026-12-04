@@ -757,6 +757,13 @@ footer{background:#0c2037;color:#c5d5e3}footer strong{color:#fff}
         <section class="live-feed">
             <div class="live-feed-head">
                 <h3>Incoming field reports</h3>
+                <input id="liveReportSearch" class="live-filter" type="search" placeholder="Search reports…" aria-label="Search reports" style="max-width:190px">
+                <select id="liveReportTypeFilter" class="live-filter" aria-label="Filter by report type" style="max-width:170px">
+                    <option value="">All categories</option><option value="opening">Opening</option><option value="accreditation">Accreditation</option><option value="voting">Voting</option><option value="counting">Counting</option><option value="results">Results</option><option value="incident">Incidents</option><option value="other">Other</option>
+                </select>
+                <select id="liveReportStatusFilter" class="live-filter" aria-label="Filter by review status" style="max-width:160px">
+                    <option value="">All review statuses</option><option value="submitted">Submitted</option><option value="under_review">Under review</option><option value="verified">Verified</option><option value="disputed">Disputed</option>
+                </select>
                 <select id="liveReportLgaFilter" class="live-filter" style="max-width:190px">
                     <option value="">All visible LGAs</option>
                     <option>Ado</option><option>Agatu</option><option>Apa</option><option>Buruku</option><option>Gboko</option><option>Guma</option><option>Gwer East</option><option>Gwer West</option><option>Katsina-Ala</option><option>Konshisha</option><option>Kwande</option><option>Logo</option><option>Makurdi</option><option>Obi</option><option>Ogbadibo</option><option>Ohimini</option><option>Oju</option><option>Okpokwu</option><option>Otukpo</option><option>Tarka</option><option>Ukum</option><option>Ushongo</option><option>Vandeikya</option>
@@ -773,7 +780,7 @@ footer{background:#0c2037;color:#c5d5e3}footer strong{color:#fff}
         <div><span class="eyebrow">BENUE STATE · 2027</span><h2>Governorship candidates</h2><p class="description">A reference directory for impartial observation. Candidate and party information is presented equally and is not an endorsement.</p></div>
         <div class="candidate-count"><strong>15</strong><span>party tickets</span></div>
     </div>
-    <div class="notice">Portraits are shown only where a likely matching public photograph was found; other cards use a clearly labelled party-abbreviation badge until a verified portrait is supplied. Select “Add photo” to preview an authorised portrait on this device. Demo uploads are stored only in this browser, not shared with other users or saved to the server.</div>
+    <div class="notice">Candidate names and running mates are transcribed from the cited INEC list. Public photographs are reference images and must be independently checked before publication; a photo is not proof of identity or endorsement. “Add photo” previews an image on this device only.</div>
     <div class="candidate-grid">
         <article class="candidate-card" data-party="PDP">
             <div class="candidate-photo-wrap">
@@ -1005,11 +1012,9 @@ footer{background:#0c2037;color:#c5d5e3}footer strong{color:#fff}
     </p>
 
     <div class="section">
-        <h3>Incident Summary</h3>
-
-        <div class="item">New incidents: 0</div>
-        <div class="item">Under review: 0</div>
-        <div class="item">Resolved: 0</div>
+        <h3>Incident reporting and review</h3>
+        <p class="description">Incident counts are not displayed as zero because no verified incident register has been configured yet. Submit incident observations through Live Reports, where authorised reviewers can assess evidence and update review status.</p>
+        <button class="live-action" onclick="showPage('live-reports',document.getElementById('liveReportsNav'));document.getElementById('liveReportTypeFilter').value='incident';document.getElementById('liveReportTypeFilter').dispatchEvent(new Event('change'))">Open incident reports</button>
     </div>
 
 </div>
