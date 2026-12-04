@@ -325,7 +325,7 @@ async function loadLiveReports() {
       if(mediaWrap.childNodes.length) card.append(mediaWrap);
       for(const media of evidence) {
         const hashLine=media.sha256
-          ? "SHA-256 "+media.sha256+" · "+(media.byte_size==null?"size not recorded":(media.byte_size/1024/1024).toFixed(2)+" MB")
+          ? "Browser-calculated SHA-256 "+media.sha256+" · "+(media.byte_size==null?"size not recorded":(media.byte_size/1024/1024).toFixed(2)+" MB")
           : "Integrity fingerprint not available for this older attachment.";
         card.append(makeText("div","live-report-meta",hashLine));
       }
@@ -370,7 +370,11 @@ async function loadLiveReports() {
       saveReview.className="live-action";
       saveReview.textContent="Save review decision";
       saveReview.addEventListener("click",async()=>{
-        if(select.value!==report.status && !note.value.trim()) {
+        if(select.value===report.status) {
+          alert("Choose a different review status to record a decision.");
+          select.focus(); return;
+        }
+        if(!note.value.trim()) {
           alert("Please add a short reviewer note explaining this status change.");
           note.focus(); return;
         }
