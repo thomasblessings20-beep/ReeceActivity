@@ -93,6 +93,8 @@ function setLiveAccess() {
   const access=el("liveReportAccess");
   if(!role) {
     form.hidden=true;
+    if(el("liveLocationPanel")) el("liveLocationPanel").hidden=true;
+    if(el("liveLocationList")) el("liveLocationList").replaceChildren(makeText("div","live-empty","Sign in to view live agent locations."));
     access.textContent="Sign in with an authorised agent, sub-manager or administrator account to view reports. Agents and administrators can submit reports.";
     return;
   }
