@@ -66,16 +66,34 @@ function puHistoryItem(title,detail,stamp){
  const card=document.createElement("article");card.className="pu-history-item";
  card.append(makeText("h4","",title),makeText("p","",detail),makeText("p","",stamp?new Date(stamp).toLocaleString():"Date not recorded"));return card;
 }
+
+async function fetchPollingUnitHistoryRows(table,unit){
+ const builders=[()=>supabase.from(table).select("*").eq("polling_unit_id",unit.id)];
+ const legacy=()=>supabase.from(table).select("*").eq("lga",unit.lga).eq("ward",unit.ward).is("polling_unit_id",null);
+ if(unit.polling_unit_code)builders.push(()=>legacy().eq("polling_unit_code",unit.polling_unit_code));
+ builders.push(()=>legacy().is("polling_unit_code",null).eq("polling_unit_name",unit.polling_unit_name));
+ const found=new Map();
+ for(const build of builders){
+  for(let offset=0;;offset+=500){
+   const {data,error}=await build().order("created_at",{ascending:false}).range(offset,offset+499);
+   if(error)throw error;
+   (data||[]).forEach(row=>{if(pollingUnitMatches(row,unit))found.set(row.id,row);});
+   if(!data||data.length<500)break;
+  }
+ }
+ return [...found.values()].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+}
 async function loadPollingUnitDetail(unit,showLoading=true){
  selectedPollingUnitRecord=unit;const host=el("puSelectedDetail");if(!host)return;
  if(showLoading)host.replaceChildren(makeText("p","pu-centre-muted","Loading this polling unit's secure history…"));
- const [reportRes,resultRes,registryAuditRes]=await Promise.all([
-  supabase.from("election_reports").select("*").eq("lga",unit.lga).eq("ward",unit.ward).order("created_at",{ascending:false}).limit(500),
-  supabase.from("election_result_submissions").select("*").eq("lga",unit.lga).eq("ward",unit.ward).order("created_at",{ascending:false}).limit(500),
-  supabase.from("polling_unit_registry_audit").select("*").eq("polling_unit_id",unit.id).order("created_at",{ascending:false}).limit(50)
- ]);
- if(reportRes.error||resultRes.error){host.replaceChildren(makeText("p","pu-centre-muted","History could not be loaded for this account. "+(reportRes.error?.message||resultRes.error?.message||"")));return;}
- const reports=(reportRes.data||[]).filter(row=>pollingUnitMatches(row,unit)),results=(resultRes.data||[]).filter(row=>pollingUnitMatches(row,unit));
+ let reports=[],results=[],registryAudits=[];
+ try{
+  [reports,results,registryAudits]=await Promise.all([
+   fetchPollingUnitHistoryRows("election_reports",unit),
+   fetchPollingUnitHistoryRows("election_result_submissions",unit),
+   supabase.from("polling_unit_registry_audit").select("*").eq("polling_unit_id",unit.id).order("created_at",{ascending:false}).limit(50).then(({data,error})=>{if(error)throw error;return data||[];})
+  ]);
+ }catch(error){host.replaceChildren(makeText("p","pu-centre-muted","History could not be loaded for this account. "+error.message));return;}
  const reportIds=reports.map(x=>x.id),resultIds=results.map(x=>x.id);
  const [incidentsRes,mediaRes,reportAuditRes,resultEvidenceRes,resultAuditRes]=await Promise.all([
   reportIds.length?supabase.from("incident_cases").select("*").in("report_id",reportIds):Promise.resolve({data:[],error:null}),
@@ -84,7 +102,7 @@ async function loadPollingUnitDetail(unit,showLoading=true){
   resultIds.length?supabase.from("election_result_evidence").select("*").in("submission_id",resultIds):Promise.resolve({data:[],error:null}),
   resultIds.length?supabase.from("election_result_audit").select("*").in("submission_id",resultIds).order("created_at",{ascending:false}):Promise.resolve({data:[],error:null})
  ]);
- const incidents=incidentsRes.data||[],media=mediaRes.data||[],reportAudits=reportAuditRes.data||[],resultEvidence=resultEvidenceRes.data||[],resultAudits=resultAuditRes.data||[],registryAudits=registryAuditRes.data||[];
+ const incidents=incidentsRes.data||[],media=mediaRes.data||[],reportAudits=reportAuditRes.data||[],resultEvidence=resultEvidenceRes.data||[],resultAudits=resultAuditRes.data||[];
  const fragment=document.createDocumentFragment(),head=document.createElement("div");head.className="pu-detail-head";
  const heading=document.createElement("div");
  heading.append(makeText("span","eyebrow",unit.lga.toUpperCase()+" · "+unit.ward.toUpperCase()+" WARD"),makeText("h3","",unit.polling_unit_name),makeText("p","",unit.polling_unit_code?"INEC code: "+unit.polling_unit_code:"No INEC code recorded · "+unit.source_label));
