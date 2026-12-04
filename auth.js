@@ -28,6 +28,7 @@ async function loadProfile(user) {
   await loadDashboardMetrics();
   await loadLiveReports();
   await loadResultCentre();
+  await loadIncidentCentre();
   configureLiveLocationAccess();
   startLiveUpdates();
 }
@@ -401,6 +402,7 @@ function startLiveUpdates() {
     .on("postgres_changes",{event:"*",schema:"public",table:"election_reports"},()=>loadLiveReports())
     .on("postgres_changes",{event:"*",schema:"public",table:"live_agent_locations"},()=>loadLiveLocations())
     .on("postgres_changes",{event:"*",schema:"public",table:"election_result_submissions"},()=>loadResultCentre())
+    .on("postgres_changes",{event:"*",schema:"public",table:"incident_cases"},()=>loadIncidentCentre())
     .subscribe();
 }
 
@@ -538,6 +540,7 @@ el("liveReportForm")?.addEventListener("submit",async event=>{
       polling_unit_name:el("livePollingUnit").value.trim(),
       polling_unit_code:el("livePollingCode").value.trim()||null,
       report_type:el("liveReportType").value,
+      incident_severity:el("liveReportType").value==="incident"?el("liveIncidentSeverity").value:null,
       title:el("liveReportTitle").value.trim(),
       details:el("liveReportDetails").value.trim(),
       observed_at:new Date().toISOString()
@@ -569,6 +572,7 @@ el("liveReportForm")?.addEventListener("submit",async event=>{
     } catch(draftError) {
       if(el("reportDraftStatus")) el("reportDraftStatus").textContent="Report submitted, but the saved local draft could not be cleared. Delete it manually on this device.";
     }
+    await loadIncidentCentre();
     status.textContent=mediaFailures
       ? "Report submitted. "+mediaFailures+" attachment(s) could not be saved; please retry those files in a follow-up report."
       : "Report submitted successfully. It is now available to authorised live-report viewers.";
@@ -632,6 +636,79 @@ function exportVisibleResultCsv(){
 el("exportResultCsv")?.addEventListener("click",exportVisibleResultCsv);
 
 function resultStatusLabel(value){return String(value||"submitted").replace("_"," ");}
+
+async function loadIncidentCentre(){
+ const host=el("incidentQueue");if(!host)return;
+ const role=activeProfile?.role;
+ el("incidentCentreAccess").textContent=!role?"Sign in to view incidents available to your account.":role==="admin"?"Administrator response desk: statewide incident queue, assignment and status controls.":role==="sub_manager"?"Team response view: incidents submitted by you and agents assigned to you.":"Agent view: incidents from your own submitted reports.";
+ if(!role){host.replaceChildren(makeText("div","live-empty","Sign in to load incident cases."));return;}
+ let query=supabase.from("incident_cases").select("*").order("created_at",{ascending:false}).limit(200);
+ const status=el("incidentStatusFilter")?.value,priority=el("incidentSeverityFilter")?.value,lga=el("incidentLgaFilter")?.value;
+ if(status)query=query.eq("status",status);if(priority)query=query.eq("severity",priority);
+ const {data:cases,error}=await query;
+ if(error){host.replaceChildren(makeText("div","live-empty","Could not load incident queue: "+error.message));return;}
+ const ids=(cases||[]).map(x=>x.report_id);
+ let reports=[];
+ if(ids.length){const r=await supabase.from("election_reports").select("id,lga,ward,polling_unit_name,polling_unit_code,title,details,observed_at,created_at,created_by").in("id",ids);if(r.error){host.replaceChildren(makeText("div","live-empty","Incident report details could not be loaded."));return;}reports=r.data||[];}
+ const reportMap=new Map(reports.map(x=>[x.id,x]));
+ const visible=(cases||[]).filter(x=>{const r=reportMap.get(x.report_id);return r&&(!lga||r.lga===lga);});
+ if(el("incidentOpenCount"))el("incidentOpenCount").textContent=String((cases||[]).filter(x=>["open","acknowledged","investigating"].includes(x.status)).length);
+ if(el("incidentCriticalCount"))el("incidentCriticalCount").textContent=String((cases||[]).filter(x=>x.severity==="critical"&&!["resolved","closed"].includes(x.status)).length);
+ if(el("incidentActiveCount"))el("incidentActiveCount").textContent=String((cases||[]).filter(x=>x.status==="investigating").length);
+ if(el("incidentResolvedCount"))el("incidentResolvedCount").textContent=String((cases||[]).filter(x=>["resolved","closed"].includes(x.status)).length);
+ if(!visible.length){host.replaceChildren(makeText("div","live-empty","No incidents match this queue view."));return;}
+ const assignedIds=[...new Set(visible.map(x=>x.assigned_to).filter(Boolean))];
+ let staff=[];
+ if(role==="admin"||assignedIds.length){let q=supabase.from("profiles").select("id,full_name,email,role");if(role!=="admin")q=q.in("id",assignedIds);const s=await q;if(!s.error)staff=s.data||[];}
+ const staffMap=new Map(staff.map(x=>[x.id,x.full_name||x.email||"Authorised reviewer"]));
+ const fragment=document.createDocumentFragment();
+ for(const item of visible){
+  const report=reportMap.get(item.report_id),card=document.createElement("article");
+  card.className="incident-case-card priority-"+item.severity;
+  const head=document.createElement("div");head.className="incident-case-head";
+  const title=document.createElement("div");
+  title.append(makeText("div","incident-case-meta",report.lga+" LGA · "+report.ward+" Ward · "+report.polling_unit_name));
+  title.append(makeText("h4","",report.title));
+  title.append(makeText("div","incident-case-meta","Observed "+new Date(report.observed_at).toLocaleString()+" · Reported "+new Date(report.created_at).toLocaleString()));
+  const badges=document.createElement("div");badges.append(makeText("span","incident-priority",item.severity+" priority"),makeText("span","live-status "+item.status," "+item.status.replace("_"," ")));
+  head.append(title,badges);card.append(head);
+  card.append(makeText("p","incident-case-detail",report.details));
+  card.append(makeText("div","incident-case-meta","Case opened "+new Date(item.created_at).toLocaleString()+" · Assigned to "+(staffMap.get(item.assigned_to)||"Not assigned")));
+  if(item.response_note)card.append(makeText("p","incident-case-detail","Latest response note: "+item.response_note));
+  if(role==="admin"){
+   const controls=document.createElement("div");controls.className="incident-case-admin";
+   const makeSelect=(label,options,current)=>{const wrap=document.createElement("label");wrap.append(document.createTextNode(label));const s=document.createElement("select");options.forEach(([v,l])=>s.add(new Option(l,v)));s.value=current||options[0][0];wrap.append(s);return {wrap,select:s};};
+   const sev=makeSelect("Priority",[["critical","Critical"],["high","High"],["medium","Medium"],["low","Low"]],item.severity);
+   const st=makeSelect("Case status",[["open","Open"],["acknowledged","Acknowledged"],["investigating","Investigating"],["resolved","Resolved"],["closed","Closed"]],item.status);
+   const ass=makeSelect("Assigned reviewer",[["","Unassigned"],...staff.map(x=>[x.id,(x.full_name||x.email||"Reviewer")+" · "+x.role])],item.assigned_to||"");
+   const note=document.createElement("textarea");note.maxLength=2500;note.placeholder="Response action / reviewer note (required when making a change)";
+   const save=document.createElement("button");save.type="button";save.className="live-action";save.textContent="Save incident update";
+   save.addEventListener("click",async()=>{
+    if(!note.value.trim()&&sev.select.value===item.severity&&st.select.value===item.status&&ass.select.value===(item.assigned_to||"")){alert("Make a change and add a short response note.");return;}
+    if(!note.value.trim()){alert("A response note is required for every incident update.");note.focus();return;}
+    save.disabled=true;
+    const {error:updateError}=await supabase.from("incident_cases").update({severity:sev.select.value,status:st.select.value,assigned_to:ass.select.value||null,response_note:note.value.trim(),updated_by:activeProfile.id,updated_at:new Date().toISOString()}).eq("id",item.id);
+    save.disabled=false;
+    if(updateError)alert("Could not save incident update: "+updateError.message);else await loadIncidentCentre();
+   });
+   controls.append(sev.wrap,st.wrap,ass.wrap,note,save);card.append(controls);
+  }
+  const history=document.createElement("details");history.className="incident-audit";
+  history.append(makeText("summary","","Case activity history"));
+  const {data:events,error:auditError}=await supabase.from("incident_case_audit").select("event_type,old_severity,new_severity,old_status,new_status,old_assigned_to,new_assigned_to,note,created_at,actor_id").eq("incident_id",item.id).order("created_at",{ascending:true});
+  if(auditError)history.append(makeText("p","","Activity history is not available."));
+  else if(!events?.length)history.append(makeText("p","","No activity recorded yet."));
+  else events.forEach(ev=>history.append(makeText("p","",ev.event_type.replaceAll("_"," ")+" · "+new Date(ev.created_at).toLocaleString()+(ev.note?" · "+ev.note:""))));
+  card.append(history);fragment.append(card);
+ }
+ host.replaceChildren(fragment);
+}
+[ "incidentStatusFilter","incidentSeverityFilter","incidentLgaFilter" ].forEach(id=>el(id)?.addEventListener("change",loadIncidentCentre));
+el("liveReportType")?.addEventListener("change",()=>{
+ const show=el("liveReportType").value==="incident";
+ el("incidentSeverityWrap").hidden=!show;
+});
+
 async function loadResultCentre(){
  const feed=el("resultSubmissionFeed");if(!feed)return;
  buildResultPartyInputs();
@@ -792,6 +869,7 @@ el("logoutButton").addEventListener("click",async()=>{
   setStatus("You have signed out.");
   await loadLiveReports();
   await loadResultCentre();
+  await loadIncidentCentre();
 });
 
 el("createAccountForm").addEventListener("submit",async event=>{
