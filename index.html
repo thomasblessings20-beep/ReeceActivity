@@ -382,7 +382,9 @@ body{background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,sy
 header{background:linear-gradient(115deg,#0b2038 0%,#153c5b 62%,#08796e 100%);padding:24px clamp(18px,5vw,68px);position:relative;overflow:hidden}
 header:after{content:"";position:absolute;width:360px;height:360px;border:1px solid #ffffff20;border-radius:50%;right:-110px;top:-190px;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff06;pointer-events:none}
 .brand-wrap{position:relative;z-index:1;gap:16px}
-.brand-logo{display:grid;place-items:center;width:68px;height:68px;border-radius:19px;background:linear-gradient(145deg,#f3c766,#f7e6b7);color:#15344d;border:2px solid #ffffff80;box-shadow:0 8px 22px #00172c55;font-weight:1000;font-size:21px;letter-spacing:-1px}
+.brand-logo{display:block;width:82px;height:82px;flex:0 0 82px;overflow:hidden;border-radius:18px;background:#fff;border:3px solid #fff;box-shadow:0 9px 24px #00172c66}
+.brand-logo img{display:block;width:100%;height:100%;object-fit:cover}
+@media(max-width:520px){.brand-logo{width:66px;height:66px;flex-basis:66px}}
 .brand-kicker{color:#9be4d4}.brand{font-size:clamp(19px,3vw,28px);letter-spacing:-.5px}.header-title{font-size:12px;letter-spacing:1.5px}.subtitle{font-size:12px;color:#d2e3ed}
 .demo{position:relative;z-index:1;background:#ffffff17;border:1px solid #ffffff35;color:#fff;border-radius:30px;padding:8px 12px;letter-spacing:.5px}
 nav{position:sticky;top:0;z-index:800;background:#fff;border-bottom:1px solid var(--line);padding:10px clamp(10px,4vw,50px);box-shadow:0 5px 20px #18334a0a}
@@ -447,6 +449,36 @@ footer{background:#0c2037;color:#c5d5e3}footer strong{color:#fff}
 .live-report-form .draft-secondary:hover{background:#e2edf1}
 #reportDraftStatus{margin:8px 0 2px}
 
+
+
+/* Distinct, colourful environments for each workspace tab */
+.page.active{border-top:5px solid #087f72}
+#dashboard.page.active{border-top-color:#0c9b83;background:linear-gradient(150deg,#f1fbf8 0%,#fff 42%)!important}
+#lgas.page.active{border-top-color:#2587c8;background:linear-gradient(150deg,#eef7ff 0%,#fff 44%)!important}
+#agents.page.active{border-top-color:#9b477e;background:linear-gradient(150deg,#fbf1f8 0%,#fff 44%)!important}
+#login.page.active{border-top-color:#d49a2f;background:linear-gradient(150deg,#fff8e9 0%,#fff 44%)!important}
+#reports.page.active{border-top-color:#3978bd;background:linear-gradient(150deg,#f0f6ff 0%,#fff 44%)!important}
+#live-reports.page.active{border-top-color:#0d9b79;background:linear-gradient(150deg,#edfaf5 0%,#fff 44%)!important}
+#incidents.page.active{border-top-color:#d65b51;background:linear-gradient(150deg,#fff2ef 0%,#fff 44%)!important}
+#candidates.page.active{border-top-color:#8d5bb5;background:linear-gradient(150deg,#f7f1fc 0%,#fff 44%)!important}
+#dashboard .eyebrow{color:#087f72}
+#lgas .eyebrow{color:#2478b8}
+#agents .eyebrow{color:#9a477e}
+#login .eyebrow{color:#a87519}
+#reports .eyebrow{color:#3978bd}
+#live-reports .eyebrow{color:#087f68}
+#incidents .eyebrow{color:#bd493f}
+#candidates .eyebrow{color:#8050a9}
+#lgas .section{border-left:4px solid #4b9bd0!important}
+#agents .section{border-left:4px solid #bd79a8!important}
+#login .section{border-left:4px solid #e2b34e!important}
+#reports .section{border-left:4px solid #6b9bd1!important}
+#live-reports .live-report-form{border-top:4px solid #159b7b!important}
+#incidents .section{border-left:4px solid #df776c!important}
+#candidates .candidate-card{border-bottom:3px solid #a17bc4!important}
+nav button.active{box-shadow:inset 0 -3px 0 currentColor}
+@media(max-width:520px){.brand-wrap{align-items:center;gap:11px}.brand{font-size:18px}.header-title{font-size:10px;letter-spacing:.8px}.subtitle{font-size:10px}}
+
 </style>
 </head>
 
@@ -454,7 +486,7 @@ footer{background:#0c2037;color:#c5d5e3}footer strong{color:#fff}
 
 <header>
     <div class="brand-wrap">
-        <div class="brand-logo" aria-hidden="true"><span>PDP</span></div>
+        <div class="brand-logo"><img src="https://mka2027.com/9.jpeg" alt="MKA portrait"></div>
         <div class="header-copy">
             <div class="brand-kicker">PDP · BENUE STATE · NIGERIA</div>
             <div class="brand">PDP CYBER MONITOR 2027</div>
