@@ -4,6 +4,9 @@ import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "./supabase-config.js";
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 let activeProfile = null;
 let liveChannel = null;
+let locationWatchId = null;
+let locationHeartbeat = null;
+let lastKnownPosition = null;
 const el = id => document.getElementById(id);
 const roleName = role => ({admin:"Admin",sub_manager:"Sub-manager",agent:"Agent"}[role] || "Unknown role");
 const setStatus = (message, error=false) => {
@@ -22,6 +25,7 @@ async function loadProfile(user) {
   setStatus("Signed in as "+(data.email||user.email)+" · "+roleName(data.role));
   await renderAccountTools();
   await loadLiveReports();
+  configureLiveLocationAccess();
   startLiveUpdates();
 }
 
@@ -98,7 +102,92 @@ function setLiveAccess() {
       ? "Sub-manager view: reports submitted by you and agents assigned to your team."
       : "Agent view: submit reports from your polling unit and review your own submissions.";
   form.hidden=!(role==="agent"||role==="admin");
+  configureLiveLocationAccess();
 }
+
+
+function configureLiveLocationAccess() {
+  const panel=el("liveLocationPanel");
+  if(!panel) return;
+  panel.hidden=!activeProfile;
+  const canShare=activeProfile?.role==="agent";
+  el("agentLocationControls").hidden=!canShare;
+  el("liveLocationAccessNote").textContent=activeProfile?.role==="admin"
+    ? "Administrator view: locations shared by agents statewide."
+    : activeProfile?.role==="sub_manager"
+      ? "Team view: locations shared by agents assigned to you."
+      : "Your location is visible only to authorised monitoring accounts while sharing is active.";
+  if(activeProfile?.role==="admin"||activeProfile?.role==="sub_manager") loadLiveLocations();
+}
+async function saveAgentLocation(position) {
+  if(!activeProfile || activeProfile.role!=="agent") return;
+  const c=position.coords;
+  lastKnownPosition={agent_id:activeProfile.id,latitude:c.latitude,longitude:c.longitude,
+    accuracy_m:Number.isFinite(c.accuracy)?c.accuracy:null,
+    heading:Number.isFinite(c.heading)?c.heading:null,speed_mps:Number.isFinite(c.speed)?c.speed:null,
+    updated_at:new Date().toISOString(),active:true};
+  const {error}=await supabase.from("live_agent_locations").upsert(lastKnownPosition,{onConflict:"agent_id"});
+  if(error){el("agentLocationStatus").textContent="Could not share location: "+error.message;return;}
+  el("agentLocationStatus").textContent="GPS is live · accuracy about "+Math.round(c.accuracy||0)+" metres · last updated "+new Date().toLocaleTimeString();
+  el("startLiveLocation").hidden=true;el("stopLiveLocation").hidden=false;
+}
+function startAgentLocationSharing() {
+  const status=el("agentLocationStatus");
+  if(!activeProfile || activeProfile.role!=="agent") return;
+  if(!window.isSecureContext || !navigator.geolocation){status.textContent="GPS requires a secure HTTPS connection and a phone/browser that supports location.";return;}
+  if(locationWatchId!==null) return;
+  status.textContent="Waiting for location permission and GPS fix…";
+  locationWatchId=navigator.geolocation.watchPosition(async position=>{await saveAgentLocation(position);},error=>{
+    const messages={1:"Location permission was denied. Allow location access in your browser settings, then try again.",2:"Your phone could not determine its location. Check GPS and mobile data, then retry.",3:"GPS timed out. Move to an area with better signal and try again."};
+    status.textContent=messages[error.code]||"Could not get your location.";
+    if(locationWatchId!==null) navigator.geolocation.clearWatch(locationWatchId);
+    locationWatchId=null;if(locationHeartbeat){clearInterval(locationHeartbeat);locationHeartbeat=null;}
+    el("startLiveLocation").hidden=false;el("stopLiveLocation").hidden=true;
+  },{enableHighAccuracy:true,maximumAge:5000,timeout:25000});
+  locationHeartbeat=setInterval(async()=>{
+    if(lastKnownPosition && activeProfile?.role==="agent" && locationWatchId!==null){
+      lastKnownPosition.updated_at=new Date().toISOString();
+      const {error}=await supabase.from("live_agent_locations").upsert(lastKnownPosition,{onConflict:"agent_id"});
+      if(error) status.textContent="Location update failed: "+error.message;
+    }
+  },25000);
+}
+async function stopAgentLocationSharing() {
+  if(locationWatchId!==null){navigator.geolocation.clearWatch(locationWatchId);locationWatchId=null;}
+  if(locationHeartbeat){clearInterval(locationHeartbeat);locationHeartbeat=null;}
+  lastKnownPosition=null;
+  if(activeProfile?.role==="agent"){
+    const {error}=await supabase.from("live_agent_locations").update({active:false,updated_at:new Date().toISOString()}).eq("agent_id",activeProfile.id);
+    el("agentLocationStatus").textContent=error?"Stopped on this phone; server status may take a moment to expire.":"Location sharing is off.";
+  }
+  if(el("startLiveLocation")) el("startLiveLocation").hidden=false;
+  if(el("stopLiveLocation")) el("stopLiveLocation").hidden=true;
+}
+async function loadLiveLocations() {
+  const host=el("liveLocationList");
+  if(!host || !activeProfile || !["admin","sub_manager"].includes(activeProfile.role)) return;
+  const {data:rows,error}=await supabase.from("live_agent_locations").select("agent_id,latitude,longitude,accuracy_m,updated_at,active").eq("active",true).order("updated_at",{ascending:false});
+  if(error){host.replaceChildren(makeText("div","live-empty","Could not load agent locations: "+error.message));return;}
+  const activeRows=(rows||[]).filter(row=>Date.now()-new Date(row.updated_at).getTime()<120000);
+  if(!activeRows.length){host.replaceChildren(makeText("div","live-empty","No agents are currently sharing a recent GPS location."));return;}
+  const ids=activeRows.map(row=>row.agent_id);
+  const {data:profiles}=await supabase.from("profiles").select("id,email,full_name").in("id",ids);
+  const names=new Map((profiles||[]).map(p=>[p.id,p.full_name||p.email||"Agent"]));
+  const fragment=document.createDocumentFragment();
+  for(const row of activeRows){
+    const card=document.createElement("article");card.className="live-location-card";
+    card.append(makeText("h4","",names.get(row.agent_id)||"Agent"));
+    card.append(makeText("span","live-location-state","GPS LIVE"));
+    card.append(makeText("p","","Lat "+row.latitude.toFixed(5)+" · Lon "+row.longitude.toFixed(5)));
+    card.append(makeText("p","","Accuracy ±"+Math.round(row.accuracy_m||0)+" m · Updated "+new Date(row.updated_at).toLocaleTimeString()));
+    const link=document.createElement("a");link.href="https://www.google.com/maps?q="+encodeURIComponent(row.latitude+","+row.longitude);
+    link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open location in Google Maps";
+    card.append(link);fragment.append(card);
+  }
+  host.replaceChildren(fragment);
+}
+el("startLiveLocation")?.addEventListener("click",startAgentLocationSharing);
+el("stopLiveLocation")?.addEventListener("click",stopAgentLocationSharing);
 
 function makeText(tag, className, value) {
   const node=document.createElement(tag);
@@ -194,6 +283,7 @@ function startLiveUpdates() {
   if(liveChannel) supabase.removeChannel(liveChannel);
   liveChannel=supabase.channel("live-election-reports")
     .on("postgres_changes",{event:"*",schema:"public",table:"election_reports"},()=>loadLiveReports())
+    .on("postgres_changes",{event:"*",schema:"public",table:"live_agent_locations"},()=>loadLiveLocations())
     .subscribe();
 }
 
@@ -275,6 +365,7 @@ el("loginForm").addEventListener("submit",async event=>{
 el("logoutButton").addEventListener("click",async()=>{
   const {error}=await supabase.auth.signOut();
   if(error){setStatus(error.message,true);return;}
+  await stopAgentLocationSharing();
   if(liveChannel){await supabase.removeChannel(liveChannel);liveChannel=null;}
   activeProfile=null;
   el("logoutButton").hidden=true;
@@ -317,6 +408,7 @@ supabase.auth.onAuthStateChange(async(_event,session)=>{
   }
   if(!session) {
     activeProfile=null;
+    await stopAgentLocationSharing();
     if(liveChannel){supabase.removeChannel(liveChannel);liveChannel=null;}
     await loadLiveReports();
   }
