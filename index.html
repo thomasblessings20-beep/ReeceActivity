@@ -1122,7 +1122,7 @@ function mountBenueAppDirectory(oldMap){
   const title=document.getElementById('lgaPageTitle');if(title)title.textContent=lga+' LGA · '+wards+' wards · '+pus.toLocaleString()+' polling units';
  }
  Promise.all([loadBenueLeaflet(),loadBenueBoundaries()]).then(([L,data])=>{
-  const map=L.map(mapNode,{scrollWheelZoom:false,zoomControl:true}).setView([7.75,8.75],8);
+  const map=L.map(mapNode,{scrollWheelZoom:false,zoomControl:true,maxBoundsViscosity:1}).setView([7.75,8.75],8);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap contributors'}).addTo(map);
   const features=(data.features||[]).filter(f=>{
    const p=f.properties||{};const n=String(p.shapeName||p.shapeName_en||p.NAME_2||p.name||'').toLowerCase().replace(/[^a-z]/g,'');
@@ -1136,7 +1136,10 @@ function mountBenueAppDirectory(oldMap){
    polygon.on('mouseout',()=>polygon.setStyle({weight:2,fillOpacity:.34,fillColor:'#28a7a0'}));
    polygon.on('click',()=>showLGA(name));
   }}).addTo(map);
-  map.fitBounds(layer.getBounds(),{padding:[18,18]});
+  const benueBounds=layer.getBounds();
+  map.fitBounds(benueBounds,{padding:[12,12],maxZoom:9});
+  map.setMaxBounds(benueBounds.pad(0.035));
+  map.setMinZoom(Math.max(7,map.getZoom()-1));
   loading.remove();
   setTimeout(()=>map.invalidateSize(),250);
  }).catch(err=>{
