@@ -100,3 +100,63 @@ begin
   alter publication supabase_realtime add table public.election_reports;
  end if;
 end $$;
+
+
+-- Keep privileged helper functions outside the exposed public API schema.
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated;
+create or replace function private.current_user_role()
+returns text language sql stable security definer set search_path=public,pg_temp
+as $$ select role from public.profiles where id=(select auth.uid()) $$;
+create or replace function private.is_admin()
+returns boolean language sql stable security definer set search_path=public,pg_temp
+as $$ select coalesce(private.current_user_role()='admin',false) $$;
+create or replace function private.can_view_election_report(p_report_id uuid)
+returns boolean language sql stable security definer set search_path=public,pg_temp
+as $$
+ select exists(select 1 from public.election_reports r
+ left join public.profiles p on p.id=r.created_by
+ where r.id=p_report_id and (
+   r.created_by=(select auth.uid()) or private.is_admin()
+   or (private.current_user_role()='sub_manager' and p.manager_id=(select auth.uid()))
+ ))
+$$;
+revoke all on function private.current_user_role() from public,anon;
+revoke all on function private.is_admin() from public,anon;
+revoke all on function private.can_view_election_report(uuid) from public,anon;
+grant execute on function private.current_user_role() to authenticated;
+grant execute on function private.is_admin() to authenticated;
+grant execute on function private.can_view_election_report(uuid) to authenticated;
+drop policy if exists "Admins can view all profiles" on public.profiles;
+create policy "Admins can view all profiles" on public.profiles for select to authenticated using(private.is_admin());
+drop policy if exists "Sub-managers can view assigned agents" on public.profiles;
+create policy "Sub-managers can view assigned agents" on public.profiles for select to authenticated using(
+ manager_id=(select auth.uid()) and private.current_user_role()='sub_manager' and role='agent'
+);
+drop policy if exists "Report viewers can read permitted reports" on public.election_reports;
+create policy "Report viewers can read permitted reports" on public.election_reports for select to authenticated using(
+ created_by=(select auth.uid()) or private.is_admin()
+ or (private.current_user_role()='sub_manager' and exists(
+   select 1 from public.profiles p where p.id=election_reports.created_by and p.manager_id=(select auth.uid())
+ ))
+);
+drop policy if exists "Agents and admins can submit reports" on public.election_reports;
+create policy "Agents and admins can submit reports" on public.election_reports for insert to authenticated with check(
+ created_by=(select auth.uid()) and private.current_user_role() in ('agent','admin')
+);
+drop policy if exists "Admins can update report status" on public.election_reports;
+create policy "Admins can update report status" on public.election_reports for update to authenticated using(private.is_admin()) with check(private.is_admin());
+drop policy if exists "Permitted users can read report media" on public.election_report_media;
+create policy "Permitted users can read report media" on public.election_report_media for select to authenticated using(private.can_view_election_report(report_id));
+drop policy if exists "Report owners and admins can add media" on public.election_report_media;
+create policy "Report owners and admins can add media" on public.election_report_media for insert to authenticated with check(
+ uploaded_by=(select auth.uid()) and exists(select 1 from public.election_reports r where r.id=report_id and (r.created_by=(select auth.uid()) or private.is_admin()))
+);
+drop policy if exists "Users can view evidence for permitted reports" on storage.objects;
+create policy "Users can view evidence for permitted reports" on storage.objects for select to authenticated using(
+ bucket_id='election-evidence' and exists(select 1 from public.election_report_media m where m.storage_path=storage.objects.name and private.can_view_election_report(m.report_id))
+);
+drop function if exists public.can_view_election_report(uuid);
+drop function if exists public.current_user_role();
+drop function if exists public.is_admin();
