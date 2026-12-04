@@ -44,4 +44,4 @@ The public project URL and publishable key are in `supabase-config.js`. The publ
 There is no public sign-up form. Only the Edge Function can provision new role accounts. Role creation and assignment are performed server-side.
 
 ## Important
-After the SQL script and function are deployed, open the site, sign in as the initial administrator, and create the sub-manager and agent accounts. The dashboard's other election-reporting modules are not yet connected to live report storage by this setup.
+After the SQL script and function are deployed, open the site, sign in as the initial administrator, and create the sub-manager and agent accounts. The Live Reports tab is connected to the private election_reports tables and evidence bucket. Agents and administrators can submit time-stamped reports with photos/videos. Admins can view all reports and review their status; sub-managers can view reports from their assigned agents. Reports are field observations and are not official election results.
