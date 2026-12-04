@@ -125,7 +125,7 @@ async function saveAgentLocation(position) {
   lastKnownPosition={agent_id:activeProfile.id,latitude:c.latitude,longitude:c.longitude,
     accuracy_m:Number.isFinite(c.accuracy)?c.accuracy:null,
     heading:Number.isFinite(c.heading)?c.heading:null,speed_mps:Number.isFinite(c.speed)?c.speed:null,
-    updated_at:new Date().toISOString(),active:true};
+    updated_at:new Date().toISOString(),last_seen_at:new Date().toISOString(),active:true};
   const {error}=await supabase.from("live_agent_locations").upsert(lastKnownPosition,{onConflict:"agent_id"});
   if(error){el("agentLocationStatus").textContent="Could not share location: "+error.message;return;}
   el("agentLocationStatus").textContent="GPS is live · accuracy about "+Math.round(c.accuracy||0)+" metres · last updated "+new Date().toLocaleTimeString();
@@ -146,8 +146,7 @@ function startAgentLocationSharing() {
   },{enableHighAccuracy:true,maximumAge:5000,timeout:25000});
   locationHeartbeat=setInterval(async()=>{
     if(lastKnownPosition && activeProfile?.role==="agent" && locationWatchId!==null){
-      lastKnownPosition.updated_at=new Date().toISOString();
-      const {error}=await supabase.from("live_agent_locations").upsert(lastKnownPosition,{onConflict:"agent_id"});
+      const {error}=await supabase.from("live_agent_locations").update({last_seen_at:new Date().toISOString()}).eq("agent_id",activeProfile.id);
       if(error) status.textContent="Location update failed: "+error.message;
     }
   },25000);
@@ -166,9 +165,9 @@ async function stopAgentLocationSharing() {
 async function loadLiveLocations() {
   const host=el("liveLocationList");
   if(!host || !activeProfile || !["admin","sub_manager"].includes(activeProfile.role)) return;
-  const {data:rows,error}=await supabase.from("live_agent_locations").select("agent_id,latitude,longitude,accuracy_m,updated_at,active").eq("active",true).order("updated_at",{ascending:false});
+  const {data:rows,error}=await supabase.from("live_agent_locations").select("agent_id,latitude,longitude,accuracy_m,updated_at,last_seen_at,active").eq("active",true).order("updated_at",{ascending:false});
   if(error){host.replaceChildren(makeText("div","live-empty","Could not load agent locations: "+error.message));return;}
-  const activeRows=(rows||[]).filter(row=>Date.now()-new Date(row.updated_at).getTime()<120000);
+  const activeRows=(rows||[]).filter(row=>Date.now()-new Date(row.last_seen_at||row.updated_at).getTime()<120000);
   if(!activeRows.length){host.replaceChildren(makeText("div","live-empty","No agents are currently sharing a recent GPS location."));return;}
   const ids=activeRows.map(row=>row.agent_id);
   const {data:profiles}=await supabase.from("profiles").select("id,email,full_name").in("id",ids);
@@ -179,7 +178,7 @@ async function loadLiveLocations() {
     card.append(makeText("h4","",names.get(row.agent_id)||"Agent"));
     card.append(makeText("span","live-location-state","GPS LIVE"));
     card.append(makeText("p","","Lat "+row.latitude.toFixed(5)+" · Lon "+row.longitude.toFixed(5)));
-    card.append(makeText("p","","Accuracy ±"+Math.round(row.accuracy_m||0)+" m · Updated "+new Date(row.updated_at).toLocaleTimeString()));
+    card.append(makeText("p","","GPS fix "+new Date(row.updated_at).toLocaleTimeString()+" · Online "+new Date(row.last_seen_at||row.updated_at).toLocaleTimeString()+" · Accuracy ±"+Math.round(row.accuracy_m||0)+" m));
     const link=document.createElement("a");link.href="https://www.google.com/maps?q="+encodeURIComponent(row.latitude+","+row.longitude);
     link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open location in Google Maps";
     card.append(link);fragment.append(card);
