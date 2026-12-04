@@ -46,6 +46,8 @@ async function loadPollingUnitCentre(){
  const admin=activeProfile?.role==="admin";
  if(el("puRegistryAdminPanel"))el("puRegistryAdminPanel").hidden=!admin;
  if(!activeProfile){
+  selectedPollingUnitRecord=null;
+  if(el("puSelectedDetail"))el("puSelectedDetail").replaceChildren(makeText("div","pu-detail-empty","Sign in to view polling-unit history."));
   if(el("puRegistryCount"))el("puRegistryCount").textContent="—";
   if(el("puRegistryAccess"))el("puRegistryAccess").textContent="Sign in to view the polling-unit register.";
   host.replaceChildren(makeText("p","pu-centre-muted","Sign in to load polling-unit records."));return;
@@ -85,7 +87,7 @@ async function loadPollingUnitDetail(unit,showLoading=true){
  const fragment=document.createDocumentFragment(),head=document.createElement("div");head.className="pu-detail-head";
  const heading=document.createElement("div");
  heading.append(makeText("span","eyebrow",unit.lga.toUpperCase()+" · "+unit.ward.toUpperCase()+" WARD"),makeText("h3","",unit.polling_unit_name),makeText("p","",unit.polling_unit_code?"INEC code: "+unit.polling_unit_code:"No INEC code recorded · "+unit.source_label));
- if(unit.source_url&&/^https?:\\/\\//i.test(unit.source_url)){const link=document.createElement("a");link.href=unit.source_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open directory source ↗";heading.append(link);}
+ if(unit.source_url&&(unit.source_url.startsWith("https://")||unit.source_url.startsWith("http://"))){const link=document.createElement("a");link.href=unit.source_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open directory source ↗";heading.append(link);}
  const controls=document.createElement("div");controls.append(makeText("span","pu-status "+(unit.verification_status==="checked"?"checked":""),unit.verification_status==="checked"?"Checked":"Unverified"));
  if(activeProfile?.role==="admin"){
   const verify=document.createElement("button");verify.type="button";verify.className="pu-verify-btn";verify.style.marginTop="8px";verify.textContent=unit.verification_status==="checked"?"Mark unverified":"Mark as checked";
