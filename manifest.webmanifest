@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "PDP Cyber Monitor 2027",
+  "short_name": "PDP Monitor",
+  "description": "Benue State election observation, field reporting and monitoring portal.",
+  "lang": "en-NG",
+  "start_url": "./?source=installed-app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#101d32",
+  "theme_color": "#101d32",
+  "categories": ["business", "productivity", "utilities"],
+  "icons": [
+    {"src": "./icons/app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}
