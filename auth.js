@@ -256,8 +256,14 @@ async function loadProfile(user) {
   await loadPollingUnitCentre();
   await loadLiveReports();
   await loadResultCentre();
+  await loadCandidateLiveResults();
   await loadIncidentCentre();
+  selectedStaffChartId=null;
   await loadOperationsAnalytics();
+  if(data.role==="candidate") {
+    if(window.showPage)window.showPage("candidate-dashboard",document.getElementById("candidateDashboardNav"));
+    await loadCandidateLiveResults();
+  }
   configureLiveLocationAccess();
   startLiveUpdates();
 }
@@ -348,18 +354,23 @@ async function renderAccountTools() {
   const role=activeProfile?.role;
   el("accountRoleTitle").textContent=role ? "Signed in · "+roleName(role) : "Sign in required";
   el("accountRoleMessage").textContent=role==="admin"
-    ? "Administrator access: create sub-managers and agents, assign agents, review all accounts, and monitor statewide live election reports."
+    ? "Administrator access: create sub-managers, agents and read-only candidate accounts; review statewide reports and result submissions."
     : role==="sub_manager"
       ? "Sub-manager access: create agents for your team and review reports submitted by agents assigned to you."
       : role==="agent"
         ? "Agent access: submit time-stamped field observations and supporting photos or videos from your polling unit."
-        : "Sign in through Account Login to view the tools permitted for your role.";
+        : role==="candidate"
+          ? "Candidate access: watch live result submissions and vote-tally charts. This account cannot submit reports, edit results, review evidence or view agent GPS."
+          : "Sign in through Account Login to view the tools permitted for your role.";
   el("createAccountForm").hidden=!(role==="admin"||role==="sub_manager");
   if(role==="admin") {
-    el("newUserRole").innerHTML='<option value="agent">Agent</option><option value="sub_manager">Sub-manager</option>';
+    el("newUserRole").innerHTML='<option value="agent">Agent</option><option value="sub_manager">Sub-manager</option><option value="candidate">Candidate</option>';
   } else if(role==="sub_manager") {
     el("newUserRole").innerHTML='<option value="agent">Agent</option>';
   }
+  const candidateNav=document.querySelector('nav button[onclick*="candidate-dashboard"]');
+  if(candidateNav)candidateNav.hidden=role!=="candidate";
+  if(el("staffChartSection"))el("staffChartSection").hidden=!(role==="admin"||role==="sub_manager");
   await loadManagedAccounts();
 }
 
@@ -710,7 +721,7 @@ function startLiveUpdates() {
     .on("postgres_changes",{event:"*",schema:"public",table:"election_reports"},()=>{loadLiveReports();loadOperationsAnalytics();loadCommandCentre();})
     .on("postgres_changes",{event:"*",schema:"public",table:"polling_unit_registry"},()=>{loadPollingUnitCentre();})
     .on("postgres_changes",{event:"*",schema:"public",table:"live_agent_locations"},()=>{loadLiveLocations();loadCommandCentre();})
-    .on("postgres_changes",{event:"*",schema:"public",table:"election_result_submissions"},()=>{loadResultCentre();loadOperationsAnalytics();loadCommandCentre();})
+    .on("postgres_changes",{event:"*",schema:"public",table:"election_result_submissions"},()=>{loadResultCentre();loadCandidateLiveResults();loadOperationsAnalytics();loadCommandCentre();})
     .on("postgres_changes",{event:"*",schema:"public",table:"incident_cases"},()=>{loadIncidentCentre();loadOperationsAnalytics();loadCommandCentre();})
     .subscribe();
 }
@@ -1002,8 +1013,87 @@ async function loadOperationsAnalytics(){
  drawAnalyticsBars("analyticsResultBars",["submitted","under_review","verified","disputed"].map(key=>({label:key.replaceAll("_"," "),value:results.filter(x=>x.status===key).length})));
  if(el("analyticsCoverageNote"))el("analyticsCoverageNote").textContent="Counts use exact totals where shown. Charts are based on up to the latest 1,000 records visible to your account.";
  if(el("analyticsUpdatedAt"))el("analyticsUpdatedAt").textContent="Updated "+new Date().toLocaleString()+" · Latest accessible records";
+ await loadStaffChartDirectory();
 }
 el("refreshAnalytics")?.addEventListener("click",loadOperationsAnalytics);
+
+let selectedStaffChartId=null;
+async function loadStaffChartDirectory(){
+ const host=el("staffChartPeople");if(!host)return;
+ const role=activeProfile?.role;
+ if(!["admin","sub_manager"].includes(role)){
+  host.replaceChildren();if(el("staffChartAccess"))el("staffChartAccess").textContent="Staff report charts are available to administrators and sub-managers only.";
+  if(el("staffChartDetail"))el("staffChartDetail").hidden=true;
+  return;
+ }
+ if(el("staffChartAccess"))el("staffChartAccess").textContent=role==="admin"
+  ?"All administrator and agent accounts visible to the statewide administrator are listed below."
+  :"Only agents assigned to your team are listed here.";
+ const {data:people,error}=await supabase.from("profiles").select("id,full_name,email,role").in("role",["admin","agent"]).order("role").order("full_name");
+ if(error){host.textContent="Could not load authorised account list: "+error.message;return;}
+ host.replaceChildren();
+ (people||[]).forEach(person=>{
+  const button=document.createElement("button");button.type="button";button.className="staff-chart-person "+person.role+(person.id===selectedStaffChartId?" active":"");
+  const copy=document.createElement("span");copy.append(makeText("strong","",person.full_name||person.email||"Account"),makeText("small","",person.email||"Email not listed"));
+  button.append(copy,makeText("b","",person.role==="admin"?"ADMIN":"AGENT"));
+  button.addEventListener("click",()=>{selectedStaffChartId=person.id;host.querySelectorAll("button").forEach(x=>x.classList.remove("active"));button.classList.add("active");loadStaffChartForPerson(person);});
+  host.append(button);
+ });
+ if(!people?.length){host.append(makeText("p","live-empty","No administrator or agent profiles are visible to this account."));if(el("staffChartDetail"))el("staffChartDetail").hidden=true;return;}
+ const selected=(people||[]).find(x=>x.id===selectedStaffChartId)||(people||[])[0];
+ selectedStaffChartId=selected.id;
+ host.querySelectorAll("button").forEach((b,i)=>{if((people||[])[i].id===selected.id)b.classList.add("active");});
+ await loadStaffChartForPerson(selected);
+}
+async function loadStaffChartForPerson(person){
+ if(!person||!el("staffChartDetail"))return;
+ const {data:reports,error}=await supabase.from("election_reports").select("id,lga,ward,polling_unit_name,report_type,status,title,created_at").eq("created_by",person.id).order("created_at",{ascending:false}).limit(1000);
+ if(error){el("staffChartRecentReports").textContent="Report data is unavailable for this account.";return;}
+ const rows=reports||[];
+ el("staffChartDetail").hidden=false;
+ el("staffChartSelectedName").textContent=(person.full_name||person.email||"Account")+" · "+roleName(person.role);
+ el("staffChartReportCount").textContent=String(rows.length);
+ el("staffChartVerifiedCount").textContent=String(rows.filter(x=>x.status==="verified").length);
+ el("staffChartDisputedCount").textContent=String(rows.filter(x=>x.status==="disputed").length);
+ const countBy=(key)=>{const m=new Map();rows.forEach(x=>{const k=x[key]||"Not recorded";m.set(k,(m.get(k)||0)+1);});return [...m].map(([label,value])=>({label,value})).sort((a,b)=>b.value-a.value).slice(0,10);};
+ drawAnalyticsBars("staffChartLgaBars",countBy("lga"));
+ drawAnalyticsBars("staffChartCategoryBars",countBy("report_type").map(x=>({...x,label:x.label.replaceAll("_"," ")})));
+ const today=new Date();today.setHours(0,0,0,0);const daily=[];
+ for(let offset=6;offset>=0;offset--){const d=new Date(today);d.setDate(today.getDate()-offset);daily.push({label:d.toLocaleDateString(undefined,{weekday:"short"}),value:rows.filter(x=>new Date(x.created_at).toLocaleDateString()===d.toLocaleDateString()).length});}
+ drawAnalyticsBars("staffChartDailyBars",daily);
+ const recent=el("staffChartRecentReports");recent.replaceChildren(makeText("h4","","Recent reports"));
+ rows.slice(0,8).forEach(row=>{const item=makeText("div","staff-chart-report",row.title+" · "+(row.lga||"LGA not recorded")+" · "+(row.ward||"Ward not recorded")+" · "+row.status.replaceAll("_"," ")+" · "+new Date(row.created_at).toLocaleString());recent.append(item);});
+ if(!rows.length)recent.append(makeText("p","live-empty","This account has not submitted any reports yet."));
+}
+
+async function loadCandidateLiveResults(){
+ const host=el("candidateLiveResults");if(!host)return;
+ if(activeProfile?.role!=="candidate"){host.replaceChildren(makeText("div","live-empty","Sign in with an authorised candidate account to view this dashboard."));return;}
+ const {data:rows,error}=await supabase.from("election_result_submissions").select("id,lga,ward,polling_unit_name,polling_unit_code,accredited_voters,total_valid_votes,rejected_ballots,total_votes_cast,status,created_at").order("created_at",{ascending:false}).limit(150);
+ if(error){host.replaceChildren(makeText("div","live-empty","Live results could not be loaded: "+error.message));return;}
+ const all=rows||[];
+ const counts={total:all.length,pending:all.filter(x=>["submitted","under_review"].includes(x.status)).length,verified:all.filter(x=>x.status==="verified").length,disputed:all.filter(x=>x.status==="disputed").length};
+ [["candidateResultTotal",counts.total],["candidateResultPending",counts.pending],["candidateResultVerified",counts.verified],["candidateResultDisputed",counts.disputed]].forEach(([id,value])=>{if(el(id))el(id).textContent=String(value);});
+ if(!all.length){host.replaceChildren(makeText("div","live-empty","No result submissions have been received yet."));return;}
+ const ids=all.map(x=>x.id);
+ const {data:tallies,error:tallyError}=await supabase.from("election_result_tallies").select("submission_id,party_code,candidate_name,votes").in("submission_id",ids);
+ if(tallyError){host.replaceChildren(makeText("div","live-empty","Result vote tallies are temporarily unavailable."));return;}
+ const byId=new Map();(tallies||[]).forEach(t=>{if(!byId.has(t.submission_id))byId.set(t.submission_id,[]);byId.get(t.submission_id).push(t);});
+ const fragment=document.createDocumentFragment();
+ all.forEach(row=>{
+  const card=document.createElement("article");card.className="candidate-result-card";
+  card.append(makeText("div","live-report-meta",row.lga+" LGA · "+row.ward+" Ward"));
+  card.append(makeText("h4","",row.polling_unit_name+(row.polling_unit_code?" · "+row.polling_unit_code:"")));
+  card.append(makeText("div","live-report-meta","Updated "+new Date(row.created_at).toLocaleString()+" · "+row.status.replaceAll("_"," ").toUpperCase()));
+  card.append(makeText("p","live-report-body","Accredited: "+row.accredited_voters+" · Valid votes: "+row.total_valid_votes+" · Rejected: "+row.rejected_ballots+" · Votes cast: "+row.total_votes_cast));
+  const tallyWrap=document.createElement("div");tallyWrap.className="candidate-result-tallies";
+  (byId.get(row.id)||[]).forEach(t=>{const tally=makeText("div","candidate-result-tally",(t.candidate_name||t.party_code));tally.append(makeText("strong","",Number(t.votes).toLocaleString()+" votes"));tallyWrap.append(tally);});
+  if(!(byId.get(row.id)||[]).length)tallyWrap.append(makeText("div","candidate-result-tally","Party tallies not yet available."));
+  card.append(tallyWrap);fragment.append(card);
+ });
+ host.replaceChildren(fragment);
+}
+el("candidateResultsRefresh")?.addEventListener("click",loadCandidateLiveResults);
 
 async function loadIncidentCentre(){
  const host=el("incidentQueue");if(!host)return;
@@ -1211,20 +1301,33 @@ el("newUserRole").addEventListener("change",()=>{
   if(activeProfile?.role==="admin") el("assignedManagerWrap").hidden=el("newUserRole").value!=="agent";
 });
 
+async function performPortalLogin(email,password,expectedRole,outputId){
+ const output=outputId?el(outputId):null;
+ try{
+  const {data,error}=await supabase.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  const {data:profile,error:profileError}=await supabase.from("profiles").select("role").eq("id",data.user.id).single();
+  if(profileError)throw profileError;
+  if(expectedRole&&profile.role!==expectedRole){
+   await supabase.auth.signOut();
+   throw new Error("This login is reserved for candidate accounts. Use the general Account Login for other roles.");
+  }
+  await loadProfile(data.user);
+  if(profile.role!=="candidate"){
+   const liveNav=el("liveReportsNav");if(liveNav&&window.showPage)window.showPage("live-reports",liveNav);
+  }
+  if(output)output.textContent="Candidate account authenticated.";
+ }catch(error){if(output)output.textContent=error.message||"Sign-in failed.";else setStatus(error.message||"Sign-in failed.",true);}
+}
 el("loginForm").addEventListener("submit",async event=>{
-  event.preventDefault();
-  const button=event.submitter; if(button) button.disabled=true;
-  try {
-    const {data,error}=await supabase.auth.signInWithPassword({
-      email:el("loginEmail").value.trim(),
-      password:el("loginPassword").value
-    });
-    if(error) throw error;
-    await loadProfile(data.user);
-    const liveNav=el("liveReportsNav");
-    if(liveNav && window.showPage) window.showPage("live-reports",liveNav);
-  } catch(error) { setStatus(error.message||"Sign-in failed.",true); }
-  finally { if(button) button.disabled=false; }
+ event.preventDefault();const button=event.submitter;if(button)button.disabled=true;
+ await performPortalLogin(el("loginEmail").value.trim(),el("loginPassword").value,null,null);
+ if(button)button.disabled=false;
+});
+el("candidateLoginForm")?.addEventListener("submit",async event=>{
+ event.preventDefault();const button=event.submitter;if(button)button.disabled=true;
+ await performPortalLogin(el("candidateLoginEmail").value.trim(),el("candidateLoginPassword").value,"candidate","candidateLoginStatus");
+ if(button)button.disabled=false;
 });
 
 el("logoutButton").addEventListener("click",async()=>{
