@@ -1,13 +1,15 @@
-# PDP Cyber Monitor 2027
+# APC Benue State Monitoring Portal
 
-A PDP-focused election-monitoring workspace for authorised field users and review teams in Benue State, Nigeria. The title identifies its intended political context; it does not by itself establish formal authorisation or endorsement by the PDP.
+A role-based election-monitoring workspace for authorised field users and review teams in Benue State, Nigeria. The site branding does not by itself establish formal authorisation or endorsement by APC.
 
- > **Status: demonstration build.** This is not an INEC platform and must not be represented as an official PDP service unless the appropriate party authority has formally authorised it. It is not yet certified for election-day deployment. All operational claims, polling-unit records, candidate details, and public-facing reports must be checked against current authoritative sources before use.
+> **Status: demonstration build.** This is not an INEC platform and must not be represented as an official APC service unless the appropriate party authority has formally authorised it. It is not yet certified for election-day deployment. All operational claims, polling-unit records, candidate details, and public-facing reports must be checked against current authoritative sources before use.
 
 ## Current capabilities
 
-- Supabase email/password authentication and role-aware screens for administrators, sub-managers, and agents.
-- Administrator account creation and agent-to-sub-manager assignment through the `manage-user` Edge Function.
+- Supabase email/password authentication and role-aware screens for administrators, sub-managers, agents, and read-only candidate accounts.
+- Administrator account creation for agents, sub-managers, and candidates; sub-managers can create only their assigned agents through the `manage-user` Edge Function.
+- Dedicated Candidate Login and read-only Live Results Watch with provisional vote-tally and LGA charts; candidate accounts cannot submit reports, alter result records, review evidence, or view agent GPS.
+- Charts & Reports menu with selectable administrator/agent profiles and per-person report charts. Administrators can see all administrator and agent accounts; sub-managers see only agents assigned to them.
 - Benue LGA directory and map navigation.
 - Candidate reference directory with party tickets presented alphabetically; candidate information and photographs require verification against current authoritative sources.
 - Structured field reports for opening, accreditation, voting, counting, results, incidents, and other observations.
