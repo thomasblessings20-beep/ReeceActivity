@@ -37,8 +37,9 @@ Deno.serve(async (req) => {
     const role = String(body.role || "");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply({ error: "Enter a valid email address." }, 400);
     if (password.length < 8) return reply({ error: "Password must be at least 8 characters." }, 400);
-    if (!["agent", "sub_manager"].includes(role)) return reply({ error: "Invalid account role." }, 400);
+    if (!["agent", "sub_manager", "candidate"].includes(role)) return reply({ error: "Invalid account role." }, 400);
     if (caller.role === "sub_manager" && role !== "agent") return reply({ error: "Sub-managers can create agent accounts only." }, 403);
+    if (role === "candidate" && caller.role !== "admin") return reply({ error: "Only an administrator can create candidate accounts." }, 403);
 
     let managerId: string | null = null;
     if (role === "agent") {
