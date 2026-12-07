@@ -976,7 +976,11 @@ async function loadOperationsAnalytics(){
  if(!el("analytics-centre"))return;
  if(!activeProfile){
   ["analyticsReportTotal","analyticsOpenIncidents","analyticsResultTotal","analyticsVerifiedResults"].forEach(id=>{if(el(id))el(id).textContent="—";});
-  ["analyticsLgaBars","analyticsCategoryBars","analyticsDailyBars","analyticsIncidentBars","analyticsResultBars"].forEach(id=>drawAnalyticsBars(id,[]));
+  ["analyticsLgaBars","analyticsCategoryBars","analyticsDailyBars","analyticsIncidentBars","analyticsResultBars","staffChartLgaBars","staffChartCategoryBars","staffChartDailyBars"].forEach(id=>{if(el(id))drawAnalyticsBars(id,[]);});
+  if(el("staffChartPeople"))el("staffChartPeople").replaceChildren();
+  if(el("staffChartDetail"))el("staffChartDetail").hidden=true;
+  if(el("staffChartAccess"))el("staffChartAccess").textContent="Sign in as an administrator or sub-manager to view the staff directory.";
+  if(el("staffChartRecentReports"))el("staffChartRecentReports").replaceChildren();
   return;
  }
  const [reportsRes,incidentsRes,resultsRes,openCountRes,verifiedCountRes]=await Promise.all([
@@ -1069,7 +1073,11 @@ async function loadStaffChartForPerson(person){
 
 async function loadCandidateLiveResults(){
  const host=el("candidateLiveResults");if(!host)return;
- if(activeProfile?.role!=="candidate"){host.replaceChildren(makeText("div","live-empty","Sign in with an authorised candidate account to view this dashboard."));return;}
+ if(activeProfile?.role!=="candidate"){
+  host.replaceChildren(makeText("div","live-empty","Sign in with an authorised candidate account to view this dashboard."));
+  ["candidateResultTotal","candidateResultPending","candidateResultVerified","candidateResultDisputed"].forEach(id=>{if(el(id))el(id).textContent="—";});
+  return;
+ }
  const {data:rows,error}=await supabase.from("election_result_submissions").select("id,lga,ward,polling_unit_name,polling_unit_code,accredited_voters,total_valid_votes,rejected_ballots,total_votes_cast,status,created_at").order("created_at",{ascending:false}).limit(150);
  if(error){host.replaceChildren(makeText("div","live-empty","Live results could not be loaded: "+error.message));return;}
  const all=rows||[];
