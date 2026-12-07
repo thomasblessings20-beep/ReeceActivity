@@ -208,6 +208,30 @@ footer {
     }
 }
 
+/* Candidate read-only dashboard and staff report charts */
+.candidate-access-hero{max-width:760px;margin:auto;padding:clamp(18px,4vw,34px);border-radius:20px;background:linear-gradient(135deg,#102b48,#146c69);box-shadow:0 16px 38px #071e3344}
+.candidate-access-hero h2{color:#fff;font-size:clamp(25px,4vw,36px);margin:8px 0}
+.candidate-access-hero .description{color:#e0edf3}
+.candidate-access-hero .section{background:#fff!important;color:#172338!important}
+.candidate-live-results{display:grid;gap:12px;margin-top:14px}
+.candidate-result-card{background:rgba(7,24,43,.48);border:1px solid #ffffff35;border-radius:14px;padding:15px;color:#fff}
+.candidate-result-card h4{color:#fff;margin:6px 0}
+.candidate-result-tallies{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.candidate-result-tally{background:#ffffff12;border:1px solid #ffffff25;border-radius:9px;padding:10px;font-size:12px}
+.candidate-result-tally strong{display:block;font-size:18px;margin-top:4px}
+.staff-chart-section{margin-top:20px}
+.staff-chart-people{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:14px 0}
+.staff-chart-person{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:1px solid #ffffff38;background:linear-gradient(135deg,#173c5d,#176d68);color:#fff;padding:13px;border-radius:11px;cursor:pointer}
+.staff-chart-person.agent{background:linear-gradient(135deg,#174b85,#287eaa)}
+.staff-chart-person.admin{background:linear-gradient(135deg,#6b2341,#a83d59)}
+.staff-chart-person.active{outline:3px solid #9cf3d9;box-shadow:0 0 0 5px #1c8a7255}
+.staff-chart-person small{display:block;color:#d6e8ef;font-size:10px;margin-top:4px}
+.staff-chart-person b{font-size:11px;background:#ffffff20;padding:5px 8px;border-radius:20px}
+.staff-chart-detail{margin-top:16px}
+.staff-chart-detail h4{color:#fff;margin-bottom:12px}
+.staff-chart-recent{display:grid;gap:8px;margin-top:14px}
+.staff-chart-report{padding:12px;border-radius:9px;background:#ffffff12;border:1px solid #ffffff25;color:#fff;font-size:12px;line-height:1.5}
+@media(max-width:600px){.staff-chart-people{grid-template-columns:1fr}.candidate-heading{align-items:flex-start;flex-direction:column}}
 /* Candidate directory visual upgrade */
 .candidate-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}
 .eyebrow{font-size:10px;font-weight:800;letter-spacing:2px;color:#0f9f83}
@@ -682,7 +706,8 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
         Reports
     </button>
 
-    <button onclick="showPage('analytics-centre',this)">Analytics</button>
+    <button onclick="showPage('analytics-centre',this)">Charts &amp; Reports</button>
+    <button onclick="showPage('candidate-login',this)">Candidates Login</button>
     <button onclick="showPage('incident-centre',this)">Incident Response</button>
     <button onclick="showPage('results-centre',this)">Results Verification</button>
 
@@ -957,7 +982,7 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
             <h3>Create an authorised account</h3>
             <label>Email address<br><input id="newUserEmail" type="email" required autocomplete="email" style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"></label>
             <label>Temporary password (at least 8 characters)<br><input id="newUserPassword" type="password" minlength="8" required autocomplete="new-password" style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"></label>
-            <label>Account role<br><select id="newUserRole" required style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"><option value="agent">Agent</option><option value="sub_manager">Sub-manager</option></select></label>
+            <label>Account role<br><select id="newUserRole" required style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"><option value="agent">Agent</option><option value="sub_manager">Sub-manager</option><option value="candidate">Candidate</option></select></label>
             <label id="assignedManagerWrap" hidden>Assign agent to sub-manager<br><select id="assignedManager" style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"></select></label>
             <button type="submit" style="background:#16866e;color:white;border:0;border-radius:8px;padding:12px 18px;font-weight:700">Create account</button>
             <p id="createAccountStatus" role="status" style="margin-top:12px;color:#526176"></p>
@@ -979,6 +1004,33 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
         <button id="logoutButton" type="button" hidden style="margin-top:12px;background:#a33;color:white;border:0;border-radius:8px;padding:10px 16px">Sign out</button>
         <p id="authStatus" role="status" style="margin-top:14px;color:#526176">Authentication setup is being connected.</p>
     </div>
+</div>
+
+<!-- CANDIDATE LOGIN -->
+<div id="candidate-login" class="page">
+ <section class="candidate-access-hero">
+  <span class="eyebrow">SECURE CANDIDATE ACCESS</span>
+  <h2>Candidate Login</h2>
+  <p class="description">Use the private account issued by the portal administrator. Candidate access is read-only and does not permit changing reports or result reviews.</p>
+  <form id="candidateLoginForm" class="section" style="max-width:520px">
+   <label>Email address<br><input id="candidateLoginEmail" type="email" required autocomplete="username" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label>
+   <label>Password<br><input id="candidateLoginPassword" type="password" required autocomplete="current-password" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label>
+   <button type="submit" class="live-action">Sign in to Candidate Dashboard</button>
+   <p id="candidateLoginStatus" role="status" style="margin-top:12px;color:#526176"></p>
+  </form>
+ </section>
+</div>
+
+<!-- CANDIDATE LIVE RESULTS DASHBOARD -->
+<div id="candidate-dashboard" class="page">
+ <div class="candidate-heading"><div><span class="eyebrow">READ-ONLY CANDIDATE WORKSPACE</span><h2>Live Results Watch</h2><p class="description">A live view of result submissions recorded by authorised field accounts. Submissions remain provisional until an authorised review is completed.</p></div><button id="candidateResultsRefresh" type="button" class="live-action">Refresh ↻</button></div>
+ <div class="cards">
+  <div class="card"><p>Result submissions</p><h3 id="candidateResultTotal">—</h3></div>
+  <div class="card"><p>Awaiting review</p><h3 id="candidateResultPending">—</h3></div>
+  <div class="card"><p>Verified by reviewer</p><h3 id="candidateResultVerified">—</h3></div>
+  <div class="card"><p>Disputed</p><h3 id="candidateResultDisputed">—</h3></div>
+ </div>
+ <section class="section"><h3>Latest result submissions</h3><p class="live-privacy">These are monitoring submissions, not certified election results. Candidate accounts cannot edit, approve, or delete submissions, and cannot view private evidence files or agent GPS.</p><div id="candidateLiveResults" class="candidate-live-results"><div class="live-empty">Sign in with a candidate account to view live results.</div></div></section>
 </div>
 
 <!-- REPORTS -->
@@ -1017,6 +1069,21 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
   <section class="section analytics-panel"><h3>Result review status</h3><div id="analyticsResultBars" class="analytics-bars"></div></section>
   <section class="section analytics-panel analytics-note"><h3>How to read these figures</h3><p>These are operational monitoring counts, not a measure of voter preference or an official election result. A higher report count does not prove a problem occurred. Result figures remain unverified until an authorised review is completed.</p><p id="analyticsCoverageNote">Charts use the latest accessible records returned for your account.</p></section>
  </div>
+ <section class="section staff-chart-section" id="staffChartSection">
+  <div class="staff-chart-heading"><div><span class="eyebrow">TEAM ACTIVITY</span><h3>Administrator &amp; Agent Report Charts</h3><p class="live-privacy">Select an authorised account to chart its submitted reports by category, LGA and date. Admins can see all administrators and agents; sub-managers see only agents assigned to them.</p></div></div>
+  <div id="staffChartAccess" class="live-privacy">Sign in as an administrator or sub-manager to view the staff directory.</div>
+  <div id="staffChartPeople" class="staff-chart-people"></div>
+  <div id="staffChartDetail" class="staff-chart-detail" hidden>
+   <h4 id="staffChartSelectedName">Selected account</h4>
+   <div class="cards staff-chart-kpis"><div class="card"><p>Reports submitted</p><h3 id="staffChartReportCount">—</h3></div><div class="card"><p>Verified reports</p><h3 id="staffChartVerifiedCount">—</h3></div><div class="card"><p>Disputed reports</p><h3 id="staffChartDisputedCount">—</h3></div></div>
+   <div class="analytics-grid">
+    <section class="section analytics-panel"><h3>Reports by LGA</h3><div id="staffChartLgaBars" class="analytics-bars"></div></section>
+    <section class="section analytics-panel"><h3>Reports by category</h3><div id="staffChartCategoryBars" class="analytics-bars"></div></section>
+    <section class="section analytics-panel"><h3>Daily reports · 7 days</h3><div id="staffChartDailyBars" class="analytics-bars"></div></section>
+   </div>
+   <div id="staffChartRecentReports" class="staff-chart-recent"></div>
+  </div>
+ </section>
 </div>
 <!-- INCIDENT ESCALATION CENTRE -->
 <div id="incident-centre" class="page">
