@@ -8,7 +8,7 @@ let locationWatchId = null;
 let locationHeartbeat = null;
 let lastKnownPosition = null;
 const el = id => document.getElementById(id);
-const roleName = role => ({admin:"Admin",sub_manager:"Sub-manager",agent:"Agent"}[role] || "Unknown role");
+const roleName = role => ({admin:"Admin",sub_manager:"Sub-manager",agent:"Agent",candidate:"Candidate"}[role] || "Unknown role");
 const setStatus = (message, error=false) => {
   const node=el("authStatus");
   if(node){node.textContent=message;node.style.color=error?"#b42318":"#526176";}
@@ -370,6 +370,7 @@ async function renderAccountTools() {
   }
   const candidateNav=document.querySelector('nav button[onclick*="candidate-dashboard"]');
   if(candidateNav)candidateNav.hidden=role!=="candidate";
+  if(el("candidateDashboardNav"))el("candidateDashboardNav").hidden=role!=="candidate";
   if(el("staffChartSection"))el("staffChartSection").hidden=!(role==="admin"||role==="sub_manager");
   await loadManagedAccounts();
 }
