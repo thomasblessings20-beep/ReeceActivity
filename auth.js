@@ -784,13 +784,13 @@ async function loadChatCentre(){
   const select=el("chatRecipients"),chosen=new Set(Array.from(select.selectedOptions).map(x=>x.value));select.replaceChildren();
   chatDirectory.forEach(person=>{const option=document.createElement("option");option.value=person.user_id;option.textContent=person.display_name+" · "+chatRoleLabel(person.user_role);option.selected=chosen.has(person.user_id);select.append(option);});
  }
- if(!ids.length){chatConversations=[];renderChatConversationList();if(el("chatConversationView"))el("chatConversationView").hidden=true;if(el("chatEmptyState"))el("chatEmptyState").hidden=false;return;}
+ if(!ids.length){chatConversations=[];activeChatId=null;renderChatConversationList();if(el("chatConversationView"))el("chatConversationView").hidden=true;if(el("chatEmptyState"))el("chatEmptyState").hidden=false;return;}
  const [conversationsResult,participantsResult,messagesResult]=await Promise.all([
   supabase.from("chat_conversations").select("id,title,kind,created_by,last_message_at").in("id",ids).order("last_message_at",{ascending:false}),
   supabase.from("chat_participants").select("conversation_id,user_id,last_read_at").in("conversation_id",ids),
   supabase.from("chat_messages").select("conversation_id,sender_id,body,created_at,message_type").in("conversation_id",ids).order("created_at",{ascending:false}).limit(500)
  ]);
- if(conversationsResult.error||participantsResult.error){el("chatConversationList").replaceChildren(makeText("div","live-empty","Conversation list could not be loaded."));return;}
+ if(conversationsResult.error||participantsResult.error||messagesResult.error){el("chatConversationList").replaceChildren(makeText("div","live-empty","Conversation list could not be loaded. Check chat table permissions and try again."));return;}
  const peopleByConversation=new Map();
  (participantsResult.data||[]).forEach(p=>{if(!peopleByConversation.has(p.conversation_id))peopleByConversation.set(p.conversation_id,[]);peopleByConversation.get(p.conversation_id).push(p);});
  const latestByConversation=new Map();(messagesResult.data||[]).forEach(m=>{if(!latestByConversation.has(m.conversation_id))latestByConversation.set(m.conversation_id,m);});
@@ -815,9 +815,9 @@ async function loadChatMessages(id){
  el("chatThreadTitle").textContent=chatConversationName(conversation);
  el("chatThreadPeople").textContent=(conversation.participants||[]).map(p=>chatDisplayName(p.user_id)+" · "+chatRoleLabel(chatDirectory.find(x=>x.user_id===p.user_id)?.user_role||(p.user_id===activeProfile.id?activeProfile.role:""))).join("  •  ");
  const feed=el("chatMessageFeed");feed.replaceChildren(makeText("div","live-empty","Loading messages…"));
- const {data,error}=await supabase.from("chat_messages").select("id,conversation_id,sender_id,body,message_type,reply_to,created_at").eq("conversation_id",id).order("created_at",{ascending:true}).limit(200);
+ const {data,error}=await supabase.from("chat_messages").select("id,conversation_id,sender_id,body,message_type,reply_to,created_at").eq("conversation_id",id).order("created_at",{ascending:false}).limit(200);
  if(error){feed.replaceChildren(makeText("div","live-empty","Messages could not be loaded: "+error.message));return;}
- activeChatMessages=data||[];renderChatMessages();
+ activeChatMessages=(data||[]).reverse();renderChatMessages();
  await supabase.from("chat_participants").update({last_read_at:new Date().toISOString()}).eq("conversation_id",id).eq("user_id",activeProfile.id);
  const current=chatConversations.find(c=>c.id===id);if(current)current.unread=0;renderChatConversationList();
 }
