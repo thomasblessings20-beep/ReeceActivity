@@ -656,6 +656,60 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
 
 .pu-csv-import{margin-top:16px;padding:13px;border:1px dashed #b9d6cd;border-radius:11px;background:#f7fbf9}.pu-csv-import h4{margin:0 0 5px;color:#1d4e4b;font-size:12px}.pu-csv-import p{font-size:10px;color:#667b7a;line-height:1.5}.pu-csv-import label{display:block;font-size:10px;color:#536b6a;margin:8px 0 5px}.pu-csv-import input{font-size:11px;max-width:100%}.pu-csv-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}.pu-csv-actions button{border:0;border-radius:8px;background:#1b7065;color:#fff;padding:8px 11px;font-size:10px;font-weight:800}.pu-csv-actions button:disabled{opacity:.45;cursor:not-allowed}
 
+/* Private Messenger-style operations chat */
+#chatNavButton{position:relative}
+.chat-unread-badge{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:19px;margin-left:5px;padding:0 5px;border-radius:20px;background:#e44d62;color:#fff;font-size:10px;font-weight:900}
+.chat-page-heading{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:18px}
+.chat-secure-label,.chat-thread-private{font-size:11px;font-weight:800;color:#a8f1d7;background:#0e645a;padding:8px 12px;border-radius:30px;white-space:nowrap}
+.chat-workspace{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);min-height:680px;max-height:calc(100vh - 190px);border:1px solid #ffffff26;border-radius:18px;overflow:hidden;background:#0d2134;box-shadow:0 18px 48px #07172544}
+.chat-sidebar{display:flex;flex-direction:column;min-height:0;background:#102b42;border-right:1px solid #ffffff20}
+.chat-sidebar-top{display:flex;justify-content:space-between;align-items:center;padding:16px 15px 10px}
+.chat-sidebar-top h3,.chat-thread-header h3{margin:0;color:#fff}
+.chat-small-button{border:1px solid #ffffff35;border-radius:8px;background:#ffffff12;color:#e9f6f8;padding:7px 10px;font-size:11px}
+#chatSearch{margin:0 13px 12px;padding:11px;border:1px solid #ffffff26;border-radius:9px;background:#091b2b;color:#fff}
+.chat-new-box{margin:0 12px 12px;padding:12px;border:1px solid #ffffff22;border-radius:12px;background:#173a53}
+.chat-new-box h4{color:#fff;margin:0 0 10px}
+.chat-new-box label{display:block;color:#dcebf2;font-size:11px;font-weight:700;margin:9px 0}
+.chat-new-box input,.chat-new-box select{display:block;width:100%;margin-top:5px;padding:9px;border:1px solid #ffffff30;border-radius:7px;background:#0c263a;color:#fff;font:inherit}
+.chat-new-box select[multiple]{min-height:105px}
+.chat-help{color:#9fb8c7;font-size:10px;line-height:1.5;margin:8px 0}
+.chat-primary-button{border:0;border-radius:9px;background:linear-gradient(135deg,#0d9b80,#1871a2);color:#fff;padding:10px 15px;font-weight:800;cursor:pointer}
+.chat-primary-button:disabled{opacity:.5}
+.chat-conversation-list{overflow:auto;min-height:100px;flex:1}
+.chat-conversation-item{display:flex;align-items:center;gap:10px;width:100%;padding:13px;text-align:left;border:0;border-top:1px solid #ffffff0e;background:transparent;color:#fff;cursor:pointer}
+.chat-conversation-item:hover,.chat-conversation-item.active{background:#1d4a64}
+.chat-avatar{display:flex;align-items:center;justify-content:center;flex:0 0 39px;width:39px;height:39px;border-radius:50%;background:linear-gradient(135deg,#1aa58a,#3579b8);color:#fff;font-weight:900}
+.chat-conversation-copy{min-width:0;flex:1}
+.chat-conversation-copy strong,.chat-conversation-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-conversation-copy strong{font-size:12px}
+.chat-conversation-copy small{margin-top:4px;color:#9fb8c7;font-size:10px}
+.chat-unread-count{display:flex;align-items:center;justify-content:center;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#1dbb92;color:#062c2a;font-size:10px;font-weight:900}
+.chat-main{display:flex;min-width:0;min-height:0;flex-direction:column;background:linear-gradient(145deg,#102a40,#0c1e30)}
+.chat-empty-state{display:flex;flex:1;flex-direction:column;justify-content:center;align-items:center;padding:30px;text-align:center;color:#a9c0cd}
+.chat-empty-state h3{color:#fff;margin:12px 0 4px}
+.chat-empty-state p{max-width:420px;font-size:12px;line-height:1.7}
+.chat-empty-icon{display:grid;place-items:center;width:65px;height:65px;border-radius:50%;background:#1d5262;color:#a9f4db;font-size:28px}
+.chat-conversation-view{display:flex;flex:1;min-height:0;flex-direction:column}
+.chat-thread-header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:15px 18px;border-bottom:1px solid #ffffff20}
+.chat-thread-header p{margin:4px 0 0;color:#a9c0cd;font-size:10px}
+.chat-message-feed{display:flex;flex:1;min-height:150px;flex-direction:column;gap:11px;padding:17px;overflow-y:auto}
+.chat-message-row{display:flex;flex-direction:column;align-items:flex-start;max-width:min(82%,580px)}
+.chat-message-row.mine{align-self:flex-end;align-items:flex-end}
+.chat-message-sender{font-size:10px;color:#a9c0cd;margin:0 5px 4px}
+.chat-message-bubble{padding:10px 13px;border:1px solid #ffffff1c;border-radius:14px 14px 14px 4px;background:#1a3c56;color:#f4f8fb;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.chat-message-row.mine .chat-message-bubble{border-color:#258e7a;background:#176b62;border-radius:14px 14px 4px 14px}
+.chat-message-bubble.instruction{border:1px solid #d7a54d;background:#544329;color:#fff4d9}
+.chat-message-meta{display:flex;align-items:center;gap:8px;margin:4px 5px 0;color:#8da8b8;font-size:9px}
+.chat-instruction-tag{font-size:8px;font-weight:900;letter-spacing:.06em;color:#ffe0a2}
+.chat-reply-action{border:0;background:none;color:#9ee6d5;font-size:9px;cursor:pointer;padding:2px}
+.chat-replied-context{border-left:2px solid #a5e4d5;padding:4px 7px;margin-bottom:6px;background:#ffffff12;color:#c4ddd9;font-size:10px}
+.chat-reply-preview{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 15px;background:#153a50;color:#d8eee9;font-size:11px}
+.chat-reply-preview button{border:0;background:none;color:#fff;font-size:20px}
+.chat-composer{display:grid;grid-template-columns:145px minmax(0,1fr) auto;align-items:end;gap:8px;padding:12px 14px;border-top:1px solid #ffffff20}
+.chat-composer select,.chat-composer textarea{width:100%;border:1px solid #ffffff30;border-radius:9px;background:#0a2032;color:#fff;padding:10px;font:inherit;font-size:11px}
+.chat-composer textarea{resize:vertical;min-height:43px;max-height:120px}
+.chat-guidance{padding:0 15px 9px;margin:0}
+@media(max-width:760px){.chat-workspace{grid-template-columns:1fr;max-height:none;min-height:calc(100vh - 220px)}.chat-sidebar{max-height:390px;border-right:0;border-bottom:1px solid #ffffff20}.chat-conversation-list{max-height:170px}.chat-main{min-height:520px}.chat-page-heading{align-items:flex-start;flex-direction:column}.chat-composer{grid-template-columns:1fr auto}.chat-composer select{grid-column:1/-1}.chat-message-row{max-width:94%}}
 </style>
 </head>
 
@@ -707,6 +761,7 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
     </button>
 
     <button onclick="showPage('analytics-centre',this)">Charts &amp; Reports</button>
+    <button id="chatNavButton" onclick="showPage('chat-centre',this)">Chat <span id="chatUnreadBadge" class="chat-unread-badge" hidden>0</span></button>
     <button onclick="showPage('candidate-login',this)">Candidates Login</button>
     <button id="candidateDashboardNav" hidden onclick="showPage('candidate-dashboard',this)">Candidate Dashboard</button>
     <button onclick="showPage('incident-centre',this)">Incident Response</button>
@@ -1086,6 +1141,50 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
    <div id="staffChartRecentReports" class="staff-chart-recent"></div>
   </div>
  </section>
+</div>
+<!-- PRIVATE MESSAGING CENTRE -->
+<div id="chat-centre" class="page">
+ <div class="chat-page-heading">
+  <div><span class="eyebrow">PRIVATE ROLE-BASED MESSAGING</span><h2>Operations Chat</h2><p class="description">Direct messages and group conversations for administrators, agents, sub-managers and candidates. Messages are attributable and time-stamped.</p></div>
+  <span class="chat-secure-label">Private conversations</span>
+ </div>
+ <div id="chatSignInPrompt" class="section live-empty">Sign in with an authorised portal account to use messaging.</div>
+ <div id="chatWorkspace" class="chat-workspace" hidden>
+  <aside class="chat-sidebar">
+   <div class="chat-sidebar-top"><h3>Messages</h3><button id="chatReloadButton" type="button" class="chat-small-button">Refresh</button></div>
+   <input id="chatSearch" type="search" placeholder="Search conversations" aria-label="Search conversations">
+   <div class="chat-new-box">
+    <h4>Start a conversation</h4>
+    <label>Conversation type
+     <select id="chatKind"><option value="direct">One-to-one message</option><option value="group">Group chat</option></select>
+    </label>
+    <label id="chatGroupTitleWrap" hidden>Group name
+     <input id="chatGroupTitle" maxlength="80" placeholder="e.g. Benue field coordination">
+    </label>
+    <label>Choose people
+     <select id="chatRecipients" multiple size="5" aria-label="Choose chat participants"></select>
+    </label>
+    <p class="chat-help">Choose one person for a direct chat, or several people for a group. You are automatically included.</p>
+    <button id="chatCreateButton" type="button" class="chat-primary-button">Start chat</button>
+    <p id="chatCreateStatus" class="chat-help" role="status"></p>
+   </div>
+   <div id="chatConversationList" class="chat-conversation-list"><div class="live-empty">Your conversations will appear here.</div></div>
+  </aside>
+  <section class="chat-main">
+   <div id="chatEmptyState" class="chat-empty-state"><div class="chat-empty-icon">✉</div><h3>Your election operations conversations</h3><p>Select a conversation or start a new one. Candidates can send instructions to agents, and agents can reply with updates from the field.</p></div>
+   <div id="chatConversationView" class="chat-conversation-view" hidden>
+    <header class="chat-thread-header"><div><h3 id="chatThreadTitle">Conversation</h3><p id="chatThreadPeople"></p></div><span class="chat-thread-private">Private chat</span></header>
+    <div id="chatMessageFeed" class="chat-message-feed" aria-live="polite"></div>
+    <div id="chatReplyPreview" class="chat-reply-preview" hidden><span id="chatReplyText"></span><button id="chatCancelReply" type="button" aria-label="Cancel reply">×</button></div>
+    <form id="chatComposer" class="chat-composer">
+     <select id="chatMessageType" aria-label="Message type"><option value="text">Message</option><option value="instruction">Mark as instruction</option></select>
+     <textarea id="chatMessageInput" rows="2" maxlength="4000" placeholder="Write a message…" required></textarea>
+     <button id="chatSendButton" type="submit" class="chat-primary-button">Send</button>
+    </form>
+    <p class="chat-help chat-guidance">Keep messages factual and respectful. Field agents must report what they independently observe; no one should pressure an agent to alter or suppress a report.</p>
+   </div>
+  </section>
+ </div>
 </div>
 <!-- INCIDENT ESCALATION CENTRE -->
 <div id="incident-centre" class="page">
