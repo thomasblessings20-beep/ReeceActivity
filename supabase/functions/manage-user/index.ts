@@ -32,9 +32,11 @@ Deno.serve(async (req) => {
     if (!["admin", "sub_manager"].includes(caller.role)) return reply({ error: "Only an admin or sub-manager can create accounts." }, 403);
 
     const body = await req.json();
+    const fullName = String(body.full_name || "").trim().replace(/\s+/g, " ");
     const email = String(body.email || "").trim().toLowerCase();
     const password = String(body.password || "");
     const role = String(body.role || "");
+    if (fullName.length < 2 || fullName.length > 100) return reply({ error: "Enter the person's full name (2–100 characters)." }, 400);
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return reply({ error: "Enter a valid email address." }, 400);
     if (password.length < 8) return reply({ error: "Password must be at least 8 characters." }, 400);
     if (!["agent", "sub_manager", "candidate"].includes(role)) return reply({ error: "Invalid account role." }, 400);
@@ -61,6 +63,7 @@ Deno.serve(async (req) => {
     const { error: profileError } = await adminClient.from("profiles").insert({
       id: created.user.id,
       email,
+      full_name: fullName,
       role,
       manager_id: managerId,
     });
@@ -68,7 +71,7 @@ Deno.serve(async (req) => {
       await adminClient.auth.admin.deleteUser(created.user.id);
       return reply({ error: "User profile could not be saved: " + profileError.message }, 500);
     }
-    return reply({ success: true, user_id: created.user.id, email, role }, 200);
+    return reply({ success: true, user_id: created.user.id, full_name: fullName, email, role, profile_created: true, chat_directory_ready: true }, 200);
   } catch (_error) {
     return reply({ error: "Unexpected server error." }, 500);
   }
