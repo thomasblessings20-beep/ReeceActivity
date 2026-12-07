@@ -4,7 +4,7 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   email text not null unique,
   full_name text,
-  role text not null check (role in ('admin','sub_manager','agent')),
+  role text not null check (role in ('admin','sub_manager','agent','candidate')),
   manager_id uuid references public.profiles(id) on delete set null,
   created_at timestamptz not null default now(),
   constraint sub_managers_cannot_be_managed check (role <> 'sub_manager' or manager_id is null)
