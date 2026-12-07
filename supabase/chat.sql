@@ -40,6 +40,11 @@ as $$ select exists(select 1 from public.chat_participants p where p.conversatio
 revoke all on function private.is_chat_member(uuid) from public,anon;
 grant execute on function private.is_chat_member(uuid) to authenticated;
 
+drop policy if exists "Chat members can read conversations" on public.chat_conversations;
+drop policy if exists "Chat members can read participant list" on public.chat_participants;
+drop policy if exists "Chat members can read messages" on public.chat_messages;
+drop policy if exists "Members can send their own messages" on public.chat_messages;
+drop policy if exists "Users can update their own read receipt" on public.chat_participants;
 create policy "Chat members can read conversations" on public.chat_conversations
 for select to authenticated using(private.is_chat_member(id));
 create policy "Chat members can read participant list" on public.chat_participants
