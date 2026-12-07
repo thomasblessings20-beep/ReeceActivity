@@ -1537,6 +1537,7 @@ el("createAccountForm").addEventListener("submit",async event=>{
     : null;
   try {
     const {data,error}=await supabase.functions.invoke("manage-user",{body:{
+      full_name:el("newUserFullName").value.trim(),
       email:el("newUserEmail").value.trim(),
       password:el("newUserPassword").value,
       role,
@@ -1544,7 +1545,7 @@ el("createAccountForm").addEventListener("submit",async event=>{
     }});
     if(error) throw error;
     if(data?.error) throw new Error(data.error);
-    output.textContent="Account created successfully. Share the login details securely with the new user.";
+    output.textContent="Account and profile created successfully. This person is now available in the Chat directory for other signed-in users.";
     el("createAccountForm").reset();
     await loadManagedAccounts();
   } catch(error) { output.textContent=error.message||"Account creation failed."; }
