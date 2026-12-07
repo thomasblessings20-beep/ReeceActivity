@@ -723,6 +723,7 @@ function startLiveUpdates() {
     .on("postgres_changes",{event:"*",schema:"public",table:"polling_unit_registry"},()=>{loadPollingUnitCentre();})
     .on("postgres_changes",{event:"*",schema:"public",table:"live_agent_locations"},()=>{loadLiveLocations();loadCommandCentre();})
     .on("postgres_changes",{event:"*",schema:"public",table:"election_result_submissions"},()=>{loadResultCentre();loadCandidateLiveResults();loadOperationsAnalytics();loadCommandCentre();})
+    .on("postgres_changes",{event:"*",schema:"public",table:"election_result_tallies"},()=>{loadCandidateLiveResults();})
     .on("postgres_changes",{event:"*",schema:"public",table:"incident_cases"},()=>{loadIncidentCentre();loadOperationsAnalytics();loadCommandCentre();})
     .subscribe();
 }
@@ -1087,7 +1088,16 @@ async function loadCandidateLiveResults(){
  const ids=all.map(x=>x.id);
  const {data:tallies,error:tallyError}=await supabase.from("election_result_tallies").select("submission_id,party_code,candidate_name,votes").in("submission_id",ids);
  if(tallyError){host.replaceChildren(makeText("div","live-empty","Result vote tallies are temporarily unavailable."));return;}
- const byId=new Map();(tallies||[]).forEach(t=>{if(!byId.has(t.submission_id))byId.set(t.submission_id,[]);byId.get(t.submission_id).push(t);});
+ const byId=new Map(),candidateTotals=new Map(),lgaTotals=new Map();
+ (tallies||[]).forEach(t=>{
+  if(!byId.has(t.submission_id))byId.set(t.submission_id,[]);
+  byId.get(t.submission_id).push(t);
+  const label=(t.candidate_name||t.party_code||"Unlabelled").trim();
+  candidateTotals.set(label,(candidateTotals.get(label)||0)+Number(t.votes||0));
+ });
+ all.forEach(row=>{const key=row.lga||"Not recorded";lgaTotals.set(key,(lgaTotals.get(key)||0)+1);});
+ drawAnalyticsBars("candidateVoteBars",[...candidateTotals].map(([label,value])=>({label,value})).sort((a,b)=>b.value-a.value).slice(0,12));
+ drawAnalyticsBars("candidateLgaBars",[...lgaTotals].map(([label,value])=>({label,value})).sort((a,b)=>b.value-a.value).slice(0,10));
  const fragment=document.createDocumentFragment();
  all.forEach(row=>{
   const card=document.createElement("article");card.className="candidate-result-card";
