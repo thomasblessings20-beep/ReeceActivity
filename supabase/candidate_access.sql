@@ -16,3 +16,14 @@ using (private.current_user_role() = 'candidate');
 
 grant select on public.election_result_submissions to authenticated;
 grant select on public.election_result_tallies to authenticated;
+
+-- Candidate dashboards receive live tally changes as well as new submissions.
+do $$
+begin
+ if not exists (
+  select 1 from pg_publication_tables
+  where pubname='supabase_realtime' and schemaname='public' and tablename='election_result_tallies'
+ ) then
+  alter publication supabase_realtime add table public.election_result_tallies;
+ end if;
+end $$;
