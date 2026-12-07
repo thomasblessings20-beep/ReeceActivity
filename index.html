@@ -1036,6 +1036,8 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
         </div>
         <form id="createAccountForm" class="section" hidden>
             <h3>Create an authorised account</h3>
+            <p class="description">Every account receives a profile automatically. Once created, the person appears in the private Chat directory for other signed-in users.</p>
+            <label>Full name (as it should appear in Chat)<br><input id="newUserFullName" type="text" maxlength="100" required autocomplete="name" placeholder="Enter the person's full name" style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"></label>
             <label>Email address<br><input id="newUserEmail" type="email" required autocomplete="email" style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"></label>
             <label>Temporary password (at least 8 characters)<br><input id="newUserPassword" type="password" minlength="8" required autocomplete="new-password" style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"></label>
             <label>Account role<br><select id="newUserRole" required style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"><option value="agent">Agent</option><option value="sub_manager">Sub-manager</option><option value="candidate">Candidate</option></select></label>
