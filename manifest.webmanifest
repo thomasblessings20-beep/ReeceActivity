@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "PDP Cyber Monitor 2027",
-  "short_name": "PDP Monitor",
+  "name": "APC Benue State Election Monitor",
+  "short_name": "APC Benue",
   "description": "Benue State election observation, field reporting and monitoring portal.",
   "lang": "en-NG",
   "start_url": "./?source=installed-app",
