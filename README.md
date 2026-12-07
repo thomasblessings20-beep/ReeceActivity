@@ -82,3 +82,10 @@ The URL is only a preview address; GitHub Pages deployment and the live site's b
 ### Polling-unit CSV import
 
 Download the blank [polling-unit CSV template](./polling-unit-import-template.csv). The administrator-only import accepts a CSV header row with `lga`, `ward`, `polling_unit_name`, and optional `polling_unit_code`, `source_label`, and `source_url`. It also recognises common header variants such as `local_government_area`, `polling_unit`, `pu_name`, and `inec_code`. Preview validates Benue's 23 LGA names before import. Rows are sent in batches of 200; database imports accept at most 500 rows per call and skip unique duplicates. All imported records remain `unverified` until an administrator checks them against a trusted source.
+
+
+## Installable Android app (PWA)
+
+The portal includes a Progressive Web App manifest, branded app icon, Android install prompt, standalone display mode, and a small offline fallback shell. On Android, open the GitHub Pages site in Chrome and use the in-page **Install app** prompt, or Chrome menu → **Install app / Add to Home screen**. The app is served from the same GitHub Pages project path, so the service worker scope is limited to this site.
+
+Offline support is deliberately limited: the app shell can open, but sign-in, chat, live reports, maps, GPS, evidence uploads, and database updates require an internet connection. The service worker does not cache Supabase requests, authenticated data, reports, chat messages, GPS coordinates, or uploaded evidence. Do not treat an offline screen as proof that monitoring data is current.
