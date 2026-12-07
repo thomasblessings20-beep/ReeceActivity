@@ -8,6 +8,7 @@ A role-based election-monitoring workspace for authorised field users and review
 
 - Supabase email/password authentication and role-aware screens for administrators, sub-managers, agents, and read-only candidate accounts.
 - Administrator account creation for agents, sub-managers, and candidates; sub-managers can create only their assigned agents through the `manage-user` Edge Function.
+- Private Messenger-style Operations Chat for administrators, sub-managers, agents and candidates: one-to-one and group conversations, role-labelled participant directory, time-stamped messages, replies, unread counts, live updates and candidate-to-agent instructions. Conversation membership and message access are enforced by Supabase Row Level Security; chat messages are append-only.
 - Dedicated Candidate Login and read-only Live Results Watch with provisional vote-tally and LGA charts; candidate accounts cannot submit reports, alter result records, review evidence, or view agent GPS.
 - Charts & Reports menu with selectable administrator/agent profiles and per-person report charts. Administrators can see all administrator and agent accounts; sub-managers see only agents assigned to them.
 - Benue LGA directory and map navigation.
