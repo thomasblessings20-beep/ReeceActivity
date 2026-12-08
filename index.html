@@ -834,15 +834,27 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
 <p id="commandCentreUpdated" class="command-updated">Waiting for secure account data…</p></div>
 
     <div class="countdown">
-        <div class="count-label">BENUE GOVERNORSHIP ELECTION</div>
-        <h3>Countdown to Election Day</h3>
+        <div class="count-label">PRESIDENTIAL · SENATORIAL · HOUSE OF REPRESENTATIVES</div>
+        <h3>Countdown to Presidential & National Assembly Election</h3>
+        <div class="count-grid">
+            <div class="count-unit"><strong id="cd-national-days">--</strong><span>Days</span></div>
+            <div class="count-unit"><strong id="cd-national-hours">--</strong><span>Hours</span></div>
+            <div class="count-unit"><strong id="cd-national-minutes">--</strong><span>Minutes</span></div>
+            <div class="count-unit"><strong id="cd-national-seconds">--</strong><span>Seconds</span></div>
+        </div>
+        <p style="font-size:11px;color:#c8e5e4;margin-top:12px">Saturday, 16 January 2027 · Presidential, Senate and House of Representatives elections</p>
+    </div>
+
+    <div class="countdown">
+        <div class="count-label">BENUE GOVERNORSHIP · STATE HOUSE OF ASSEMBLY</div>
+        <h3>Countdown to Governorship & State Assembly Election</h3>
         <div class="count-grid">
             <div class="count-unit"><strong id="cd-days">--</strong><span>Days</span></div>
             <div class="count-unit"><strong id="cd-hours">--</strong><span>Hours</span></div>
             <div class="count-unit"><strong id="cd-minutes">--</strong><span>Minutes</span></div>
             <div class="count-unit"><strong id="cd-seconds">--</strong><span>Seconds</span></div>
         </div>
-        <p style="font-size:11px;color:#c8e5e4;margin-top:12px">Saturday, 6 February 2027 · Date published in INEC election timetable</p>
+        <p style="font-size:11px;color:#c8e5e4;margin-top:12px">Saturday, 6 February 2027 · Governorship and State House of Assembly elections</p>
     </div>
 
     <div class="cards">
@@ -1843,15 +1855,22 @@ document.addEventListener('DOMContentLoaded',function(){
 });
 
 function updateCountdown() {
-    const target = new Date('2027-02-06T00:00:00+01:00').getTime();
-    let diff = target - Date.now();
-    if (diff < 0) diff = 0;
-    const days = Math.floor(diff / 86400000);
-    const hours = Math.floor((diff % 86400000) / 3600000);
-    const minutes = Math.floor((diff % 3600000) / 60000);
-    const seconds = Math.floor((diff % 60000) / 1000);
-    const values = { 'cd-days':days, 'cd-hours':hours, 'cd-minutes':minutes, 'cd-seconds':seconds };
-    Object.keys(values).forEach(id => { const el=document.getElementById(id); if(el) el.textContent=String(values[id]).padStart(2,'0'); });
+    function updateTimer(prefix, electionDate) {
+        const target = new Date(electionDate).getTime();
+        let diff = Math.max(0, target - Date.now());
+        const values = {
+            days: Math.floor(diff / 86400000),
+            hours: Math.floor((diff % 86400000) / 3600000),
+            minutes: Math.floor((diff % 3600000) / 60000),
+            seconds: Math.floor((diff % 60000) / 1000)
+        };
+        Object.entries(values).forEach(([unit, value]) => {
+            const el = document.getElementById(prefix + '-' + unit);
+            if (el) el.textContent = String(value).padStart(2, '0');
+        });
+    }
+    updateTimer('cd-national', '2027-01-16T00:00:00+01:00');
+    updateTimer('cd', '2027-02-06T00:00:00+01:00');
 }
 function openPollingUnitIntelligence(lga){
     const navButton=document.querySelector("nav button[onclick*='polling-unit-centre']");
