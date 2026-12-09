@@ -1553,27 +1553,15 @@ async function completePhoneLogin(phone,token,expectedRole,selectedParty,statusI
 }
 function syncLoginMethodFields(){
  const admin=el("loginRole")?.value==="admin";
- const method=admin?"email":(el("loginMethod")?.value||"phone");
- if(el("loginMethodWrap"))el("loginMethodWrap").hidden=admin;
- if(el("loginEmailWrap"))el("loginEmailWrap").hidden=!(admin||method==="email");
- if(el("loginPasswordWrap"))el("loginPasswordWrap").hidden=!(admin||method==="email");
- if(el("loginPhoneWrap"))el("loginPhoneWrap").hidden=admin||method!=="phone";
- if(el("loginOtpWrap"))el("loginOtpWrap").hidden=admin||method!=="phone";
- if(el("loginSendOtp"))el("loginSendOtp").hidden=admin||method!=="phone";
+ if(el("loginEmailWrap"))el("loginEmailWrap").hidden=false;
+ if(el("loginPasswordWrap"))el("loginPasswordWrap").hidden=false;
+ if(el("loginPartyWrap"))el("loginPartyWrap").hidden=admin;
+ if(el("loginEmail")&&admin)el("loginEmail").value="reeceaondonenge@gmail.com";
+ if(el("loginPhoneWrap"))el("loginPhoneWrap").hidden=true;
+ if(el("loginOtpWrap"))el("loginOtpWrap").hidden=true;
+ if(el("loginSendOtp"))el("loginSendOtp").hidden=true;
 }
 el("loginRole")?.addEventListener("change",()=>{syncLoginMethodFields();syncLoginPartyRequirement();});
-el("loginMethod")?.addEventListener("change",syncLoginMethodFields);
-el("superAdminContactType")?.addEventListener("change",()=>{
- const email=el("superAdminContactType").value==="email";
- el("superAdminPhoneWrap").hidden=email;el("superAdminEmailWrap").hidden=!email;
- el("superAdminNewPhone").required=!email;el("superAdminNewEmail").required=email;
-});
-el("newUserContactType")?.addEventListener("change",()=>{
- const email=el("newUserContactType").value==="email";
- el("newUserPhoneWrap").hidden=email;el("newUserEmailWrap").hidden=!email;
- el("newUserPhone").required=!email;el("newUserEmail").required=email;
-});
-el("loginSendOtp")?.addEventListener("click",()=>requestPhoneCode(el("loginPhone").value,"authStatus"));
 async function completeEmailPasswordLogin(email,password,expectedRole,selectedParty,statusId){
  const output=el(statusId);
  try{
@@ -1592,25 +1580,16 @@ async function completeEmailPasswordLogin(email,password,expectedRole,selectedPa
 }
 el("loginForm").addEventListener("submit",async event=>{
  event.preventDefault();const button=event.submitter;if(button)button.disabled=true;
- const role=el("loginRole").value,method=role==="admin"?"email":el("loginMethod").value;
- if(method==="email")await completeEmailPasswordLogin(el("loginEmail").value,el("loginPassword").value,role,role==="admin"?null:el("loginParty").value,"authStatus");
- else await completePhoneLogin(el("loginPhone").value,el("loginOtp").value,role,el("loginParty").value,"authStatus");
+ const role=el("loginRole").value;
+ await completeEmailPasswordLogin(el("loginEmail").value,el("loginPassword").value,role,role==="admin"?null:el("loginParty").value,"authStatus");
  if(button)button.disabled=false;
 });
-el("candidateLoginMethod")?.addEventListener("change",()=>{
- const email=el("candidateLoginMethod").value==="email";
- el("candidatePhoneLoginWrap").hidden=email;el("candidateEmailLoginWrap").hidden=!email;
- el("candidateLoginPhone").required=!email;el("candidateLoginOtp").required=!email;
- el("candidateLoginEmail").required=email;el("candidateLoginPassword").required=email;
-});
-el("candidateSendOtp")?.addEventListener("click",()=>requestPhoneCode(el("candidateLoginPhone").value,"candidateLoginStatus"));
 el("candidateLoginForm")?.addEventListener("submit",async event=>{
  event.preventDefault();const button=event.submitter;if(button)button.disabled=true;
- if(el("candidateLoginMethod").value==="email")
-  await completeEmailPasswordLogin(el("candidateLoginEmail").value,el("candidateLoginPassword").value,"candidate",el("candidateLoginParty").value,"candidateLoginStatus");
- else await completePhoneLogin(el("candidateLoginPhone").value,el("candidateLoginOtp").value,"candidate",el("candidateLoginParty").value,"candidateLoginStatus");
+ await completeEmailPasswordLogin(el("candidateLoginEmail").value,el("candidateLoginPassword").value,"candidate",el("candidateLoginParty").value,"candidateLoginStatus");
  if(button)button.disabled=false;
 });
+
 
 async function performSuperAdminAction(memberId,decision){
  if(!window.confirm(decision==="approve"?"Approve this member?":decision==="reject"?"Reject this registration?":decision==="deactivate"?"Deactivate this account?":"Reactivate this account?"))return;
@@ -1630,40 +1609,28 @@ el("superAdminNewRole")?.addEventListener("change",()=>{
  if(el("superAdminManagerWrap"))el("superAdminManagerWrap").hidden=!isAgent;
 });
 el("superAdminRegisterForm")?.addEventListener("submit",async event=>{
- event.preventDefault();
- const form=el("superAdminRegisterForm"),button=form.querySelector('button[type="submit"]'),status=el("superAdminRegisterStatus");
+ event.preventDefault();const form=el("superAdminRegisterForm"),button=form.querySelector('button[type="submit"]'),status=el("superAdminRegisterStatus");
  if(activeProfile?.role!=="admin"){status.textContent="Only the signed-in Super Admin can register and assign member roles.";return;}
- const method=el("superAdminContactType").value;
- const email=method==="email"?el("superAdminNewEmail").value.trim().toLowerCase():"";
- const phone=method==="phone"?normaliseNigerianPhone(el("superAdminNewPhone").value):"";
- const password=el("superAdminNewPassword").value;
- if(method==="phone"&&!/^\+[1-9]\d{7,14}$/.test(phone)){status.textContent="Enter a valid phone number, e.g. 08012345678.";return;}
- if(method==="email"&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent="Enter a valid email address.";return;}
+ const email=el("superAdminNewEmail").value.trim().toLowerCase(),password=el("superAdminNewPassword").value;
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){status.textContent="Enter a valid email address.";return;}
  if(password.length<10||password!==el("superAdminConfirmPassword").value){status.textContent="Passwords must match and contain at least 10 characters.";return;}
  const role=el("superAdminNewRole").value,partyId=el("superAdminNewParty").value;
  if(!partyId){status.textContent="Select the member's political party.";return;}
- button.disabled=true;status.textContent="Creating login credentials…";
+ button.disabled=true;status.textContent="Creating member login…";
  try{
-  const {data,error}=await supabase.functions.invoke("manage-user",{body:{
-   action:"create",full_name:el("superAdminNewName").value.trim(),email:email||null,phone:phone||null,password,role,
-   party_id:partyId,manager_id:role==="agent"?(el("superAdminNewManager").value||null):null
-  }});
+  const {data,error}=await supabase.functions.invoke("manage-user",{body:{action:"create",full_name:el("superAdminNewName").value.trim(),email,password,role,party_id:partyId,manager_id:role==="agent"?(el("superAdminNewManager").value||null):null}});
   if(error)throw error;if(data?.error)throw new Error(data.error);
-  const sent=method==="email"
-   ?await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:false}})
-   :await supabase.auth.signInWithOtp({phone,options:{shouldCreateUser:false}});
-  if(sent.error)throw new Error("Account was created, but verification message could not be sent: "+sent.error.message);
-  status.textContent="Login created for "+roleName(role)+". Verification code sent by "+(method==="email"?"email to "+email:"SMS to "+phone)+". Account remains pending until verification and Super Admin approval. Give the member their initial password securely; do not send it in the same email or SMS as the verification code.";
-  form.reset();el("superAdminContactType").dispatchEvent(new Event("change"));if(el("superAdminManagerWrap"))el("superAdminManagerWrap").hidden=true;
-  await loadSuperAdminMembers();await loadManagedAccounts();await loadSuperAdminManagers();
- }catch(error){status.textContent=error.message||"Member registration failed.";}
- finally{button.disabled=false;}
+  const sent=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:window.location.origin+window.location.pathname}});
+  if(sent.error)throw new Error("Account created, but email verification could not be sent: "+sent.error.message);
+  status.textContent="Login created. Email verification link sent to "+email+". Account remains pending until verification and Super Admin approval. Share the initial password securely and separately.";
+  form.reset();await loadSuperAdminMembers();await loadManagedAccounts();await loadSuperAdminManagers();
+ }catch(error){status.textContent=error.message||"Member registration failed.";}finally{button.disabled=false;}
 });
 async function loadSuperAdminMembers(){
  const host=el("superAdminMembers");if(!host)return;
  if(activeProfile?.role!=="admin"){host.replaceChildren();return;}
  host.replaceChildren(makeText("p","live-empty","Loading all member registrations…"));
- const {data,error}=await supabase.from("profiles").select("id,full_name,email,phone,role,party_id,account_status,is_active,phone_verified_at,email_verified_at,created_at,party:political_parties(code)").neq("role","admin").order("created_at",{ascending:false});
+ const {data,error}=await supabase.from("profiles").select("id,full_name,email,role,party_id,account_status,is_active,email_verified_at,created_at,party:political_parties(code)").neq("role","admin").order("created_at",{ascending:false});
  if(error){host.textContent="Could not load members: "+error.message;return;}
  const rows=data||[],pending=rows.filter(r=>r.account_status==="pending").length,active=rows.filter(r=>r.is_active&&r.account_status==="approved").length;
  if(el("superAdminPending"))el("superAdminPending").textContent=String(pending);
@@ -1675,10 +1642,10 @@ async function loadSuperAdminMembers(){
   const card=document.createElement("article");card.className="live-report-card";
   const title=document.createElement("h4");title.textContent=row.full_name||"Member";
   const detail=document.createElement("p");detail.className="live-report-meta";
-  detail.textContent=[row.email||row.phone||"No login contact",roleName(row.role),row.party?.code||"No party",(row.email?"Email "+(row.email_verified_at?"verified":"not verified"):"Phone "+(row.phone_verified_at?"verified":"not verified")),"Registration: "+row.account_status,"Access: "+(row.is_active?"Active":"Deactivated")].join(" · ");
+  detail.textContent=[row.email||row.phone||"No login contact",roleName(row.role),row.party?.code||"No party",(row.email?"Email "+(row.email_verified_at?"verified":"not verified"):"Email "+(row.email_verified_at?"verified":"not verified")),"Registration: "+row.account_status,"Access: "+(row.is_active?"Active":"Deactivated")].join(" · ");
   const actions=document.createElement("div");actions.className="live-report-admin";
   const add=(label,decision,disabled=false)=>{const b=document.createElement("button");b.type="button";b.className="live-action";b.textContent=label;b.disabled=disabled;b.addEventListener("click",async()=>{b.disabled=true;try{await performSuperAdminAction(row.id,decision);}catch(e){alert(e.message||"Action failed.");b.disabled=false;}});actions.append(b);};
-  if(row.account_status==="pending"){add("Approve","approve",!(row.phone_verified_at||row.email_verified_at));add("Reject","reject");}
+  if(row.account_status==="pending"){add("Approve","approve",!row.email_verified_at);add("Reject","reject");}
   else if(row.account_status==="approved")add(row.is_active?"Deactivate":"Activate",row.is_active?"deactivate":"activate");
   card.append(title,detail,actions);host.append(card);
  });
@@ -1704,27 +1671,20 @@ el("logoutButton").addEventListener("click",async()=>{
 });
 
 el("createAccountForm").addEventListener("submit",async event=>{
-  event.preventDefault();
-  const output=el("createAccountStatus"),role=el("newUserRole").value;
-  const managerId=role==="agent"?(activeProfile.role==="sub_manager"?activeProfile.id:(el("assignedManager").value||null)):null;
-  const method=el("newUserContactType").value;
-  const email=method==="email"?el("newUserEmail").value.trim().toLowerCase():"";
-  const phone=method==="phone"?normaliseNigerianPhone(el("newUserPhone").value):"";
-  const password=el("newUserPassword").value;
-  if(password.length<10){output.textContent="Initial password must contain at least 10 characters.";return;}
-  try{
-    output.textContent="Creating login credentials…";
-    const {data,error}=await supabase.functions.invoke("manage-user",{body:{
-      full_name:el("newUserFullName").value.trim(),email:email||null,phone:phone||null,password,role,manager_id:managerId,
-      party_id:activeProfile.role==="sub_manager"?activeProfile.party_id:el("newUserParty").value
-    }});
-    if(error)throw error;if(data?.error)throw new Error(data.error);
-    const sent=method==="email"?await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:false}}):await supabase.auth.signInWithOtp({phone,options:{shouldCreateUser:false}});
-    if(sent.error)throw sent.error;
-    output.textContent="Login created. Verification code sent by "+(method==="email"?"email to "+email:"SMS to "+phone)+". Account remains pending until verification and Super Admin approval. Share the initial password securely, separately from the verification code.";
-    el("createAccountForm").reset();el("newUserContactType").dispatchEvent(new Event("change"));
-    await loadManagedAccounts();
-  }catch(error){output.textContent=error.message||"Account creation failed.";}
+ event.preventDefault();const output=el("createAccountStatus"),role=el("newUserRole").value;
+ const managerId=role==="agent"?(activeProfile.role==="sub_manager"?activeProfile.id:(el("assignedManager").value||null)):null;
+ const email=el("newUserEmail").value.trim().toLowerCase(),password=el("newUserPassword").value;
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){output.textContent="Enter a valid email address.";return;}
+ if(password.length<10){output.textContent="Initial password must contain at least 10 characters.";return;}
+ try{
+  output.textContent="Creating login credentials…";
+  const {data,error}=await supabase.functions.invoke("manage-user",{body:{full_name:el("newUserFullName").value.trim(),email,password,role,manager_id:managerId,party_id:activeProfile.role==="sub_manager"?activeProfile.party_id:el("newUserParty").value}});
+  if(error)throw error;if(data?.error)throw new Error(data.error);
+  const sent=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:window.location.origin+window.location.pathname}});
+  if(sent.error)throw sent.error;
+  output.textContent="Login created. Email verification link sent to "+email+". Account remains pending until verification and Super Admin approval. Share the initial password securely and separately.";
+  el("createAccountForm").reset();await loadManagedAccounts();
+ }catch(error){output.textContent=error.message||"Account creation failed.";}
 });
 
 loadPoliticalParties();
