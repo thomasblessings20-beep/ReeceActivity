@@ -250,7 +250,7 @@ el("puCsvImport")?.addEventListener("click",importPollingUnitCsv);
 async function loadPoliticalParties(){
  const {data,error}=await supabase.from("political_parties").select("id,code,name").eq("is_active",true).order("name");
  if(error){setStatus("Party list could not be loaded: "+error.message,true);return;}
- [["loginParty","Choose your registered party"],["candidateLoginParty","Choose your registered party"],["newUserParty","Select the party for this account"]].forEach(([id,placeholder])=>{
+ [["loginParty","Choose your registered party"],["candidateLoginParty","Choose your registered party"],["newUserParty","Select the party for this account"],["superAdminNewParty","Select the party for this member"]].forEach(([id,placeholder])=>{
   const node=el(id);if(!node)return;
   node.replaceChildren(new Option(placeholder,""));
   (data||[]).forEach(p=>node.add(new Option(p.code+" · "+p.name,p.id)));
@@ -408,7 +408,7 @@ async function renderAccountTools() {
   if(el("superAdminDashboardCard"))el("superAdminDashboardCard").hidden=role!=="admin";
   if(el("staffChartSection"))el("staffChartSection").hidden=!(role==="admin"||role==="sub_manager");
   await loadManagedAccounts();
-  if(role==="admin")await loadSuperAdminMembers();
+  if(role==="admin"){await loadSuperAdminMembers();await loadSuperAdminManagers();}
 }
 
 async function loadManagedAccounts() {
@@ -1579,6 +1579,41 @@ async function performSuperAdminAction(memberId,decision){
  if(error)throw error;if(data?.error)throw new Error(data.error);
  await loadSuperAdminMembers();await loadManagedAccounts();
 }
+async function loadSuperAdminManagers(){
+ const select=el("superAdminNewManager");if(!select||activeProfile?.role!=="admin")return;
+ const {data,error}=await supabase.from("profiles").select("id,full_name,phone,email").eq("role","sub_manager").eq("account_status","approved").eq("is_active",true).order("full_name");
+ select.replaceChildren(new Option("No sub-manager assignment",""));
+ if(error){select.add(new Option("Could not load sub-managers",""));return;}
+ (data||[]).forEach(person=>select.add(new Option((person.full_name||person.phone||person.email||"Sub-manager"),person.id)));
+}
+el("superAdminNewRole")?.addEventListener("change",()=>{
+ const isAgent=el("superAdminNewRole").value==="agent";
+ if(el("superAdminManagerWrap"))el("superAdminManagerWrap").hidden=!isAgent;
+});
+el("superAdminRegisterForm")?.addEventListener("submit",async event=>{
+ event.preventDefault();
+ const form=el("superAdminRegisterForm"),button=form.querySelector('button[type="submit"]'),status=el("superAdminRegisterStatus");
+ if(activeProfile?.role!=="admin"){status.textContent="Only the signed-in Super Admin can register and assign member roles.";return;}
+ const phone=normaliseNigerianPhone(el("superAdminNewPhone").value);
+ if(!/^\\+[1-9]\\d{7,14}$/.test(phone)){status.textContent="Enter a valid Nigerian phone number.";return;}
+ const role=el("superAdminNewRole").value,partyId=el("superAdminNewParty").value;
+ if(!partyId){status.textContent="Select the member's political party.";return;}
+ button.disabled=true;status.textContent="Registering member…";
+ try{
+  const {data,error}=await supabase.functions.invoke("manage-user",{body:{
+   action:"create",full_name:el("superAdminNewName").value.trim(),phone,role,
+   party_id:partyId,manager_id:role==="agent"?(el("superAdminNewManager").value||null):null
+  }});
+  if(error)throw error;if(data?.error)throw new Error(data.error);
+  const {error:otpError}=await supabase.auth.signInWithOtp({phone,options:{shouldCreateUser:false}});
+  status.textContent=otpError
+   ?"Member registered as "+roleName(role)+", but SMS could not be sent: "+otpError.message+". The member can request a code from the login page."
+   :"Member registered as "+roleName(role)+". SMS verification code sent to "+phone+". The account will remain pending until phone verification and Super Admin approval.";
+  form.reset();if(el("superAdminManagerWrap"))el("superAdminManagerWrap").hidden=true;
+  await loadSuperAdminMembers();await loadManagedAccounts();await loadSuperAdminManagers();
+ }catch(error){status.textContent=error.message||"Member registration failed.";}
+ finally{button.disabled=false;}
+});
 async function loadSuperAdminMembers(){
  const host=el("superAdminMembers");if(!host)return;
  if(activeProfile?.role!=="admin"){host.replaceChildren();return;}
