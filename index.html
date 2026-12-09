@@ -1086,6 +1086,19 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
   <div class="card"><p>Pending approval</p><h3 id="superAdminPending">—</h3></div>
   <div class="card"><p>Approved and active</p><h3 id="superAdminActive">—</h3></div>
  </div>
+ <section class="section">
+  <h3>Register a member and assign a role</h3>
+  <p class="live-privacy">Create Candidate, Party Agent or Sub-manager accounts. The member will receive an SMS verification code and must verify their phone before Super Admin approval. Super Admin privileges cannot be assigned through this form.</p>
+  <form id="superAdminRegisterForm" class="live-report-form">
+   <label for="superAdminNewName">Full name</label><input id="superAdminNewName" type="text" maxlength="100" required autocomplete="name" placeholder="Enter full name">
+   <label for="superAdminNewPhone">Mobile phone number</label><input id="superAdminNewPhone" type="tel" required autocomplete="tel" placeholder="08012345678 or +2348012345678">
+   <label for="superAdminNewRole">Assign account role</label><select id="superAdminNewRole" required><option value="agent">Party Agent</option><option value="candidate">Party Candidate</option><option value="sub_manager">Sub-manager</option></select>
+   <label for="superAdminNewParty">Political party</label><select id="superAdminNewParty" required><option value="">Loading registered parties…</option></select>
+   <div id="superAdminManagerWrap" hidden><label for="superAdminNewManager">Assign agent to sub-manager (optional)</label><select id="superAdminNewManager"><option value="">No sub-manager assignment</option></select></div>
+   <button type="submit" class="live-action">Register member and send SMS code</button>
+   <p id="superAdminRegisterStatus" role="status" class="live-privacy"></p>
+  </form>
+ </section>
  <section class="section"><h3>All registered members</h3><p class="live-privacy">A member must verify their mobile number before the Approve button becomes available. Deactivated members cannot access protected election data.</p><div id="superAdminMembers" aria-live="polite"></div></section>
 </div>
 
