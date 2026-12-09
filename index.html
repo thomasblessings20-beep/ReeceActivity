@@ -759,47 +759,47 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
 </header>
 
 <nav>
-    <button class="active" data-page="dashboard">
+    <button class="active" onclick="showPage('dashboard',this)">
         Dashboard
     </button>
 
-    <button data-page="situation-room">Situation Room</button>
+    <button onclick="showPage('situation-room',this)">Situation Room</button>
 
-    <button data-page="polling-unit-centre">Polling Unit Intelligence</button>
+    <button onclick="showPage('polling-unit-centre',this)">Polling Unit Intelligence</button>
 
-    <button data-page="lgas">
+    <button onclick="showPage('lgas',this)">
         LGA Monitoring
     </button>
 
-    <button data-page="agents">
+    <button onclick="showPage('agents',this)">
         Agents
     </button>
 
-    <button data-page="login">
+    <button onclick="showPage('login',this)">
         Account Login
     </button>
 
-    <button data-page="reports">
+    <button onclick="showPage('reports',this)">
         Reports
     </button>
 
-    <button data-page="analytics-centre">Charts &amp; Reports</button>
-    <button id="chatNavButton" data-page="chat-centre">Chat <span id="chatUnreadBadge" class="chat-unread-badge" hidden>0</span></button>
-    <button data-page="candidate-login">Candidates Login</button>
-    <button id="superAdminNav" hidden data-page="super-admin">Super Admin</button>
-    <button id="candidateDashboardNav" hidden data-page="candidate-dashboard">Candidate Dashboard</button>
-    <button data-page="incident-centre">Incident Response</button>
-    <button data-page="results-centre">Results Verification</button>
+    <button onclick="showPage('analytics-centre',this)">Charts &amp; Reports</button>
+    <button id="chatNavButton" onclick="showPage('chat-centre',this)">Chat <span id="chatUnreadBadge" class="chat-unread-badge" hidden>0</span></button>
+    <button onclick="showPage('candidate-login',this)">Candidates Login</button>
+    <button id="superAdminNav" hidden onclick="showPage('super-admin',this)">Super Admin</button>
+    <button id="candidateDashboardNav" hidden onclick="showPage('candidate-dashboard',this)">Candidate Dashboard</button>
+    <button onclick="showPage('incident-centre',this)">Incident Response</button>
+    <button onclick="showPage('results-centre',this)">Results Verification</button>
 
-    <button id="liveReportsNav" data-page="live-reports">
+    <button id="liveReportsNav" onclick="showPage('live-reports',this)">
         Live Reports
     </button>
 
-    <button data-page="incidents">
+    <button onclick="showPage('incidents',this)">
         Incidents
     </button>
 
-    <button data-page="candidates">Candidates</button>
+    <button onclick="showPage('candidates',this)">Candidates</button>
 </nav>
 
 <main>
@@ -1921,53 +1921,35 @@ window.showPage = function showPage(pageId, button) {
     const pages = Array.from(document.querySelectorAll('main .page'));
     const target = document.getElementById(pageId);
     if (!target || !pages.includes(target)) {
-        console.error('Election Monitor: page not found inside main:', pageId);
+        console.error('Election Monitor: page not found:', pageId);
         return false;
     }
 
-    // Explicitly hide every other page as well as toggling classes. This prevents
-    // stale or conflicting CSS from leaving Dashboard visible after navigation.
-    pages.forEach(page => {
-        const isTarget = page === target;
-        page.classList.toggle('active', isTarget);
-        page.hidden = !isTarget;
-        page.style.display = isTarget ? 'block' : 'none';
-        page.setAttribute('aria-hidden', isTarget ? 'false' : 'true');
-    });
+    // The stylesheet already controls visibility through .page and .page.active.
+    // Do not set the HTML hidden attribute or inline display styles.
+    pages.forEach(page => page.classList.toggle('active', page === target));
 
     document.querySelectorAll('nav button').forEach(btn => {
-        const isActive = btn === button;
-        btn.classList.toggle('active', isActive);
-        if (isActive) btn.setAttribute('aria-current', 'page');
+        const active = btn === button;
+        btn.classList.toggle('active', active);
+        if (active) btn.setAttribute('aria-current', 'page');
         else btn.removeAttribute('aria-current');
     });
 
     if (pageId === 'situation-room') {
         requestAnimationFrame(() => {
-            document.querySelectorAll('#situation-room .benue-live-map').forEach(mapNode => {
-                if (mapNode._leafletMap && typeof mapNode._leafletMap.invalidateSize === 'function') {
-                    mapNode._leafletMap.invalidateSize();
-                }
+            document.querySelectorAll('#situation-room .benue-live-map').forEach(node => {
+                if (node._leafletMap && typeof node._leafletMap.invalidateSize === 'function') node._leafletMap.invalidateSize();
             });
         });
     }
-
     window.scrollTo({top: 0, behavior: 'smooth'});
     return true;
 }
 document.addEventListener('DOMContentLoaded', function(){
-    const navigation = document.querySelector('nav');
-    if (navigation) {
-        navigation.addEventListener('click', function(event) {
-            const button = event.target.closest('button[data-page]');
-            if (!button || !navigation.contains(button)) return;
-            event.preventDefault();
-            window.showPage(button.dataset.page, button);
-        });
-    }
     restoreCandidatePhotos();
     updateCountdown();
-    setInterval(updateCountdown,1000);
+    setInterval(updateCountdown, 1000);
 });
 </script>
 
