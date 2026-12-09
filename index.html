@@ -8,12 +8,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="APC Benue State">
+<meta name="apple-mobile-web-app-title" content="2027 Election Monitor">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icons/app-icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./icons/app-icon.svg">
 
-<title>APC Benue State | Digital Monitoring Portal</title>
+<title>2027 Election Monitor | Benue State Chapter</title>
 
 <style>
 * {
@@ -35,12 +35,12 @@ header {
 }
 
 .brand-wrap{display:flex;align-items:center;gap:15px}
-.leadership-strip{display:flex;align-items:center;gap:7px;flex-shrink:0}.leadership-strip img{width:68px;height:78px;object-fit:cover;object-position:center 20%;border:2px solid #fff;border-radius:12px;box-shadow:0 6px 18px #0005;background:#26384b}.leadership-strip a{display:block;line-height:0}.leadership-strip img:hover{transform:translateY(-2px)}
+.watch-emblem{width:76px;height:76px;flex:0 0 76px;display:grid;place-items:center;border:2px solid #8ee3cd;border-radius:18px;background:linear-gradient(145deg,#173b59,#087b70);box-shadow:0 8px 20px #0005}.watch-emblem svg{width:58px;height:58px;display:block}.watch-emblem .emblem-eye{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.watch-emblem .emblem-pupil{fill:#8ee3cd;stroke:#fff;stroke-width:1.5}.watch-emblem .emblem-check{fill:none;stroke:#8ee3cd;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .brand{font-size:25px;font-weight:900;letter-spacing:.8px}
 .brand-kicker{font-size:10px;letter-spacing:2px;color:#8ee3cd;font-weight:800;margin-bottom:5px}
 .header-copy{display:flex;flex-direction:column}
 .header-title{font-size:19px;font-weight:800;color:#fff;margin-top:4px}
-@media(max-width:520px){.leadership-strip{gap:4px}.leadership-strip img{width:48px;height:58px;border-radius:8px}.brand{font-size:18px}.header-title{font-size:12px}}
+@media(max-width:520px){.watch-emblem{width:54px;height:54px;flex-basis:54px;border-radius:13px}.watch-emblem svg{width:42px;height:42px}.brand{font-size:18px}.header-title{font-size:12px}}
 
 .subtitle {
     color: #b9c9dc;
@@ -730,22 +730,25 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
 
 <body>
 <div id="pwaInstallBar" class="pwa-install-bar" hidden role="region" aria-label="Install portal app">
-  <div class="pwa-install-copy"><strong>Install APC Benue State</strong><span>Keep the Benue monitoring portal one tap away on your phone.</span></div>
+  <div class="pwa-install-copy"><strong>Install 2027 Election Monitor</strong><span>Keep the Benue monitoring portal one tap away on your phone.</span></div>
   <button type="button" id="pwaInstallButton" class="pwa-install-button">Install app</button>
   <button type="button" id="pwaInstallDismiss" class="pwa-install-dismiss" aria-label="Dismiss install prompt">×</button>
 </div>
 
 <header>
     <div class="brand-wrap">
-        <div class="leadership-strip" aria-label="Leadership portraits">
-            <a href="https://apanews.net/president-tinubu-approves-incentives-for-shells-bonga-south-west-project/" target="_blank" rel="noopener" aria-label="Photo source for President Bola Ahmed Tinubu"><img src="https://apanews.net/wp-content/uploads/2025/12/Bola_Tinubu_portrait-1.jpg" alt="President Bola Ahmed Tinubu"></a>
-            <a href="https://thesun.ng/benue-govt-begins-boosting-healthcare-delivery-across-state-hospitals/" target="_blank" rel="noopener" aria-label="Photo source for Governor Hyacinth Alia"><img src="https://d1jcea4y7xhp7l.cloudfront.net/wp-content/uploads/2025/10/0-34.jpg" alt="Benue State Governor Hyacinth Alia"></a>
-            <a href="https://www.africa-press.net/nigeria/economy/gabriel-suswam-overreaching-objectives-of-electricity-bill-2022-need-for-stakeholders-support" target="_blank" rel="noopener" aria-label="Photo source for Gabriel Suswam"><img src="https://static.africa-press.net/nigeria/sites/3/2022/02/img-6217a288c7da5.jpg" alt="Gabriel Suswam"></a>
+        <div class="watch-emblem" role="img" aria-label="Election observation emblem: watchful eye over a ballot box">
+            <svg viewBox="0 0 64 64" aria-hidden="true">
+                <path class="emblem-eye" d="M5 25C12 15 22 10 32 10s20 5 27 15c-7 10-17 15-27 15S12 35 5 25Z"/>
+                <circle class="emblem-pupil" cx="32" cy="25" r="8"/>
+                <path class="emblem-check" d="m23 49 6 6 13-14"/>
+                <path class="emblem-eye" d="M17 48h-6v8h23"/>
+            </svg>
         </div>
         <div class="header-copy">
-            <div class="brand-kicker">APC · BENUE STATE · NIGERIA</div>
-            <div class="brand">APC BENUE STATE</div>
-            <div class="header-title">DIGITAL MONITORING & FIELD REPORTING</div>
+            <div class="brand-kicker">INDEPENDENT ELECTION OBSERVATION · NIGERIA</div>
+            <div class="brand">2027 ELECTION MONITOR</div>
+            <div class="header-title">BENUE STATE CHAPTER</div>
             <div class="subtitle">Benue State · Field reports · Evidence review · Election oversight</div>
         </div>
     </div>
@@ -806,7 +809,7 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
 
     <section class="dashboard-hero">
         <div class="hero-copy">
-            <span class="hero-eyebrow">APC BENUE STATE · ELECTION MONITORING</span>
+            <span class="hero-eyebrow">2027 ELECTION MONITOR · BENUE STATE CHAPTER</span>
             <h2>See what is happening.<br><em>Report what you observe.</em></h2>
             <p>A field-monitoring workspace for authorised users to submit observations, preserve supporting evidence and review election-day reports across Benue State.</p>
             <button class="hero-button" onclick="showPage('live-reports',document.getElementById('liveReportsNav'))">Open field reports <span aria-hidden="true">→</span></button>
@@ -1667,7 +1670,7 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
 </main>
 
 <footer>
-    <strong>APC Benue State</strong> · Digital monitoring and field reporting workspace
+    <strong>2027 Election Monitor · Benue State Chapter</strong> · Digital monitoring and field reporting workspace
     <br><br>
     Accuracy · Evidence integrity · Responsible reporting · Observer safety
     <br><br>
