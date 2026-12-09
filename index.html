@@ -1977,6 +1977,76 @@ document.addEventListener('DOMContentLoaded', function(){
 })();
 </script>
 
-<script type="module" src="./auth.js"></script>\n\n</body>
+<script type="module" src="./auth.js"></script>\n\n
+<!-- Independent navigation controller: keeps menu switching available even if an unrelated page script fails. -->
+<style id="workspace-navigation-visibility">
+  main .page[hidden], main .page:not(.active) { display: none !important; }
+  main .page.active { display: block !important; }
+  nav button { touch-action: manipulation; cursor: pointer; }
+</style>
+<script id="workspace-navigation-controller">
+(function () {
+  function switchWorkspace(pageId, clickedButton) {
+    const pages = Array.from(document.querySelectorAll('main .page'));
+    const target = document.getElementById(pageId);
+    if (!target || !pages.includes(target)) {
+      console.error('Election Monitor: missing workspace page:', pageId);
+      return false;
+    }
+    pages.forEach(function (page) {
+      const isSelected = page === target;
+      page.hidden = !isSelected;
+      page.classList.toggle('active', isSelected);
+      if (isSelected) page.removeAttribute('aria-hidden');
+      else page.setAttribute('aria-hidden', 'true');
+    });
+    document.querySelectorAll('nav button').forEach(function (button) {
+      const isSelected = button === clickedButton ||
+        (button.getAttribute('onclick') || '').indexOf("showPage('" + pageId + "'") !== -1 ||
+        (button.getAttribute('onclick') || '').indexOf('showPage("' + pageId + '"') !== -1;
+      button.classList.toggle('active', isSelected);
+      if (isSelected) button.setAttribute('aria-current', 'page');
+      else button.removeAttribute('aria-current');
+    });
+    if (pageId === 'situation-room') {
+      requestAnimationFrame(function () {
+        document.querySelectorAll('#situation-room .benue-live-map').forEach(function (node) {
+          if (node._leafletMap && typeof node._leafletMap.invalidateSize === 'function') node._leafletMap.invalidateSize();
+        });
+      });
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return true;
+  }
+  window.showPage = switchWorkspace;
+  document.addEventListener('click', function (event) {
+    const button = event.target && event.target.closest ? event.target.closest('nav button[onclick*="showPage("]') : null;
+    if (!button) return;
+    const code = button.getAttribute('onclick') || '';
+    const match = code.match(/showPage\s*\(\s*['"]([^'"]+)['"]/);
+    if (!match) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    switchWorkspace(match[1], button);
+  }, true);
+  function initialise() {
+    const pages = Array.from(document.querySelectorAll('main .page'));
+    const active = pages.find(function (page) { return page.classList.contains('active'); }) ||
+      document.getElementById('dashboard');
+    if (!active) return;
+    pages.forEach(function (page) {
+      const isSelected = page === active;
+      page.hidden = !isSelected;
+      page.classList.toggle('active', isSelected);
+      if (isSelected) page.removeAttribute('aria-hidden');
+      else page.setAttribute('aria-hidden', 'true');
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialise, { once: true });
+  else initialise();
+})();
+</script>
+
+</body>
           </html>
           
