@@ -2106,7 +2106,7 @@ document.addEventListener('DOMContentLoaded', function(){
    body.innerHTML=(back?'<button class="bd-back" onclick="'+back+'">← Back</button>':'')+'<div class="bd-panel"><h3>Could not load this directory</h3><p class="bd-note">'+esc(message)+'</p><p class="bd-note">You can still open the source directory directly while the data service is unavailable.</p><a href="https://nigeria2.com/states/benue/polling-units" target="_blank" rel="noopener">Open Benue electoral directory ↗</a></div>';
  }
  window.openBenueLgaDrilldown=async function(name){
-   const row=(window.benueDirectoryData||[]).find(x=>String(x[0]).toLowerCase()===String(name).toLowerCase());
+   const rows=(typeof benueDirectoryData!=='undefined'?benueDirectoryData:[]); const row=rows.find(x=>String(x[0]).toLowerCase()===String(name).toLowerCase());
    if(!row){renderError('The selected LGA is not in the Benue directory.');open();return;}
    current={lga:row[0],lgaSlug:slugFromUrl(row[3]),ward:null,wardSlug:null,pu:null,puName:null};
    title.textContent=row[0]+' LGA · Council wards';
