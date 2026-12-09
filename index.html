@@ -1111,6 +1111,19 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
 <!-- AGENTS -->
 <div id="agents" class="page">
     <h2>Account Management</h2>
+    <div id="agentDashboard" class="section" hidden>
+      <div class="dashboard-section-heading"><div><span class="eyebrow">FIELD OPERATIONS</span><h2>Agent workspace</h2></div><span class="live-pill"><i></i> Agent account</span></div>
+      <p id="agentWelcome" class="description">Welcome. Select your assigned polling location and submit factual field observations.</p>
+      <div class="cards"><article class="card"><p>Your reports</p><h3 id="agentReportCount">0</h3></article><article class="card"><p>Awaiting review</p><h3 id="agentPendingCount">0</h3></article><article class="card"><p>Your role</p><h3>Field Agent</h3></article></div>
+      <div class="cards" style="margin-top:14px">
+        <button type="button" class="live-action" onclick="showPage('live-reports',document.getElementById('liveReportsNav'))">Start a live report</button>
+        <button type="button" class="live-action" onclick="showPage('polling-unit-centre',document.querySelector('nav button[onclick*=polling-unit-centre]'))">Find polling unit</button>
+        <button type="button" class="live-action" onclick="showPage('chat-centre',document.getElementById('chatNavButton'))">Contact your team</button>
+      </div>
+      <section class="section"><h3>My field activity</h3><p class="description">Your recent submissions and their review status appear in Live Reports. Attach photos and videos to reports when needed.</p><button type="button" class="live-action" onclick="showPage('live-reports',document.getElementById('liveReportsNav'))">View my reports</button></section>
+      <section class="section"><h3>Location sharing</h3><p class="description">Share your phone GPS position voluntarily while on duty. Stop sharing whenever you finish.</p><button type="button" class="live-location-start" onclick="showPage('live-reports',document.getElementById('liveReportsNav'))">Open GPS check-in</button></section>
+    </div>
+    <div id="accountManagementTools">
     <p class="description">Manage authorised observation accounts according to your assigned role.</p>
     <div class="section">
       <h3>Choose your account access</h3>
@@ -1145,6 +1158,7 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
             <p id="createAccountStatus" role="status" style="margin-top:12px;color:#526176"></p>
         </form>
         <div id="managedAccounts" aria-live="polite"></div>
+    </div>
     </div>
 </div>
 
@@ -1400,10 +1414,10 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
                 <option value="">Choose LGA</option>
                 <option>Ado</option><option>Agatu</option><option>Apa</option><option>Buruku</option><option>Gboko</option><option>Guma</option><option>Gwer East</option><option>Gwer West</option><option>Katsina-Ala</option><option>Konshisha</option><option>Kwande</option><option>Logo</option><option>Makurdi</option><option>Obi</option><option>Ogbadibo</option><option>Ohimini</option><option>Oju</option><option>Okpokwu</option><option>Otukpo</option><option>Tarka</option><option>Ukum</option><option>Ushongo</option><option>Vandeikya</option>
             </select>
-            <label for="liveWard">Ward</label>
-            <input id="liveWard" required maxlength="120" placeholder="Enter ward name">
-            <label for="livePollingUnit">Polling unit / location</label>
-            <input id="livePollingUnit" required maxlength="180" placeholder="Enter polling unit name">
+            <label for="liveWard">Council Ward</label>
+            <select id="liveWard" required><option value="">Choose LGA first</option></select>
+            <label for="livePollingUnit">Registered polling unit</label>
+            <select id="livePollingUnit" required disabled><option value="">Choose ward first</option></select>
             <label for="livePollingCode">INEC polling-unit code (if known)</label>
             <input id="livePollingCode" maxlength="60" placeholder="Optional code">
             <label for="liveReportType">Report category</label>
