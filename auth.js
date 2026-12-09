@@ -1650,30 +1650,40 @@ async function loadSuperAdminMembers(){
   card.append(title,detail,actions);host.append(card);
  });
 }
-el("superAdminLogoutButton")?.addEventListener("click",()=>{
- el("logoutButton")?.click();
-});
-
-el("logoutButton").addEventListener("click",async()=>{
+async function performLogout(){
+  const controls=[...document.querySelectorAll("[data-auth-logout]")];
+  controls.forEach(button=>button.disabled=true);
   const {error}=await supabase.auth.signOut();
-  if(error){setStatus(error.message,true);return;}
+  if(error){
+    controls.forEach(button=>button.disabled=false);
+    setStatus(error.message,true);
+    const candidateStatus=el("candidateLoginStatus");
+    if(candidateStatus)candidateStatus.textContent=error.message;
+    return;
+  }
   await stopAgentLocationSharing();
   if(liveChannel){await supabase.removeChannel(liveChannel);liveChannel=null;}
   activeProfile=null;
-  el("logoutButton").hidden=true;
-  el("accountStats").hidden=true;
-  el("createAccountForm").hidden=true;
-  el("accountRoleTitle").textContent="Sign in required";
-  el("accountRoleMessage").textContent="Sign in through Account Login to view the tools permitted for your role.";
-  el("managedAccounts").replaceChildren();
+  controls.forEach(button=>{button.hidden=true;button.disabled=false;});
+  if(el("accountStats"))el("accountStats").hidden=true;
+  if(el("createAccountForm"))el("createAccountForm").hidden=true;
+  if(el("accountRoleTitle"))el("accountRoleTitle").textContent="Sign in required";
+  if(el("accountRoleMessage"))el("accountRoleMessage").textContent="Sign in through Account Login to view the tools permitted for your role.";
+  if(el("managedAccounts"))el("managedAccounts").replaceChildren();
   if(el("superAdminMembers"))el("superAdminMembers").replaceChildren();
-  setStatus("You have signed out.");
+  if(el("candidateLoginPassword"))el("candidateLoginPassword").value="";
+  if(el("loginPassword"))el("loginPassword").value="";
+  setStatus("You have signed out. Sign in again to continue.");
+  if(el("candidateLoginStatus"))el("candidateLoginStatus").textContent="You have signed out.";
+  if(window.showPage)window.showPage("login",document.querySelector('[data-page="login"]'));
   await loadLiveReports();
   await loadResultCentre();
   await loadIncidentCentre();
   await loadOperationsAnalytics();
+}
+document.querySelectorAll("[data-auth-logout]").forEach(button=>{
+  button.addEventListener("click",performLogout);
 });
-
 el("createAccountForm").addEventListener("submit",async event=>{
  event.preventDefault();const output=el("createAccountStatus"),role=el("newUserRole").value;
  const managerId=role==="agent"?(activeProfile.role==="sub_manager"?activeProfile.id:(el("assignedManager").value||null)):null;
