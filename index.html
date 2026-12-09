@@ -1781,21 +1781,7 @@ const selectedOfficialPUs = {
 "Logo":[["Mbadyul","ABEDA MARKET SQUARE","07-12-01-006"],["Mbagber","NKST PRIMARY SCHOOL ANYIIR","07-12-02-002"],["Mbater","ASOM VILLAGE SQUARE","07-12-03-001"],["Mbayam","LGEA PRIMARY SCHOOL TSENGE","07-12-04-003"],["Tombo","AYILAMO MARKET SQUARE","07-12-07-014"]]
 };
 function openLGA(name) {
-    const info=benueLgaInfo[name]||{hq:"Not listed",zone:"Benue State"};
-    const rows=selectedOfficialPUs[name]||[];
-    const count=rows.length;
-    const list=rows.length
-      ? '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:16px 0 8px"><h5 style="color:#17334e">Available polling-unit records</h5><span style="font-size:10px;background:#e7f6f1;color:#08785f;padding:5px 8px;border-radius:20px;font-weight:800">'+count+' sample entries</span></div><p style="font-size:11px;color:#94621a;margin-bottom:9px">These are selected entries from an INEC mock-exercise extract, not the complete polling-unit register for this LGA.</p><div class="pu-table-wrap"><table class="pu-table"><thead><tr><th>Ward</th><th>Polling unit / location</th><th>INEC code</th></tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
-      : '<div style="margin-top:16px;padding:13px;background:#fff8e8;border:1px solid #f1dfb7;border-radius:10px"><strong style="font-size:12px;color:#805b13">Complete polling-unit data not loaded</strong><p style="font-size:11px;color:#806b48;margin-top:5px">No verified sample rows for this LGA are included in the current extract. Open INEC’s locator to view the official records.</p></div>';
-    const resultPanel='<section class="section" style="margin-top:16px;padding:14px;border:1px solid #cbd9e8;border-radius:12px;background:#f8fbff"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h4 style="margin:0;color:#17334e">2027 Election Results · '+name+' LGA</h4><span style="background:#fff1ce;color:#805b13;padding:6px 10px;border-radius:20px;font-size:10px;font-weight:900">AWAITING RESULTS</span></div><p style="font-size:11px;color:#61738a;margin:8px 0 12px">Results will be displayed by council ward and polling unit when official or authorised party-agent records are received. No figures are being assumed or pre-filled.</p><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px"><div style="padding:12px;border:1px solid #d9e4ef;border-radius:9px;background:#fff"><strong style="font-size:12px;color:#17334e">INEC official result</strong><p style="font-size:11px;color:#806b48;margin:6px 0">Awaiting official INEC publication / verified upload.</p><a class="pu-link" href="https://cvr.inecnigeria.org/locator/browse/7/" target="_blank" rel="noopener">Open INEC locator ↗</a></div><div style="padding:12px;border:1px solid #d9e4ef;border-radius:9px;background:#fff"><strong style="font-size:12px;color:#17334e">Party-agent result upload</strong><p style="font-size:11px;color:#61738a;margin:6px 0">Authorised agents can submit polling-unit figures and result-sheet evidence.</p><button type="button" class="pu-link" onclick="showPage('results-centre',document.querySelector('nav button[onclick*=results-centre]'))">Open agent result upload →</button></div><div style="padding:12px;border:1px solid #d9e4ef;border-radius:9px;background:#fff"><strong style="font-size:12px;color:#17334e">INEC vs party-agent difference</strong><p style="font-size:11px;color:#61738a;margin:6px 0">Comparison will show each party’s vote difference once both records for the same polling unit are available.</p><span style="display:inline-block;background:#fff1ce;color:#805b13;padding:6px 9px;border-radius:20px;font-size:10px;font-weight:800">AWAITING BOTH SOURCES</span></div></div><p style="font-size:10px;color:#758397;margin-top:10px">INEC figures must be sourced from official INEC result sheets or releases and verified before being labelled official. Party-agent uploads remain separate and are not official INEC results.</p></section>';\n    const html='<span class="eyebrow">SELECTED LOCAL GOVERNMENT</span><h4>'+name+' LGA</h4><p>Headquarters: <strong>'+info.hq+'</strong><br>Senatorial zone: <strong>'+info.zone+'</strong></p>'+list+'<a class="pu-link" href="https://cvr.inecnigeria.org/locator/browse/7/" target="_blank" rel="noopener">Open official INEC Benue polling-unit locator ↗</a><p style="font-size:10px;color:#758397;margin-top:9px">The INEC locator is the source for the complete, current polling-unit list. Confirm assignments against INEC before operational use.</p>'+resultPanel;
-    const detail=document.getElementById('lgaDetail'), directoryDetail=document.getElementById('lgaDirectoryDetail');
-    if(detail) detail.innerHTML=html;
-    if(directoryDetail) directoryDetail.innerHTML=html;
-    const title=document.getElementById('lgaPageTitle');
-    if(title) title.textContent=name+' LGA · Polling-unit directory';
-    document.querySelectorAll('.lga-pin').forEach(b=>b.classList.toggle('selected',b.textContent.trim().toLowerCase()===name.toLowerCase()));
-    const navButton=Array.from(document.querySelectorAll('nav button')).find(b=>b.textContent.trim()==='LGA Monitoring');
-    if(navButton) showPage('lgas',navButton);
+    if (window.openBenueLgaDrilldown) return window.openBenueLgaDrilldown(name);
 }
 
 /* Benue LGA → ward → polling-unit directory.
@@ -1855,11 +1841,7 @@ function mountBenueAppDirectory(oldMap){
  const names=new Set(benueDirectoryData.map(x=>x[0].toLowerCase().replace(/[^a-z]/g,'')));
  const findInfo=name=>benueDirectoryData.find(x=>x[0].toLowerCase().replace(/[^a-z]/g,'')===name.toLowerCase().replace(/[^a-z]/g,''));
  function showLGA(name){
-  const info=findInfo(name);if(!info)return;
-  const [lga,wards,pus,url]=info;
-  const detailHTML='<span class="eyebrow">SELECTED LOCAL GOVERNMENT</span><h4>'+lga+' LGA</h4><p><strong>'+wards+' wards</strong> · <strong>'+pus.toLocaleString()+' polling units</strong></p><p>Select the council ward in the directory below to view its polling units.</p><a class="pu-link" href="'+url+'" target="_blank" rel="noopener">Open '+lga+' ward & polling-unit directory ↗</a><button type="button" class="pu-link" onclick="openPollingUnitIntelligence(\''+lga+'\')">Open Polling Unit Intelligence →</button><iframe class="lga-directory-frame" loading="lazy" title="'+lga+' wards and polling units" src="'+url+'"></iframe><p class="map-note">Directory source: Nigeria 2.0. Confirm operational assignments with the official INEC locator before use.</p>';
-  ['lgaDetail','lgaDirectoryDetail','situationLgaDetail'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=detailHTML;});
-  const title=document.getElementById('lgaPageTitle');if(title)title.textContent=lga+' LGA · '+wards+' wards · '+pus.toLocaleString()+' polling units';
+  if(window.openBenueLgaDrilldown) window.openBenueLgaDrilldown(name);
  }
  Promise.all([loadBenueLeaflet(),loadBenueBoundaries()]).then(([L,data])=>{
   const map=L.map(mapNode,{scrollWheelZoom:false,zoomControl:true,maxBoundsViscosity:1}).setView([7.75,8.75],8);
@@ -2044,6 +2026,135 @@ document.addEventListener('DOMContentLoaded', function(){
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialise, { once: true });
   else initialise();
+})();
+</script>
+
+
+<!-- Benue LGA → ward → polling-unit historical results and 2027 countdown drill-down. -->
+<style id="benue-drilldown-styles">
+#benueDrilldown{position:fixed;inset:0;z-index:10050;display:none;background:rgba(7,20,36,.68);padding:12px;overflow:auto}
+#benueDrilldown.open{display:flex;align-items:flex-start;justify-content:center}
+#benueDrilldown .bd-shell{width:min(100%,980px);margin:18px auto;background:#fff;border-radius:18px;box-shadow:0 22px 70px #0005;overflow:hidden;color:#172b45}
+#benueDrilldown .bd-head{position:sticky;top:0;z-index:2;padding:15px 18px;background:linear-gradient(120deg,#123d5c,#087f72);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#benueDrilldown .bd-head h2{font-size:18px;margin:0;color:#fff}
+#benueDrilldown .bd-close{border:1px solid #ffffff80;background:#ffffff18;color:#fff;border-radius:10px;padding:8px 12px;font-weight:800}
+#benueDrilldown .bd-body{padding:16px}
+#benueDrilldown .bd-crumb{font-size:12px;color:#61738a;margin-bottom:12px}
+#benueDrilldown .bd-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px}
+#benueDrilldown .bd-item{display:block;width:100%;text-align:left;border:1px solid #d6e1ed;border-radius:12px;padding:12px;background:linear-gradient(145deg,#f8fbff,#edf7f4);color:#172b45}
+#benueDrilldown .bd-item strong{display:block;font-size:13px}
+#benueDrilldown .bd-item small{display:block;color:#61738a;margin-top:4px}
+#benueDrilldown .bd-panel{border:1px solid #d8e2ec;border-radius:13px;padding:14px;margin:12px 0;background:#f8fbff}
+#benueDrilldown .bd-panel h3{margin:0 0 9px;font-size:15px;color:#17334e}
+#benueDrilldown .bd-status{display:inline-block;border-radius:20px;padding:6px 9px;font-size:10px;font-weight:900;background:#fff0c8;color:#805b13}
+#benueDrilldown .bd-votes{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+#benueDrilldown .bd-vote{background:#fff;border:1px solid #dce5ee;border-radius:10px;padding:10px}
+#benueDrilldown .bd-vote strong{display:block;font-size:17px}
+#benueDrilldown .bd-vote small{font-size:10px;color:#66798e}
+#benueDrilldown .bd-counts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#benueDrilldown .bd-count{padding:10px 4px;text-align:center;background:#f1f6fb;border-radius:9px}
+#benueDrilldown .bd-count strong{display:block;font-size:19px;color:#0c6f63}
+#benueDrilldown .bd-count small{font-size:10px;color:#66798e}
+#benueDrilldown .bd-note{font-size:11px;color:#64778a;line-height:1.5}
+#benueDrilldown .bd-back{border:0;background:#e8f0f7;color:#17334e;padding:8px 11px;border-radius:9px;font-weight:800;margin:0 0 12px}
+#benueDrilldown .bd-search{width:100%;padding:11px;border:1px solid #cbd8e5;border-radius:10px;margin:0 0 12px}
+@media(max-width:520px){#benueDrilldown{padding:0}#benueDrilldown .bd-shell{margin:0;border-radius:0;min-height:100%}#benueDrilldown .bd-counts{grid-template-columns:repeat(2,1fr)}}
+</style>
+<div id="benueDrilldown" aria-hidden="true">
+ <div class="bd-shell" role="dialog" aria-modal="true" aria-labelledby="bdTitle">
+  <div class="bd-head"><h2 id="bdTitle">Benue Election Explorer</h2><button class="bd-close" type="button" onclick="closeBenueDrilldown()">Close ✕</button></div>
+  <div class="bd-body" id="bdBody"><p>Loading Benue election directory…</p></div>
+ </div>
+</div>
+<script id="benue-drilldown-controller">
+(function(){
+ const API='https://api.nigeria2.com/elections/2023/benue/';
+ const root=document.getElementById('benueDrilldown');
+ const body=document.getElementById('bdBody');
+ const title=document.getElementById('bdTitle');
+ let current={lga:null,lgaSlug:null,ward:null,wardSlug:null,pu:null,puName:null};
+ let timer=null;
+ const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const slugFromUrl=url=>{const m=String(url||'').match(/polling-units\/(\d+-[a-z0-9-]+)/i);return m?m[1]:''};
+ async function getJson(url){const r=await fetch(url,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('Directory service returned '+r.status);return r.json();}
+ function findArray(obj,keys){
+   for(const k of keys){if(obj&&Array.isArray(obj[k]))return obj[k];}
+   if(obj&&obj.data){for(const k of keys){if(Array.isArray(obj.data[k]))return obj.data[k];}}
+   return [];
+ }
+ function field(obj,keys){for(const k of keys){if(obj&&obj[k]!=null)return obj[k];}return '';}
+ function wardCode(w){return String(field(w,['ward_code','code','wardCode','geo_code','id'])).replace(/\//g,'-');}
+ function wardName(w){return String(field(w,['ward','name','ward_name','title']));}
+ function puCode(p){return String(field(p,['pu_code','code','polling_unit_code','pollingUnitCode']));}
+ function puName(p){return String(field(p,['pu_name','name','polling_unit_name','pollingUnitName','location']));}
+ function formatDateCountdown(target){
+   const d=new Date(target).getTime(),diff=Math.max(0,d-Date.now());
+   return {days:Math.floor(diff/86400000),hours:Math.floor(diff%86400000/3600000),minutes:Math.floor(diff%3600000/60000),seconds:Math.floor(diff%60000/1000)};
+ }
+ function countdownHtml(){
+   const items=[['Presidential / National Assembly','2027-01-16T00:00:00+01:00'],['Governorship / State Assembly','2027-02-06T00:00:00+01:00']];
+   return '<div class="bd-panel"><h3>2027 election countdown</h3><div class="bd-grid">'+items.map((it,i)=>{const t=formatDateCountdown(it[1]);return '<div class="bd-panel"><strong>'+it[0]+'</strong><p class="bd-note">'+(i===0?'16 January 2027':'6 February 2027')+'</p><div class="bd-counts" data-countdown="'+it[1]+'"><div class="bd-count"><strong>'+t.days+'</strong><small>Days</small></div><div class="bd-count"><strong>'+t.hours+'</strong><small>Hours</small></div><div class="bd-count"><strong>'+t.minutes+'</strong><small>Minutes</small></div><div class="bd-count"><strong>'+t.seconds+'</strong><small>Seconds</small></div></div></div>';}).join('')+'</div><p class="bd-note">Countdowns use the revised INEC timetable. The same applicable countdown is shown for every polling unit in the selected constituency.</p></div>';
+ }
+ function startTimer(){
+   if(timer)clearInterval(timer);
+   timer=setInterval(()=>{root.querySelectorAll('[data-countdown]').forEach(el=>{const t=formatDateCountdown(el.dataset.countdown);el.innerHTML=[['Days',t.days],['Hours',t.hours],['Minutes',t.minutes],['Seconds',t.seconds]].map(x=>'<div class="bd-count"><strong>'+x[1]+'</strong><small>'+x[0]+'</small></div>').join('');});},1000);
+ }
+ function open(){root.classList.add('open');root.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
+ window.closeBenueDrilldown=function(){root.classList.remove('open');root.setAttribute('aria-hidden','true');document.body.style.overflow='';if(timer)clearInterval(timer);};
+ root.addEventListener('click',e=>{if(e.target===root)window.closeBenueDrilldown();});
+ function renderError(message,back){
+   body.innerHTML=(back?'<button class="bd-back" onclick="'+back+'">← Back</button>':'')+'<div class="bd-panel"><h3>Could not load this directory</h3><p class="bd-note">'+esc(message)+'</p><p class="bd-note">You can still open the source directory directly while the data service is unavailable.</p><a href="https://nigeria2.com/states/benue/polling-units" target="_blank" rel="noopener">Open Benue electoral directory ↗</a></div>';
+ }
+ window.openBenueLgaDrilldown=async function(name){
+   const row=(window.benueDirectoryData||[]).find(x=>String(x[0]).toLowerCase()===String(name).toLowerCase());
+   if(!row){renderError('The selected LGA is not in the Benue directory.');open();return;}
+   current={lga:row[0],lgaSlug:slugFromUrl(row[3]),ward:null,wardSlug:null,pu:null,puName:null};
+   title.textContent=row[0]+' LGA · Council wards';
+   body.innerHTML='<p>Loading all '+row[1]+' council wards…</p>';open();
+   try{
+     const data=await getJson(API+current.lgaSlug);
+     const wards=findArray(data,['wards','items','results','records']);
+     if(!wards.length)throw new Error('The ward list was not returned in the expected format.');
+     body.innerHTML='<div class="bd-crumb">BENUE STATE › '+esc(row[0].toUpperCase())+' LGA</div><p class="bd-note">'+row[1]+' council wards · '+Number(row[2]).toLocaleString()+' polling units. Select a ward to list its polling units.</p><input class="bd-search" id="bdWardSearch" placeholder="Search council wards…" aria-label="Search council wards"><div class="bd-grid" id="bdWardList">'+wards.map(w=>'<button class="bd-item" type="button" data-ward="'+esc(wardCode(w))+'" data-name="'+esc(wardName(w))+'"><strong>'+esc(wardName(w))+'</strong><small>'+esc(wardCode(w).replace(/-/g,'/'))+' · '+esc(field(w,['polling_units_count','polling_unit_count','polling_units','pu_count','total_polling_units']))+' polling units</small></button>').join('')+'</div><p class="bd-note">Geographic and polling-unit directory attribution: Nigeria 2.0. Figures are a third-party transcription/reference and should be checked against INEC.</p>';
+     document.getElementById('bdWardSearch').addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('#bdWardList .bd-item').forEach(b=>b.hidden=!b.dataset.name.toLowerCase().includes(q)||!b.dataset.ward.includes(q));});
+     document.querySelectorAll('#bdWardList .bd-item').forEach(b=>b.addEventListener('click',()=>window.openBenueWardDrilldown(b.dataset.ward,b.dataset.name)));
+   }catch(e){renderError(e.message,null);}
+ };
+ window.openBenueWardDrilldown=async function(code,name){
+   current.wardSlug=String(code).replace(/\//g,'-');current.ward=name;current.pu=null;
+   title.textContent=name+' Ward · Polling units';
+   body.innerHTML='<button class="bd-back" onclick="openBenueLgaDrilldown(\''+esc(current.lga)+'\')">← '+esc(current.lga)+' LGA</button><p>Loading polling units…</p>';
+   try{
+     const data=await getJson(API+current.lgaSlug+'/'+current.wardSlug);
+     const units=findArray(data,['polling_units','pollingUnits','units','items','records','results']);
+     if(!units.length)throw new Error('Polling-unit records were not returned in the expected format.');
+     body.innerHTML='<button class="bd-back" onclick="openBenueLgaDrilldown(\''+esc(current.lga)+'\')">← '+esc(current.lga)+' LGA</button><div class="bd-crumb">'+esc(current.lga.toUpperCase())+' › '+esc(name.toUpperCase())+'</div><p class="bd-note">'+units.length+' polling-unit records. Select a polling unit to view its 2023 historical result and 2027 countdown.</p><input class="bd-search" id="bdPuSearch" placeholder="Search polling unit name or INEC code…" aria-label="Search polling units"><div class="bd-grid" id="bdPuList">'+units.map(p=>'<button class="bd-item" type="button" data-code="'+esc(puCode(p))+'" data-name="'+esc(puName(p))+'"><strong>'+esc(puName(p))+'</strong><small>'+esc(puCode(p))+' · '+esc(field(p,['registered_voters','registered','voters']))+' registered voters</small></button>').join('')+'</div>';
+     document.getElementById('bdPuSearch').addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('#bdPuList .bd-item').forEach(b=>b.hidden=!(b.dataset.name.toLowerCase().includes(q)||b.dataset.code.toLowerCase().includes(q)));});
+     document.querySelectorAll('#bdPuList .bd-item').forEach(b=>b.addEventListener('click',()=>window.openBenuePollingUnitResult(b.dataset.code,b.dataset.name)));
+   }catch(e){renderError(e.message,'openBenueLgaDrilldown(\''+esc(current.lga)+'\')');}
+ };
+ window.openBenuePollingUnitResult=async function(code,name){
+   current.pu=code;current.puName=name;
+   title.textContent='Polling Unit · '+name;
+   body.innerHTML='<p>Loading 2023 historical results…</p>';
+   try{
+     const parts=String(code).split('/');
+     const pu=parts[parts.length-1];
+     const data=await getJson(API+current.lgaSlug+'/'+current.wardSlug+'/'+pu);
+     const results=Array.isArray(data.result)?data.result:(Array.isArray(data.results)?data.results:[]);
+     const pres=results.find(r=>String(r.election_type||r.office).toLowerCase()==='presidential'&&String(r.year)==='2023');
+     const votes=pres&&pres.parties?pres.parties:{};
+     const entries=Object.entries(votes).filter(x=>Number.isFinite(Number(x[1]))).sort((a,b)=>Number(b[1])-Number(a[1]));
+     const sheets=Array.isArray(data.sheets)?data.sheets:[];
+     const presSheet=sheets.find(x=>String(x.election_type)==='presidential');
+     const total=pres&&pres.total_votes!=null?pres.total_votes:entries.reduce((n,x)=>n+Number(x[1]),0);
+     const confidence=pres&&pres.confidence!=null?pres.confidence+' / 100 · '+String(pres.confidence_band||'').toUpperCase():'Not stated';
+     const historic=pres&&entries.length?'<div class="bd-votes">'+entries.map(x=>'<div class="bd-vote"><small>'+esc(x[0])+'</small><strong>'+Number(x[1]).toLocaleString()+'</strong><small>votes</small></div>').join('')+'</div><p class="bd-note">Total votes recorded: <strong>'+Number(total).toLocaleString()+'</strong> · Winner: <strong>'+esc(pres.winner||entries[0][0])+'</strong> · Confidence: '+esc(confidence)+'</p>':'<p class="bd-note">No usable 2023 presidential vote breakdown is currently recorded for this polling unit. The result is not being guessed. Open the source page to check available evidence and result sheets.</p>';
+     const sheetLink=presSheet&&presSheet.sheet_url?'<p><a href="'+esc(presSheet.sheet_url)+'" target="_blank" rel="noopener">Open 2023 INEC result sheet ↗</a></p>':'';
+     body.innerHTML='<button class="bd-back" onclick="openBenueWardDrilldown(\''+esc(current.wardSlug)+'\',\''+esc(current.ward)+'\')">← '+esc(current.ward)+' Ward</button><div class="bd-crumb">'+esc(current.lga.toUpperCase())+' › '+esc(current.ward.toUpperCase())+' › '+esc(code)+'</div><div class="bd-panel"><h3>2023 Historical Presidential Result</h3><p class="bd-note">'+esc(name)+' · INEC polling-unit code '+esc(code)+'</p>'+historic+sheetLink+'<p class="bd-note">Source: Nigeria 2.0 open election data, based on result-sheet transcriptions. These are evidence-based readings, not a definitive INEC declaration. Verify the attached sheet before treating a figure as official.</p><p><a href="https://nigeria2.com/elections/2023/results/presidential/benue/'+esc(current.lgaSlug)+'/'+esc(current.wardSlug)+'/'+esc(pu)+'" target="_blank" rel="noopener">View full 2023 result evidence and other election offices ↗</a></p></div><div class="bd-panel"><h3>2027 Result Status</h3><span class="bd-status">AWAITING RESULTS</span><p class="bd-note">No 2027 result is available yet. This polling unit will remain awaiting results until authorised results are submitted and verified.</p></div>'+countdownHtml();
+     startTimer();
+   }catch(e){renderError(e.message,'openBenueWardDrilldown(\''+esc(current.wardSlug)+'\',\''+esc(current.ward)+'\')');}
+ };
 })();
 </script>
 
