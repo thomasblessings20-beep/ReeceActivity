@@ -333,6 +333,19 @@ async function loadProfile(user) {
   if(data.role==="candidate") await loadCandidateLiveResults().catch(error=>console.error("Candidate results failed to load:",error));
   configureLiveLocationAccess();
   startLiveUpdates();
+  // Re-assert the role workspace after background loaders finish.
+  if(data.role==="agent"){
+    const page=document.getElementById("agents");
+    const dashboard=document.getElementById("agentDashboard");
+    const tools=el("accountManagementTools");
+    if(dashboard)dashboard.hidden=false;
+    if(tools)tools.hidden=true;
+    const navButton=document.querySelector('nav button[onclick*="agents"]');
+    const opened=window.showPage ? window.showPage("agents",navButton) : false;
+    if(!opened && page) document.querySelectorAll("main .page").forEach(item=>item.classList.toggle("active",item===page));
+    if(page?.classList.contains("active"))setStatus("Agent workspace opened successfully.");
+    else setStatus("Login succeeded, but the Agent workspace could not be opened. Please refresh and try again.",true);
+  }
 }
 
 
