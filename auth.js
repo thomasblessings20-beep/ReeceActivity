@@ -1650,7 +1650,7 @@ async function performLogout(){
   const controls=[...document.querySelectorAll("[data-auth-logout]")];
   controls.forEach(button=>button.disabled=true);
   try{
-    const {error}=await supabase.auth.signOut({scope:"global"});
+    const {error}=await supabase.auth.signOut({scope:"local"});
     if(error)throw error;
     // Clear the signed-in UI immediately after Supabase confirms sign-out.
     activeProfile=null;
