@@ -1819,3 +1819,46 @@ supabase.auth.getSession().then(async({data,error})=>{
     await loadLiveReports();
   }
 });
+
+
+/* Election-day activation for field live reporting and evidence uploads. */
+(function(){
+ const ELECTION_DAYS=new Set(["2027-01-16","2027-02-06"]);
+ function lagosDate(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Lagos",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());}
+ function isElectionDay(){return ELECTION_DAYS.has(lagosDate());}
+ function nextElectionDay(){const today=lagosDate();return [...ELECTION_DAYS].sort().find(day=>day>=today)||null;}
+ function noticeText(){const next=nextElectionDay();return next
+  ?"Election-day live reporting and uploads are not open yet. Please wait until election day ("+new Date(next+"T00:00:00+01:00").toLocaleDateString("en-NG",{day:"numeric",month:"long",year:"numeric"})+"). Live and upload access will activate automatically on that day."
+  :"Election-day reporting access is currently closed. Please wait for the next officially scheduled election day.";}
+ function update(){
+  const open=isElectionDay();
+  const form=document.getElementById("liveReportForm");
+  const loc=document.getElementById("startLiveLocation");
+  let banner=document.getElementById("electionDayGateNotice");
+  if(!banner){
+   banner=document.createElement("div");banner.id="electionDayGateNotice";
+   banner.style.cssText="margin:12px 0;padding:14px 16px;border-radius:12px;border:1px solid #d9a441;background:#fff8e8;color:#65430b;font-weight:600;line-height:1.5";
+   if(form?.parentNode)form.parentNode.insertBefore(banner,form);
+   else document.getElementById("liveLocationPanel")?.appendChild(banner);
+  }
+  banner.textContent=open?"ELECTION DAY: Live reporting and evidence uploads are now enabled. Please report only genuine, on-the-ground observations.":noticeText();
+  banner.hidden=false;
+  if(form){
+   form.querySelectorAll("button[type=submit],input[type=file]").forEach(control=>{control.disabled=!open;});
+   form.querySelectorAll("button[type=submit]").forEach(button=>{button.title=open?"":"Available on election day only";});
+  }
+  if(loc){loc.disabled=!open;loc.title=open?"":"GPS Go Live activates on election day only";}
+  const status=document.getElementById("agentLocationStatus");
+  if(!open&&status&&status.textContent.includes("live"))status.textContent="GPS sharing is unavailable until election day.";
+ }
+ document.addEventListener("DOMContentLoaded",update);
+ document.addEventListener("change",event=>{if(event.target?.id==="liveReportForm")update();});
+ document.addEventListener("click",event=>{
+  const target=event.target.closest("#startLiveLocation");
+  if(target&&!isElectionDay()){event.preventDefault();event.stopImmediatePropagation();update();alert(noticeText());}
+ },true);
+ document.addEventListener("submit",event=>{
+  if(event.target?.id==="liveReportForm"&&!isElectionDay()){event.preventDefault();event.stopImmediatePropagation();update();alert(noticeText());}
+ },true);
+ update();setInterval(update,60000);
+})();
