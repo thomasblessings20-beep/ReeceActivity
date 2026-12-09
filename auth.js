@@ -382,6 +382,8 @@ async function renderAccountTools() {
           ? "Candidate access: watch live result submissions and vote-tally charts. This account cannot submit reports, edit results, review evidence or view agent GPS."
           : "Sign in through Account Login to view the tools permitted for your role.";
   el("createAccountForm").hidden=!(role==="admin"||role==="sub_manager");
+  if(el("newUserPartyWrap"))el("newUserPartyWrap").hidden=role==="sub_manager";
+  if(el("newUserParty")){el("newUserParty").required=role==="admin";el("newUserParty").disabled=role==="sub_manager";el("newUserParty").value=role==="sub_manager"?(activeProfile.party_id||""):"";}
   if(role==="admin") {
     el("newUserRole").innerHTML='<option value="agent">Agent</option><option value="sub_manager">Sub-manager</option><option value="candidate">Candidate</option>';
   } else if(role==="sub_manager") {
@@ -1490,6 +1492,7 @@ el("resultSubmissionForm")?.addEventListener("submit",async event=>{
 
 el("newUserRole").addEventListener("change",()=>{
   if(activeProfile?.role==="admin") el("assignedManagerWrap").hidden=el("newUserRole").value!=="agent";
+  if(el("newUserParty"))el("newUserParty").required=activeProfile?.role==="admin";
 });
 
 async function performPortalLogin(email,password,expectedRole,outputId,selectedPartyId){
@@ -1568,6 +1571,8 @@ el("createAccountForm").addEventListener("submit",async event=>{
   } catch(error) { output.textContent=error.message||"Account creation failed."; }
 });
 
+loadPoliticalParties();
+syncLoginPartyRequirement();
 supabase.auth.onAuthStateChange(async(_event,session)=>{
   if(session?.user && !activeProfile) {
     try { await loadProfile(session.user); }
