@@ -1956,7 +1956,7 @@ function openPollingUnitIntelligence(lga){
 <script>
 (function(){
  const backStack=[];
- let currentPage=null;
+ let currentPage=document.querySelector("main .page.active")?.id||"dashboard";
  function navButtonFor(id){return document.querySelector('nav button[onclick*="'+id+'"]')||null;}
  window.goBackToPreviousPage=function(){
   const previous=backStack.pop()||"dashboard";
