@@ -1091,20 +1091,17 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
   <p class="live-privacy">Create Candidate, Party Agent or Sub-manager accounts. The member will receive an SMS verification code and must verify their phone before Super Admin approval. Super Admin privileges cannot be assigned through this form.</p>
   <form id="superAdminRegisterForm" class="live-report-form">
    <label for="superAdminNewName">Full name</label><input id="superAdminNewName" type="text" maxlength="100" required autocomplete="name" placeholder="Enter full name">
-   <label for="superAdminContactType">Login verification method</label>
-   <select id="superAdminContactType" required><option value="phone">Phone number + SMS verification</option><option value="email">Email address + email verification</option></select>
-   <div id="superAdminPhoneWrap"><label for="superAdminNewPhone">Mobile phone number</label><input id="superAdminNewPhone" type="tel" autocomplete="tel" placeholder="08012345678 or +2348012345678"></div>
-   <div id="superAdminEmailWrap" hidden><label for="superAdminNewEmail">Email address</label><input id="superAdminNewEmail" type="email" autocomplete="email" placeholder="member@example.com"></div>
+   <label for="superAdminNewEmail">Member email address</label><input id="superAdminNewEmail" type="email" required autocomplete="email" placeholder="member@example.com">
    <label for="superAdminNewPassword">Create initial login password</label><input id="superAdminNewPassword" type="password" minlength="10" autocomplete="new-password" required placeholder="At least 10 characters">
    <label for="superAdminConfirmPassword">Confirm password</label><input id="superAdminConfirmPassword" type="password" minlength="10" autocomplete="new-password" required placeholder="Enter the same password again">
    <label for="superAdminNewRole">Assign account role</label><select id="superAdminNewRole" required><option value="agent">Party Agent</option><option value="candidate">Party Candidate</option><option value="sub_manager">Sub-manager</option></select>
    <label for="superAdminNewParty">Political party</label><select id="superAdminNewParty" required><option value="">Loading registered parties…</option></select>
    <div id="superAdminManagerWrap" hidden><label for="superAdminNewManager">Assign agent to sub-manager (optional)</label><select id="superAdminNewManager"><option value="">No sub-manager assignment</option></select></div>
-   <button type="submit" class="live-action">Create login and send verification code</button>
+   <button type="submit" class="live-action">Create login and send email verification link</button>
    <p id="superAdminRegisterStatus" role="status" class="live-privacy"></p>
   </form>
  </section>
- <section class="section"><h3>All registered members</h3><p class="live-privacy">A member must verify their mobile number before the Approve button becomes available. Deactivated members cannot access protected election data.</p><div id="superAdminMembers" aria-live="polite"></div></section>
+ <section class="section"><h3>All registered members</h3><p class="live-privacy">A member must verify their email address before the Approve button becomes available. Deactivated members cannot access protected election data.</p><div id="superAdminMembers" aria-live="polite"></div></section>
 </div>
 
 <!-- AGENTS -->
@@ -1159,12 +1156,10 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
             
             <div id="loginEmailWrap"><label>Registered email address<br><input id="loginEmail" type="email" value="reeceaondonenge@gmail.com" autocomplete="username" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label></div>
             <div id="loginPasswordWrap"><label>Password<br><input id="loginPassword" type="password" autocomplete="current-password" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label></div>
-            <div id="loginMethodWrap" hidden><label>Sign-in method<br><select id="loginMethod" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"><option value="phone">Phone + SMS code</option><option value="email">Email + password</option></select></label></div>
+            
             <div id="loginPartyWrap" hidden><label>Political party<br><select id="loginParty" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"><option value="">Loading registered parties…</option></select></label></div>
-            <div id="loginPhoneWrap" hidden><label>Registered phone number<br><input id="loginPhone" type="tel" autocomplete="tel" placeholder="08012345678 or +2348012345678" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label></div>
-            <button id="loginSendOtp" type="button" hidden class="live-action">Send SMS verification code</button>
-            <div id="loginOtpWrap" hidden><label>6-digit SMS code<br><input id="loginOtp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label></div>
-            <button type="submit" style="background:#16866e;color:white;border:0;border-radius:8px;padding:12px 20px;font-weight:700">Verify and sign in</button>
+            
+            <button type="submit" style="background:#16866e;color:white;border:0;border-radius:8px;padding:12px 20px;font-weight:700">Sign in with email</button>
         </form>
         <button id="logoutButton" type="button" hidden style="margin-top:12px;background:#a33;color:white;border:0;border-radius:8px;padding:10px 16px">Sign out</button>
         <p id="authStatus" role="status" style="margin-top:14px;color:#526176">Authentication setup is being connected.</p>
@@ -1179,15 +1174,10 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
   <p class="description">Use the private account issued by the portal administrator. Candidate access is read-only and does not permit changing reports or result reviews.</p>
   <form id="candidateLoginForm" class="section" style="max-width:520px">
    <label>Political party<br><select id="candidateLoginParty" required style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"><option value="">Loading registered parties…</option></select></label>
-   <label>Sign-in method<br><select id="candidateLoginMethod" required style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"><option value="phone">Phone + SMS code</option><option value="email">Email + password</option></select></label>
-   <div id="candidatePhoneLoginWrap"><label>Registered phone number<br><input id="candidateLoginPhone" type="tel" autocomplete="tel" placeholder="08012345678 or +2348012345678" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label>
-   <button id="candidateSendOtp" type="button" class="live-action">Send SMS verification code</button>
-   <label>6-digit SMS code<br><input id="candidateLoginOtp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label></div>
-   <div id="candidateEmailLoginWrap" hidden><label>Registered email<br><input id="candidateLoginEmail" type="email" autocomplete="email" placeholder="candidate@example.com" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label>
-   <label>Password<br><input id="candidateLoginPassword" type="password" autocomplete="current-password" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label></div>
-   <button type="submit" class="live-action">Verify and open Candidate Dashboard</button>
-   <p id="candidateLoginStatus" role="status" style="margin-top:12px;color:#526176"></p>
-  </form>
+   <label>Registered email<br><input id="candidateLoginEmail" type="email" required autocomplete="email" placeholder="candidate@example.com" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label>
+   <label>Password<br><input id="candidateLoginPassword" type="password" required autocomplete="current-password" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label>
+   <button type="submit" class="live-action">Sign in to Candidate Dashboard</button>
+   <p id="candidateLoginStatus" role="status" style="margin-top:12px;color:#526176"></p>  </form>
  </section>
 </div>
 
