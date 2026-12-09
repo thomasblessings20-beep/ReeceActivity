@@ -1650,6 +1650,10 @@ async function loadSuperAdminMembers(){
   card.append(title,detail,actions);host.append(card);
  });
 }
+el("superAdminLogoutButton")?.addEventListener("click",()=>{
+ el("logoutButton")?.click();
+});
+
 el("logoutButton").addEventListener("click",async()=>{
   const {error}=await supabase.auth.signOut();
   if(error){setStatus(error.message,true);return;}
