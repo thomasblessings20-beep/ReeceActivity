@@ -1633,7 +1633,10 @@ el("createAccountForm").addEventListener("submit",async event=>{
     }});
     if(error) throw error;
     if(data?.error) throw new Error(data.error);
-    output.textContent="Member registered. They must verify "+phone+" by SMS, then wait for Super Admin approval before signing in.";
+    const {error:otpError}=await supabase.auth.signInWithOtp({phone,options:{shouldCreateUser:false}});
+    output.textContent=otpError
+      ?"Member registered, but SMS could not be sent: "+otpError.message+". Configure the SMS provider or ask the member to request a code from the login page."
+      :"Member registered and SMS verification code sent to "+phone+". After verification, approve the member in the Super Admin dashboard.";
     el("createAccountForm").reset();
     await loadManagedAccounts();
   } catch(error) { output.textContent=error.message||"Account creation failed."; }
