@@ -1179,9 +1179,12 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
   <p class="description">Use the private account issued by the portal administrator. Candidate access is read-only and does not permit changing reports or result reviews.</p>
   <form id="candidateLoginForm" class="section" style="max-width:520px">
    <label>Political party<br><select id="candidateLoginParty" required style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"><option value="">Loading registered parties…</option></select></label>
-   <label>Registered phone number<br><input id="candidateLoginPhone" type="tel" required autocomplete="tel" placeholder="08012345678 or +2348012345678" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label>
+   <label>Sign-in method<br><select id="candidateLoginMethod" required style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"><option value="phone">Phone + SMS code</option><option value="email">Email + password</option></select></label>
+   <div id="candidatePhoneLoginWrap"><label>Registered phone number<br><input id="candidateLoginPhone" type="tel" autocomplete="tel" placeholder="08012345678 or +2348012345678" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label>
    <button id="candidateSendOtp" type="button" class="live-action">Send SMS verification code</button>
-   <label>6-digit SMS code<br><input id="candidateLoginOtp" inputmode="numeric" maxlength="6" required autocomplete="one-time-code" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label>
+   <label>6-digit SMS code<br><input id="candidateLoginOtp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label></div>
+   <div id="candidateEmailLoginWrap" hidden><label>Registered email<br><input id="candidateLoginEmail" type="email" autocomplete="email" placeholder="candidate@example.com" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label>
+   <label>Password<br><input id="candidateLoginPassword" type="password" autocomplete="current-password" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label></div>
    <button type="submit" class="live-action">Verify and open Candidate Dashboard</button>
    <p id="candidateLoginStatus" role="status" style="margin-top:12px;color:#526176"></p>
   </form>
