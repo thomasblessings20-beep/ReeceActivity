@@ -272,7 +272,7 @@ async function loadProfile(user) {
     setStatus(message,true);await supabase.auth.signOut();return;
   }
   activeProfile=data;
-  el("logoutButton").hidden=false;
+  document.querySelectorAll("[data-auth-logout]").forEach(button=>{button.hidden=false;button.disabled=false;});
   setStatus("Signed in as "+(data.email||user.email)+" · "+roleName(data.role)+(data.party?.code?" · "+data.party.code:""));
   // Route immediately after authentication; optional dashboard data must not block access.
   if(data.role==="admin") {
