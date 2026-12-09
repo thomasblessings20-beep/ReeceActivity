@@ -830,7 +830,7 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
     <p class="description">Operational information is shown only when it is available to your signed-in role. Unverified reports are never presented as confirmed results.</p>
     <div id="superAdminDashboardCard" class="section" hidden>
       <h3>Super Admin controls</h3>
-      <p class="description">Review every member registration, verify phone status, approve or reject access, and activate or deactivate accounts across all political parties.</p>
+      <p class="description">Review member registrations, approve or reject access, and activate or deactivate accounts across all political parties.</p>
       <button type="button" class="live-action" onclick="showPage('super-admin',document.getElementById('superAdminNav'))">Open Super Admin dashboard</button>
     </div>
 
@@ -1083,7 +1083,7 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
   <h2 style="margin:0">Super Admin · Member Governance</h2>
   <button type="button" id="superAdminLogoutButton" data-auth-logout style="background:#a33;color:white;border:0;border-radius:8px;padding:11px 18px;font-weight:700;cursor:pointer">Log out</button>
  </div>
- <p class="description">Central control for all member registrations, phone verification, approvals and account access across every party.</p>
+ <p class="description">Central control for all member registrations, Super Admin approvals and account access across every party.</p>
  <div class="cards">
   <div class="card"><p>All members</p><h3 id="superAdminTotal">—</h3></div>
   <div class="card"><p>Pending approval</p><h3 id="superAdminPending">—</h3></div>
@@ -1091,7 +1091,7 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
  </div>
  <section class="section">
   <h3>Register a member and assign a role</h3>
-  <p class="live-privacy">Create Candidate, Party Agent or Sub-manager accounts. The member will receive an SMS verification code and must verify their phone before Super Admin approval. Super Admin privileges cannot be assigned through this form.</p>
+  <p class="live-privacy">Create Candidate, Party Agent or Sub-manager accounts with an email address and initial password. Accounts remain pending until you approve them. No email or phone verification is required. Super Admin privileges cannot be assigned through this form.</p>
   <form id="superAdminRegisterForm" class="live-report-form">
    <label for="superAdminNewName">Full name</label><input id="superAdminNewName" type="text" maxlength="100" required autocomplete="name" placeholder="Enter full name">
    <label for="superAdminNewEmail">Member email address</label><input id="superAdminNewEmail" type="email" required autocomplete="email" placeholder="member@example.com">
@@ -1100,11 +1100,11 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
    <label for="superAdminNewRole">Assign account role</label><select id="superAdminNewRole" required><option value="agent">Party Agent</option><option value="candidate">Party Candidate</option><option value="sub_manager">Sub-manager</option></select>
    <label for="superAdminNewParty">Political party</label><select id="superAdminNewParty" required><option value="">Loading registered parties…</option></select>
    <div id="superAdminManagerWrap" hidden><label for="superAdminNewManager">Assign agent to sub-manager (optional)</label><select id="superAdminNewManager"><option value="">No sub-manager assignment</option></select></div>
-   <button type="submit" class="live-action">Create login and send email verification link</button>
+   <button type="submit" class="live-action">Create login</button>
    <p id="superAdminRegisterStatus" role="status" class="live-privacy"></p>
   </form>
  </section>
- <section class="section"><h3>All registered members</h3><p class="live-privacy">A member must verify their email address before the Approve button becomes available. Deactivated members cannot access protected election data.</p><div id="superAdminMembers" aria-live="polite"></div></section>
+ <section class="section"><h3>All registered members</h3><p class="live-privacy">Review each registration and click Approve to confirm the account. Deactivated members cannot access protected election data.</p><div id="superAdminMembers" aria-live="polite"></div></section>
 </div>
 
 <!-- AGENTS -->
@@ -1134,7 +1134,7 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
             <h3>Create an authorised account</h3>
             <p class="description">Every account receives a profile automatically. Once created, the person appears in the private Chat directory for other signed-in users.</p>
             <label>Full name (as it should appear in Chat)<br><input id="newUserFullName" type="text" maxlength="100" required autocomplete="name" placeholder="Enter the person's full name" style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"></label>
-            <label>Email address (required for login and verification)<br><input id="newUserEmail" type="email" required autocomplete="email" placeholder="member@example.com" style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"></label>
+            <label>Email address (required for login)<br><input id="newUserEmail" type="email" required autocomplete="email" placeholder="member@example.com" style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"></label>
             <label>Initial password<br><input id="newUserPassword" type="password" minlength="10" required autocomplete="new-password" placeholder="At least 10 characters" style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"></label>
             <p class="live-privacy">The account remains pending until the member verifies their email address and the Super Admin approves it.</p>
             <label>Account role<br><select id="newUserRole" required style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"><option value="agent">Agent</option><option value="sub_manager">Sub-manager</option><option value="candidate">Candidate</option></select></label>
@@ -1211,7 +1211,7 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
         <h3>Reporting Centre</h3>
 
         <div class="item">Reports received: 0</div>
-        <div class="item">Awaiting verification: 0</div>
+        <div class="item">Awaiting Super Admin approval: 0</div>
         <div class="item">Verified reports: 0</div>
     </div>
 
