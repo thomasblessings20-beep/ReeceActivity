@@ -779,6 +779,8 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
         Account Login
     </button>
 
+    <button id="superAdminLoginNav" type="button" onclick="document.getElementById('loginRole').value='admin';document.getElementById('loginRole').dispatchEvent(new Event('change'));showPage('login',this)">Super Admin Login</button>
+
     <button onclick="showPage('reports',this)">
         Reports
     </button>
@@ -888,6 +890,12 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
             <h3 id="dashboardLiveReportCount">0</h3>
         </div>
 
+    </div>
+
+    <div class="section" id="dashboardSuperAdminAccess">
+        <h3>Super Admin Access</h3>
+        <p class="description">Authorised Super Admins can sign in to manage member registrations, approve verified accounts, and activate or deactivate member access.</p>
+        <button type="button" class="live-action" onclick="document.getElementById('loginRole').value='admin';document.getElementById('loginRole').dispatchEvent(new Event('change'));showPage('login',document.getElementById('superAdminLoginNav'))">Super Admin Login →</button>
     </div>
 
     <div class="section">
