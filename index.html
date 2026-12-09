@@ -1061,6 +1061,16 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
     <h2>Account Management</h2>
     <p class="description">Manage authorised observation accounts according to your assigned role.</p>
     <div class="section">
+      <h3>Choose your account access</h3>
+      <p class="description">Select the role to open its sign-in screen. Party accounts must select their registered party; the main Administrator has statewide access.</p>
+      <div class="cards">
+        <button type="button" class="live-action" onclick="document.getElementById('loginRole').value='admin';document.getElementById('loginRole').dispatchEvent(new Event('change'));showPage('login',document.querySelector('nav button[onclick*=login]'))">Main Administrator</button>
+        <button type="button" class="live-action" onclick="document.getElementById('loginRole').value='sub_manager';document.getElementById('loginRole').dispatchEvent(new Event('change'));showPage('login',document.querySelector('nav button[onclick*=login]'))">Sub-managers</button>
+        <button type="button" class="live-action" onclick="document.getElementById('loginRole').value='agent';document.getElementById('loginRole').dispatchEvent(new Event('change'));showPage('login',document.querySelector('nav button[onclick*=login]'))">Party Agents</button>
+        <button type="button" class="live-action" onclick="showPage('candidate-login',document.querySelector('nav button[onclick*=candidate-login]'))">Party Candidates</button>
+      </div>
+    </div>
+    <div class="section">
         <h3 id="accountRoleTitle">Sign in required</h3>
         <p id="accountRoleMessage" class="description">Sign in through Account Login to view the tools permitted for your role.</p>
         <div id="accountStats" class="cards" hidden>
@@ -1076,6 +1086,7 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
             <label>Email address<br><input id="newUserEmail" type="email" required autocomplete="email" style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"></label>
             <label>Temporary password (at least 8 characters)<br><input id="newUserPassword" type="password" minlength="8" required autocomplete="new-password" style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"></label>
             <label>Account role<br><select id="newUserRole" required style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"><option value="agent">Agent</option><option value="sub_manager">Sub-manager</option><option value="candidate">Candidate</option></select></label>
+            <label id="newUserPartyWrap">Political party<br><select id="newUserParty" required style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"><option value="">Loading registered parties…</option></select></label>
             <label id="assignedManagerWrap" hidden>Assign agent to sub-manager<br><select id="assignedManager" style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"></select></label>
             <button type="submit" style="background:#16866e;color:white;border:0;border-radius:8px;padding:12px 18px;font-weight:700">Create account</button>
             <p id="createAccountStatus" role="status" style="margin-top:12px;color:#526176"></p>
@@ -1090,6 +1101,8 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
     <p class="description">Sign in with the account issued by the system administrator. Public self-registration is disabled.</p>
     <div class="section" style="max-width:520px">
         <form id="loginForm">
+            <label>Account type<br><select id="loginRole" required style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"><option value="admin">Main Administrator</option><option value="sub_manager">Sub-manager</option><option value="agent">Party Agent</option><option value="candidate">Party Candidate</option></select></label>
+            <label>Political party<br><select id="loginParty" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"><option value="">Loading registered parties…</option></select></label>
             <label>Email address<br><input id="loginEmail" type="email" required autocomplete="username" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label>
             <label>Password<br><input id="loginPassword" type="password" required autocomplete="current-password" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label>
             <button type="submit" style="background:#16866e;color:white;border:0;border-radius:8px;padding:12px 20px;font-weight:700">Sign in</button>
@@ -1106,6 +1119,7 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
   <h2>Candidate Login</h2>
   <p class="description">Use the private account issued by the portal administrator. Candidate access is read-only and does not permit changing reports or result reviews.</p>
   <form id="candidateLoginForm" class="section" style="max-width:520px">
+   <label>Political party<br><select id="candidateLoginParty" required style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"><option value="">Loading registered parties…</option></select></label>
    <label>Email address<br><input id="candidateLoginEmail" type="email" required autocomplete="username" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label>
    <label>Password<br><input id="candidateLoginPassword" type="password" required autocomplete="current-password" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label>
    <button type="submit" class="live-action">Sign in to Candidate Dashboard</button>
