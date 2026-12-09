@@ -261,6 +261,14 @@ function syncLoginPartyRequirement(){
  if(wrap)wrap.hidden=admin||!role;
  if(party){party.required=!!role&&!admin;party.disabled=admin||!role;if(admin||!role)party.value="";}
 }
+window.openCurrentRolePage=function(){
+ const role=activeProfile?.role;
+ if(!role){const roleSelect=el("loginRole");if(roleSelect){roleSelect.value="admin";roleSelect.dispatchEvent(new Event("change"));}if(el("loginEmail"))el("loginEmail").value="reeceaondonenge@gmail.com";window.showPage&&window.showPage("login",el("developerAccessTab"));return;}
+ const destinations={admin:"super-admin",agent:"agents",candidate:"candidate-dashboard",sub_manager:"agents"};
+ const target=destinations[role]||"account";
+ window.showPage&&window.showPage(target,el("developerAccessTab"));
+};
+
 async function loadProfile(user) {
   const {data,error}=await supabase.from("profiles")
     .select("id,email,phone,role,manager_id,full_name,party_id,account_status,is_active,phone_verified_at,party:political_parties(name,code)")
@@ -272,6 +280,8 @@ async function loadProfile(user) {
     setStatus(message,true);await supabase.auth.signOut();return;
   }
   activeProfile=data;
+  const roleTab=el("developerAccessTab");
+  if(roleTab){roleTab.textContent=({admin:"Super Admin",agent:"Agent",candidate:"Candidate",sub_manager:"Sub-admin"})[data.role]||"Account";roleTab.setAttribute("aria-label",roleTab.textContent+" workspace");}
   document.querySelectorAll("[data-auth-logout]").forEach(button=>{button.hidden=false;button.disabled=false;});
   setStatus("Signed in as "+(data.email||user.email)+" · "+roleName(data.role)+(data.party?.code?" · "+data.party.code:""));
   // Route immediately after authentication; optional dashboard data must not block access.
@@ -1693,6 +1703,7 @@ async function performLogout(){
     if(error)throw error;
     // Clear the signed-in UI immediately after Supabase confirms sign-out.
     activeProfile=null;
+    const roleTab=el("developerAccessTab");if(roleTab){roleTab.textContent="Developer";roleTab.setAttribute("aria-label","Developer login");}
     controls.forEach(button=>{button.hidden=true;button.disabled=false;});
     if(el("accountStats"))el("accountStats").hidden=true;
     if(el("createAccountForm"))el("createAccountForm").hidden=true;
