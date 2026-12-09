@@ -2007,6 +2007,44 @@ document.addEventListener('DOMContentLoaded', function(){
 })();
 </script>
 
+<style>
+#fiveCountOverlay{position:fixed;inset:0;z-index:99999;display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;background:rgba(7,18,34,.88);color:#fff;font:600 17px system-ui,sans-serif}
+#fiveCountOverlay.visible{display:flex}
+.five-count-ring{width:112px;height:112px;border:7px solid rgba(255,255,255,.22);border-top-color:#25c5a0;border-right-color:#25c5a0;border-radius:50%;display:grid;place-items:center;animation:fiveCountSpin 1s linear infinite;position:relative}
+.five-count-ring strong{font-size:42px;animation:fiveCountSpin 1s linear infinite reverse}
+#fiveCountMessage{font-size:16px;text-align:center;padding:0 24px}
+@keyframes fiveCountSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.five-count-ring,.five-count-ring strong{animation:none}}
+</style>
+<div id="fiveCountOverlay" role="status" aria-live="polite"><div class="five-count-ring"><strong id="fiveCountNumber">1</strong></div><div id="fiveCountMessage">Refreshing page…</div></div>
+<script>
+(function(){
+ const overlay=document.getElementById("fiveCountOverlay"),number=document.getElementById("fiveCountNumber"),message=document.getElementById("fiveCountMessage");
+ window.runFiveCountOverlay=async function(label){
+  if(!overlay)return;
+  message.textContent=label||"Signing you in…";overlay.classList.add("visible");
+  for(let n=1;n<=5;n++){number.textContent=String(n);await new Promise(resolve=>setTimeout(resolve,1000));}
+  overlay.classList.remove("visible");
+ };
+ window.addEventListener("pagehide",()=>{
+  const active=document.querySelector("main .page.active");
+  try{sessionStorage.setItem("electionMonitorLastView",JSON.stringify({page:active?.id||"dashboard",x:window.scrollX,y:window.scrollY}));}catch(e){}
+ });
+ const nav=performance.getEntriesByType("navigation")[0];
+ if(nav&&nav.type==="reload"){
+  let saved=null;try{saved=JSON.parse(sessionStorage.getItem("electionMonitorLastView")||"null");}catch(e){}
+  if(saved){
+   overlay.classList.add("visible");message.textContent="Refreshing page…";
+   const restore=()=>{
+    if(saved.page){const page=document.getElementById(saved.page);if(page){document.querySelectorAll("main .page").forEach(p=>p.classList.toggle("active",p===page));}}
+    window.scrollTo(saved.x||0,saved.y||0);
+   };
+   requestAnimationFrame(()=>requestAnimationFrame(restore));
+   (async()=>{for(let n=1;n<=5;n++){number.textContent=String(n);await new Promise(resolve=>setTimeout(resolve,1000));}overlay.classList.remove("visible");sessionStorage.removeItem("electionMonitorLastView");restore();})();
+  }
+ }
+})();
+</script>
 <script type="module" src="./auth.js"></script>\n\n
 <!-- Independent navigation controller: keeps menu switching available even if an unrelated page script fails. -->
 <style id="workspace-navigation-visibility">
