@@ -1649,37 +1649,40 @@ async function loadSuperAdminMembers(){
 async function performLogout(){
   const controls=[...document.querySelectorAll("[data-auth-logout]")];
   controls.forEach(button=>button.disabled=true);
-  const {error}=await supabase.auth.signOut();
-  if(error){
+  try{
+    const {error}=await supabase.auth.signOut({scope:"global"});
+    if(error)throw error;
+    // Clear the signed-in UI immediately after Supabase confirms sign-out.
+    activeProfile=null;
+    controls.forEach(button=>{button.hidden=true;button.disabled=false;});
+    if(el("accountStats"))el("accountStats").hidden=true;
+    if(el("createAccountForm"))el("createAccountForm").hidden=true;
+    if(el("accountRoleTitle"))el("accountRoleTitle").textContent="Sign in required";
+    if(el("accountRoleMessage"))el("accountRoleMessage").textContent="Sign in through Account Login to view the tools permitted for your role.";
+    if(el("managedAccounts"))el("managedAccounts").replaceChildren();
+    if(el("superAdminMembers"))el("superAdminMembers").replaceChildren();
+    if(el("candidateLoginPassword"))el("candidateLoginPassword").value="";
+    if(el("loginPassword"))el("loginPassword").value="";
+    setStatus("You have signed out. Sign in again to continue.");
+    if(el("candidateLoginStatus"))el("candidateLoginStatus").textContent="You have signed out.";
+    if(window.showPage)window.showPage("login",document.querySelector('[data-page="login"]'));
+    try{await stopAgentLocationSharing();}catch(cleanupError){console.warn("Location cleanup after sign-out:",cleanupError);}
+    if(liveChannel){try{await supabase.removeChannel(liveChannel);}catch(cleanupError){console.warn("Live channel cleanup after sign-out:",cleanupError);}liveChannel=null;}
+  }catch(error){
     controls.forEach(button=>button.disabled=false);
-    setStatus(error.message,true);
+    setStatus("Sign out failed: "+(error.message||"Please try again."),true);
     const candidateStatus=el("candidateLoginStatus");
-    if(candidateStatus)candidateStatus.textContent=error.message;
-    return;
+    if(candidateStatus)candidateStatus.textContent="Sign out failed: "+(error.message||"Please try again.");
   }
-  await stopAgentLocationSharing();
-  if(liveChannel){await supabase.removeChannel(liveChannel);liveChannel=null;}
-  activeProfile=null;
-  controls.forEach(button=>{button.hidden=true;button.disabled=false;});
-  if(el("accountStats"))el("accountStats").hidden=true;
-  if(el("createAccountForm"))el("createAccountForm").hidden=true;
-  if(el("accountRoleTitle"))el("accountRoleTitle").textContent="Sign in required";
-  if(el("accountRoleMessage"))el("accountRoleMessage").textContent="Sign in through Account Login to view the tools permitted for your role.";
-  if(el("managedAccounts"))el("managedAccounts").replaceChildren();
-  if(el("superAdminMembers"))el("superAdminMembers").replaceChildren();
-  if(el("candidateLoginPassword"))el("candidateLoginPassword").value="";
-  if(el("loginPassword"))el("loginPassword").value="";
-  setStatus("You have signed out. Sign in again to continue.");
-  if(el("candidateLoginStatus"))el("candidateLoginStatus").textContent="You have signed out.";
-  if(window.showPage)window.showPage("login",document.querySelector('[data-page="login"]'));
-  await loadLiveReports();
-  await loadResultCentre();
-  await loadIncidentCentre();
-  await loadOperationsAnalytics();
 }
-document.querySelectorAll("[data-auth-logout]").forEach(button=>{
-  button.addEventListener("click",performLogout);
-});
+// Delegated handling covers every logout button, including controls rendered on different role pages.
+document.addEventListener("click",event=>{
+  const button=event.target.closest?.("[data-auth-logout]");
+  if(!button)return;
+  event.preventDefault();
+  event.stopPropagation();
+  performLogout();
+},true);
 el("createAccountForm").addEventListener("submit",async event=>{
  event.preventDefault();const output=el("createAccountStatus"),role=el("newUserRole").value;
  const managerId=role==="agent"?(activeProfile.role==="sub_manager"?activeProfile.id:(el("assignedManager").value||null)):null;
@@ -1699,22 +1702,28 @@ loadPoliticalParties();
 syncLoginPartyRequirement();
 el("loginRole")?.dispatchEvent(new Event("change"));
 el("loginRole")?.dispatchEvent(new Event("change"));
-supabase.auth.onAuthStateChange(async(_event,session)=>{
+// Keep this auth callback synchronous. Awaiting Supabase requests inside
+// onAuthStateChange can hold the auth lock and make signOut appear to hang.
+supabase.auth.onAuthStateChange((_event,session)=>{
   if(session?.user && !activeProfile && !suppressAutoProfileLoad) {
-    try { await loadProfile(session.user); }
-    catch(error) { setStatus(error.message,true); }
+    setTimeout(async()=>{
+      try { await loadProfile(session.user); }
+      catch(error) { setStatus(error.message,true); }
+    },0);
   }
   if(!session) {
     activeProfile=null;
-    await stopAgentLocationSharing();
-    if(liveChannel){supabase.removeChannel(liveChannel);liveChannel=null;}
-    await loadLiveReports();
-    await loadPollingUnitCentre();
-    await loadCommandCentre();
-    await loadResultCentre();
-    clearChatCentre();
-    await loadIncidentCentre();
-    await loadOperationsAnalytics();
+    setTimeout(async()=>{
+      try{await stopAgentLocationSharing();}catch(error){console.warn("Location cleanup:",error);}
+      if(liveChannel){try{await supabase.removeChannel(liveChannel);}catch(error){console.warn("Channel cleanup:",error);}liveChannel=null;}
+      try{await loadLiveReports();}catch(error){console.warn(error);}
+      try{await loadPollingUnitCentre();}catch(error){console.warn(error);}
+      try{await loadCommandCentre();}catch(error){console.warn(error);}
+      try{await loadResultCentre();}catch(error){console.warn(error);}
+      clearChatCentre();
+      try{await loadIncidentCentre();}catch(error){console.warn(error);}
+      try{await loadOperationsAnalytics();}catch(error){console.warn(error);}
+    },0);
   }
 });
 supabase.auth.getSession().then(async({data,error})=>{
