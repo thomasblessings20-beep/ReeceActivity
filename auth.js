@@ -1654,6 +1654,7 @@ async function completeEmailPasswordLogin(email,password,expectedRole,selectedPa
   if(profile.role!=="admin"&&(!selectedParty||profile.party_id!==selectedParty))throw new Error("The selected party does not match this member's registered party.");
   if(profile.role!=="admin"&&profile.account_status!=="approved"){if(output)output.textContent="Your registration is awaiting Super Admin approval. Contact the Super Admin.";await supabase.auth.signOut();return;}
   if(!profile.is_active){if(output)output.textContent="This account is deactivated. Contact the Super Admin.";await supabase.auth.signOut();return;}
+  if(typeof window.runFiveCountOverlay==="function")await window.runFiveCountOverlay("Password accepted · opening your workspace…");
   await loadProfile(data.user);if(output)output.textContent="Signed in successfully.";
  }catch(error){if(output)output.textContent=error.message||"Sign-in failed.";else setStatus(error.message||"Sign-in failed.",true);if((await supabase.auth.getSession()).data.session)await supabase.auth.signOut();}
 }
