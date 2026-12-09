@@ -1597,10 +1597,18 @@ el("loginForm").addEventListener("submit",async event=>{
  else await completePhoneLogin(el("loginPhone").value,el("loginOtp").value,role,el("loginParty").value,"authStatus");
  if(button)button.disabled=false;
 });
+el("candidateLoginMethod")?.addEventListener("change",()=>{
+ const email=el("candidateLoginMethod").value==="email";
+ el("candidatePhoneLoginWrap").hidden=email;el("candidateEmailLoginWrap").hidden=!email;
+ el("candidateLoginPhone").required=!email;el("candidateLoginOtp").required=!email;
+ el("candidateLoginEmail").required=email;el("candidateLoginPassword").required=email;
+});
 el("candidateSendOtp")?.addEventListener("click",()=>requestPhoneCode(el("candidateLoginPhone").value,"candidateLoginStatus"));
 el("candidateLoginForm")?.addEventListener("submit",async event=>{
  event.preventDefault();const button=event.submitter;if(button)button.disabled=true;
- await completePhoneLogin(el("candidateLoginPhone").value,el("candidateLoginOtp").value,"candidate",el("candidateLoginParty").value,"candidateLoginStatus");
+ if(el("candidateLoginMethod").value==="email")
+  await completeEmailPasswordLogin(el("candidateLoginEmail").value,el("candidateLoginPassword").value,"candidate",el("candidateLoginParty").value,"candidateLoginStatus");
+ else await completePhoneLogin(el("candidateLoginPhone").value,el("candidateLoginOtp").value,"candidate",el("candidateLoginParty").value,"candidateLoginStatus");
  if(button)button.disabled=false;
 });
 
