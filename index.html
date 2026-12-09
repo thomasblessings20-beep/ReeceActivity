@@ -2060,7 +2060,7 @@ document.addEventListener('DOMContentLoaded', function(){
  window.runFiveCountOverlay=async function(label){
   if(!overlay)return;
   message.textContent=label||"Signing you in…";overlay.classList.add("visible");
-  for(let n=1;n<=5;n++){number.textContent=String(n);await new Promise(resolve=>setTimeout(resolve,1000));}
+  for(let n=1;n<=5;n++){number.textContent=String(n);await new Promise(resolve=>setTimeout(resolve,200));}
   overlay.classList.remove("visible");
  };
  window.addEventListener("pagehide",()=>{
@@ -2077,7 +2077,7 @@ document.addEventListener('DOMContentLoaded', function(){
     window.scrollTo(saved.x||0,saved.y||0);
    };
    requestAnimationFrame(()=>requestAnimationFrame(restore));
-   (async()=>{for(let n=1;n<=5;n++){number.textContent=String(n);await new Promise(resolve=>setTimeout(resolve,1000));}overlay.classList.remove("visible");sessionStorage.removeItem("electionMonitorLastView");restore();})();
+   (async()=>{for(let n=1;n<=5;n++){number.textContent=String(n);await new Promise(resolve=>setTimeout(resolve,200));}overlay.classList.remove("visible");sessionStorage.removeItem("electionMonitorLastView");restore();})();
   }
  }
 })();
