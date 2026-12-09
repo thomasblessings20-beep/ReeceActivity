@@ -759,47 +759,47 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
 </header>
 
 <nav>
-    <button class="active" onclick="showPage('dashboard',this)">
+    <button class="active" data-page="dashboard">
         Dashboard
     </button>
 
-    <button onclick="showPage('situation-room',this)">Situation Room</button>
+    <button data-page="situation-room">Situation Room</button>
 
-    <button onclick="showPage('polling-unit-centre',this)">Polling Unit Intelligence</button>
+    <button data-page="polling-unit-centre">Polling Unit Intelligence</button>
 
-    <button onclick="showPage('lgas',this)">
+    <button data-page="lgas">
         LGA Monitoring
     </button>
 
-    <button onclick="showPage('agents',this)">
+    <button data-page="agents">
         Agents
     </button>
 
-    <button onclick="showPage('login',this)">
+    <button data-page="login">
         Account Login
     </button>
 
-    <button onclick="showPage('reports',this)">
+    <button data-page="reports">
         Reports
     </button>
 
-    <button onclick="showPage('analytics-centre',this)">Charts &amp; Reports</button>
-    <button id="chatNavButton" onclick="showPage('chat-centre',this)">Chat <span id="chatUnreadBadge" class="chat-unread-badge" hidden>0</span></button>
-    <button onclick="showPage('candidate-login',this)">Candidates Login</button>
-    <button id="superAdminNav" hidden onclick="showPage('super-admin',this)">Super Admin</button>
-    <button id="candidateDashboardNav" hidden onclick="showPage('candidate-dashboard',this)">Candidate Dashboard</button>
-    <button onclick="showPage('incident-centre',this)">Incident Response</button>
-    <button onclick="showPage('results-centre',this)">Results Verification</button>
+    <button data-page="analytics-centre">Charts &amp; Reports</button>
+    <button id="chatNavButton" data-page="chat-centre">Chat <span id="chatUnreadBadge" class="chat-unread-badge" hidden>0</span></button>
+    <button data-page="candidate-login">Candidates Login</button>
+    <button id="superAdminNav" hidden data-page="super-admin">Super Admin</button>
+    <button id="candidateDashboardNav" hidden data-page="candidate-dashboard">Candidate Dashboard</button>
+    <button data-page="incident-centre">Incident Response</button>
+    <button data-page="results-centre">Results Verification</button>
 
-    <button id="liveReportsNav" onclick="showPage('live-reports',this)">
+    <button id="liveReportsNav" data-page="live-reports">
         Live Reports
     </button>
 
-    <button onclick="showPage('incidents',this)">
+    <button data-page="incidents">
         Incidents
     </button>
 
-    <button onclick="showPage('candidates',this)">Candidates</button>
+    <button data-page="candidates">Candidates</button>
 </nav>
 
 <main>
@@ -1917,7 +1917,7 @@ function openPollingUnitIntelligence(lga){
     const filter=document.getElementById('puRegistryLgaFilter');
     if(filter){filter.value=lga||'';filter.dispatchEvent(new Event('change'));}
 }
-function showPage(pageId, button) {
+window.showPage = function showPage(pageId, button) {
     const pages = Array.from(document.querySelectorAll('main .page'));
     const target = document.getElementById(pageId);
     if (!target || !pages.includes(target)) {
@@ -1955,7 +1955,20 @@ function showPage(pageId, button) {
     window.scrollTo({top: 0, behavior: 'smooth'});
     return true;
 }
-document.addEventListener('DOMContentLoaded', function(){ restoreCandidatePhotos(); updateCountdown(); setInterval(updateCountdown,1000); });
+document.addEventListener('DOMContentLoaded', function(){
+    const navigation = document.querySelector('nav');
+    if (navigation) {
+        navigation.addEventListener('click', function(event) {
+            const button = event.target.closest('button[data-page]');
+            if (!button || !navigation.contains(button)) return;
+            event.preventDefault();
+            window.showPage(button.dataset.page, button);
+        });
+    }
+    restoreCandidatePhotos();
+    updateCountdown();
+    setInterval(updateCountdown,1000);
+});
 </script>
 
 
