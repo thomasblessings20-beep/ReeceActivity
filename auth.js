@@ -285,7 +285,10 @@ async function loadProfile(user) {
   await loadIncidentCentre();
   selectedStaffChartId=null;
   await loadOperationsAnalytics();
-  if(data.role==="candidate") {
+  if(data.role==="admin") {
+    if(window.showPage)window.showPage("super-admin",document.getElementById("superAdminNav"));
+    await loadSuperAdminMembers();
+  } else if(data.role==="candidate") {
     if(window.showPage)window.showPage("candidate-dashboard",document.getElementById("candidateDashboardNav"));
     await loadCandidateLiveResults();
   }
