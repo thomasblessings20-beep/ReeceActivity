@@ -266,9 +266,9 @@ async function loadProfile(user) {
     .select("id,email,phone,role,manager_id,full_name,party_id,account_status,is_active,phone_verified_at,party:political_parties(name,code)")
     .eq("id",user.id).single();
   if(error) throw new Error("Your sign-in succeeded, but your role profile could not be loaded. Ask the system administrator to finish account setup.");
-  if(data.role!=="admin" && (!data.is_active || data.account_status!=="approved" || !data.phone_verified_at)){
+  if(data.role!=="admin" && (!data.is_active || data.account_status!=="approved")){
     activeProfile=null;
-    const message=!data.phone_verified_at?"Phone verification is not complete. Request a new SMS code.":(!data.is_active?"This account is deactivated. Contact the Super Admin.":"Your registration is awaiting Super Admin approval.");
+    const message=!data.is_active?"This account is deactivated. Contact the Super Admin.":"Your registration is awaiting Super Admin approval.";
     setStatus(message,true);await supabase.auth.signOut();return;
   }
   activeProfile=data;
@@ -393,7 +393,7 @@ async function renderAccountTools() {
         : role==="candidate"
           ? "Candidate access: watch live result submissions and vote-tally charts. This account cannot submit reports, edit results, review evidence or view agent GPS."
           : "Sign in through Account Login to view the tools permitted for your role.";
-  el("createAccountForm").hidden=!(role==="admin"||role==="sub_manager");
+  el("createAccountForm").hidden=role!=="admin";
   if(el("newUserPartyWrap"))el("newUserPartyWrap").hidden=role==="sub_manager";
   if(el("newUserParty")){el("newUserParty").required=role==="admin";el("newUserParty").disabled=role==="sub_manager";el("newUserParty").value=role==="sub_manager"?(activeProfile.party_id||""):"";}
   if(role==="admin") {
@@ -1567,13 +1567,11 @@ async function completeEmailPasswordLogin(email,password,expectedRole,selectedPa
  try{
   const {data,error}=await supabase.auth.signInWithPassword({email:String(email||"").trim().toLowerCase(),password});
   if(error)throw error;
-  const {data:syncData,error:syncError}=await supabase.functions.invoke("manage-user",{body:{action:"sync-contact-verification"}});
-  if(syncError)throw syncError;if(syncData?.error)throw new Error(syncData.error);
   const {data:profile,error:profileError}=await supabase.from("profiles").select("id,role,party_id,account_status,is_active").eq("id",data.user.id).single();
   if(profileError)throw profileError;
   if(expectedRole&&profile.role!==expectedRole)throw new Error("This email is not registered for the selected account type.");
   if(profile.role!=="admin"&&(!selectedParty||profile.party_id!==selectedParty))throw new Error("The selected party does not match this member's registered party.");
-  if(profile.role!=="admin"&&profile.account_status!=="approved"){if(output)output.textContent="Email verified. Your registration is awaiting Super Admin approval.";await supabase.auth.signOut();return;}
+  if(profile.role!=="admin"&&profile.account_status!=="approved"){if(output)output.textContent="Your registration is awaiting Super Admin approval. Contact the Super Admin.";await supabase.auth.signOut();return;}
   if(!profile.is_active){if(output)output.textContent="This account is deactivated. Contact the Super Admin.";await supabase.auth.signOut();return;}
   await loadProfile(data.user);if(output)output.textContent="Signed in successfully.";
  }catch(error){if(output)output.textContent=error.message||"Sign-in failed.";else setStatus(error.message||"Sign-in failed.",true);if((await supabase.auth.getSession()).data.session)await supabase.auth.signOut();}
@@ -1620,9 +1618,7 @@ el("superAdminRegisterForm")?.addEventListener("submit",async event=>{
  try{
   const {data,error}=await supabase.functions.invoke("manage-user",{body:{action:"create",full_name:el("superAdminNewName").value.trim(),email,password,role,party_id:partyId,manager_id:role==="agent"?(el("superAdminNewManager").value||null):null}});
   if(error)throw error;if(data?.error)throw new Error(data.error);
-  const sent=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:window.location.origin+window.location.pathname}});
-  if(sent.error)throw new Error("Account created, but email verification could not be sent: "+sent.error.message);
-  status.textContent="Login created. Email verification link sent to "+email+". Account remains pending until verification and Super Admin approval. Share the initial password securely and separately.";
+  status.textContent="Login created for "+email+". It is pending your approval. No email or phone verification is required. Share the initial password securely and separately.";
   form.reset();await loadSuperAdminMembers();await loadManagedAccounts();await loadSuperAdminManagers();
  }catch(error){status.textContent=error.message||"Member registration failed.";}finally{button.disabled=false;}
 });
@@ -1630,7 +1626,7 @@ async function loadSuperAdminMembers(){
  const host=el("superAdminMembers");if(!host)return;
  if(activeProfile?.role!=="admin"){host.replaceChildren();return;}
  host.replaceChildren(makeText("p","live-empty","Loading all member registrations…"));
- const {data,error}=await supabase.from("profiles").select("id,full_name,email,role,party_id,account_status,is_active,email_verified_at,created_at,party:political_parties(code)").neq("role","admin").order("created_at",{ascending:false});
+ const {data,error}=await supabase.from("profiles").select("id,full_name,email,role,party_id,account_status,is_active,created_at,party:political_parties(code)").neq("role","admin").order("created_at",{ascending:false});
  if(error){host.textContent="Could not load members: "+error.message;return;}
  const rows=data||[],pending=rows.filter(r=>r.account_status==="pending").length,active=rows.filter(r=>r.is_active&&r.account_status==="approved").length;
  if(el("superAdminPending"))el("superAdminPending").textContent=String(pending);
@@ -1642,10 +1638,10 @@ async function loadSuperAdminMembers(){
   const card=document.createElement("article");card.className="live-report-card";
   const title=document.createElement("h4");title.textContent=row.full_name||"Member";
   const detail=document.createElement("p");detail.className="live-report-meta";
-  detail.textContent=[row.email||row.phone||"No login contact",roleName(row.role),row.party?.code||"No party",(row.email?"Email "+(row.email_verified_at?"verified":"not verified"):"Email "+(row.email_verified_at?"verified":"not verified")),"Registration: "+row.account_status,"Access: "+(row.is_active?"Active":"Deactivated")].join(" · ");
+  detail.textContent=[row.email||"No login email",roleName(row.role),row.party?.code||"No party","Registration: "+row.account_status,"Access: "+(row.is_active?"Active":"Deactivated")].join(" · ");
   const actions=document.createElement("div");actions.className="live-report-admin";
   const add=(label,decision,disabled=false)=>{const b=document.createElement("button");b.type="button";b.className="live-action";b.textContent=label;b.disabled=disabled;b.addEventListener("click",async()=>{b.disabled=true;try{await performSuperAdminAction(row.id,decision);}catch(e){alert(e.message||"Action failed.");b.disabled=false;}});actions.append(b);};
-  if(row.account_status==="pending"){add("Approve","approve",!row.email_verified_at);add("Reject","reject");}
+  if(row.account_status==="pending"){add("Approve","approve");add("Reject","reject");}
   else if(row.account_status==="approved")add(row.is_active?"Deactivate":"Activate",row.is_active?"deactivate":"activate");
   card.append(title,detail,actions);host.append(card);
  });
@@ -1694,9 +1690,7 @@ el("createAccountForm").addEventListener("submit",async event=>{
   output.textContent="Creating login credentials…";
   const {data,error}=await supabase.functions.invoke("manage-user",{body:{full_name:el("newUserFullName").value.trim(),email,password,role,manager_id:managerId,party_id:activeProfile.role==="sub_manager"?activeProfile.party_id:el("newUserParty").value}});
   if(error)throw error;if(data?.error)throw new Error(data.error);
-  const sent=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:window.location.origin+window.location.pathname}});
-  if(sent.error)throw sent.error;
-  output.textContent="Login created. Email verification link sent to "+email+". Account remains pending until verification and Super Admin approval. Share the initial password securely and separately.";
+  output.textContent="Login created for "+email+". It is pending Super Admin approval. No email or phone verification is required. Share the initial password securely and separately.";
   el("createAccountForm").reset();await loadManagedAccounts();
  }catch(error){output.textContent=error.message||"Account creation failed.";}
 });
