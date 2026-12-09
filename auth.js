@@ -279,6 +279,11 @@ async function loadProfile(user) {
     const opened=window.showPage && window.showPage("super-admin",document.getElementById("superAdminNav"));
     if(!opened) setStatus("Signed in as Super Admin, but the Super Admin page could not be opened. Please refresh and contact support.",true);
     await loadSuperAdminMembers().catch(error=>setStatus("Super Admin page opened, but member registrations could not load: "+error.message,true));
+  } else if(data.role==="agent") {
+    window.showPage && window.showPage("agents",document.querySelector('nav button[onclick*=agents]'));
+    if(el("agentDashboard")) el("agentDashboard").hidden=false;
+    if(el("accountManagementTools")) el("accountManagementTools").hidden=true;
+    if(el("agentWelcome")) el("agentWelcome").textContent="Welcome, "+(data.full_name||data.email||"Agent")+". Choose your LGA, ward and registered polling unit before starting a report.";
   } else if(data.role==="candidate") {
     window.showPage && window.showPage("candidate-dashboard",document.getElementById("candidateDashboardNav"));
   }
@@ -287,7 +292,9 @@ async function loadProfile(user) {
   await loadDashboardMetrics();
   await loadCommandCentre();
   await loadPollingUnitCentre();
+  syncAgentReportLocationOptions();
   await loadLiveReports();
+  await loadAgentDashboardSummary();
   await loadResultCentre();
   await loadCandidateLiveResults();
   await loadChatCentre();
@@ -450,6 +457,37 @@ async function loadManagedAccounts() {
   }
 }
 
+function syncAgentReportLocationOptions(){
+ const lga=el("liveLga"),ward=el("liveWard"),unit=el("livePollingUnit");
+ if(!lga||!ward||!unit)return;
+ const rows=pollingUnitRegistryRows||[];
+ const lgas=[...new Set(rows.map(row=>row.lga).filter(Boolean))].sort();
+ if(!lga.dataset.registryReady){lga.replaceChildren(new Option("Choose LGA",""));lgas.forEach(name=>lga.add(new Option(name,name)));lga.dataset.registryReady="1";}
+ const fillUnit=()=>{
+  const units=rows.filter(row=>row.lga===lga.value&&row.ward===ward.value&&row.is_active!==false);
+  unit.replaceChildren(new Option(ward.value?"Choose polling unit":"Choose ward first",""));
+  units.forEach(row=>unit.add(new Option(row.polling_unit_name,row.id)));
+  unit.disabled=!ward.value||!units.length;
+  const selected=units.find(row=>row.id===unit.value);
+  if(el("livePollingCode"))el("livePollingCode").value=selected?.polling_unit_code||"";
+ };
+ const fillWard=()=>{
+  const wards=[...new Set(rows.filter(row=>row.lga===lga.value).map(row=>row.ward).filter(Boolean))].sort();
+  ward.replaceChildren(new Option(lga.value?"Choose council ward":"Choose LGA first",""));
+  wards.forEach(name=>ward.add(new Option(name,name)));
+  ward.disabled=!lga.value||!wards.length;fillUnit();
+ };
+ if(!lga.dataset.changeBound){lga.addEventListener("change",fillWard);ward.addEventListener("change",fillUnit);unit.addEventListener("change",()=>{const row=rows.find(x=>x.id===unit.value);if(el("livePollingCode"))el("livePollingCode").value=row?.polling_unit_code||"";});lga.dataset.changeBound="1";}
+ fillWard();
+ if(!rows.length){ward.replaceChildren(new Option("No registered wards yet",""));ward.disabled=true;unit.replaceChildren(new Option("No registered polling units yet",""));unit.disabled=true;}
+}
+async function loadAgentDashboardSummary(){
+ if(activeProfile?.role!=="agent")return;
+ const {data,error}=await supabase.from("election_reports").select("id,status").eq("created_by",activeProfile.id).limit(500);
+ if(error){if(el("agentWelcome"))el("agentWelcome").textContent="Your workspace is ready, but report totals could not load: "+error.message;return;}
+ if(el("agentReportCount"))el("agentReportCount").textContent=String(data?.length||0);
+ if(el("agentPendingCount"))el("agentPendingCount").textContent=String((data||[]).filter(row=>["submitted","under_review"].includes(row.status)).length);
+}
 function setLiveAccess() {
   const role=activeProfile?.role;
   const form=el("liveReportForm");
@@ -1047,9 +1085,10 @@ el("liveReportForm")?.addEventListener("submit",async event=>{
     const payload={
       created_by:activeProfile.id,
       lga:el("liveLga").value,
-      ward:el("liveWard").value.trim(),
-      polling_unit_name:el("livePollingUnit").value.trim(),
+      ward:el("liveWard").value,
+      polling_unit_name:el("livePollingUnit").selectedOptions[0]?.textContent||"",
       polling_unit_code:el("livePollingCode").value.trim()||null,
+      polling_unit_id:el("livePollingUnit").value||null,
       report_type:el("liveReportType").value,
       incident_severity:el("liveReportType").value==="incident"?el("liveIncidentSeverity").value:null,
       title:el("liveReportTitle").value.trim(),
