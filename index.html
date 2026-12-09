@@ -1081,7 +1081,7 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
 <div id="super-admin" class="page">
  <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px">
   <h2 style="margin:0">Super Admin · Member Governance</h2>
-  <button type="button" id="superAdminLogoutButton" style="background:#a33;color:white;border:0;border-radius:8px;padding:11px 18px;font-weight:700;cursor:pointer">Log out</button>
+  <button type="button" id="superAdminLogoutButton" data-auth-logout style="background:#a33;color:white;border:0;border-radius:8px;padding:11px 18px;font-weight:700;cursor:pointer">Log out</button>
  </div>
  <p class="description">Central control for all member registrations, phone verification, approvals and account access across every party.</p>
  <div class="cards">
@@ -1162,7 +1162,7 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
             
             <button type="submit" style="background:#16866e;color:white;border:0;border-radius:8px;padding:12px 20px;font-weight:700">Sign in with email</button>
         </form>
-        <button id="logoutButton" type="button" hidden style="margin-top:12px;background:#a33;color:white;border:0;border-radius:8px;padding:10px 16px">Sign out</button>
+        <button id="logoutButton" data-auth-logout type="button" hidden style="margin-top:12px;background:#a33;color:white;border:0;border-radius:8px;padding:10px 16px">Sign out</button>
         <p id="authStatus" role="status" style="margin-top:14px;color:#526176">Authentication setup is being connected.</p>
     </div>
 </div>
@@ -1179,6 +1179,7 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
    <label>Password<br><input id="candidateLoginPassword" type="password" required autocomplete="current-password" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label>
    <button type="submit" class="live-action">Sign in to Candidate Dashboard</button>
    <p id="candidateLoginStatus" role="status" style="margin-top:12px;color:#526176"></p>  </form>
+  <button id="candidateLogoutButton" data-auth-logout type="button" hidden style="margin-top:12px;background:#a33;color:white;border:0;border-radius:8px;padding:10px 16px">Log out</button>
  </section>
 </div>
 
