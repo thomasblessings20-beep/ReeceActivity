@@ -1,1 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="APC Benue State app icon"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#102744"/><stop offset="1" stop-color="#176b68"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe08a"/><stop offset="1" stop-color="#e8aa32"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#bg)"/><path d="M256 58 395 112v116c0 104-57 174-139 224-82-50-139-120-139-224V112z" fill="none" stroke="#fff" stroke-width="16" opacity=".9"/><path d="M256 111 350 148v80c0 72-37 126-94 166-57-40-94-94-94-166v-80z" fill="#ffffff12" stroke="url(#gold)" stroke-width="12"/><path d="m205 257 35 35 72-81" fill="none" stroke="#ffe08a" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="M145 359h222" stroke="#fff" stroke-width="12" stroke-linecap="round" opacity=".8"/><text x="256" y="407" fill="#fff" font-family="Arial,sans-serif" font-size="31" font-weight="800" text-anchor="middle">APC BENUE</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="2027 Election Monitor watchful eye emblem">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#102744"/>
+      <stop offset="1" stop-color="#087b70"/>
+    </linearGradient>
+    <linearGradient id="mint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b9f5df"/>
+      <stop offset="1" stop-color="#68d7bd"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="25" y="25" width="462" height="462" rx="94" fill="none" stroke="#8ee3cd" stroke-width="10" opacity=".8"/>
+  <path d="M66 222C118 142 184 104 256 104s138 38 190 118c-52 80-118 118-190 118S118 302 66 222Z" fill="none" stroke="#fff" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="256" cy="222" r="65" fill="url(#mint)" stroke="#fff" stroke-width="13"/>
+  <circle cx="256" cy="222" r="25" fill="#102744"/>
+  <path d="m170 365 62 62 126-139" fill="none" stroke="#8ee3cd" stroke-width="31" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
