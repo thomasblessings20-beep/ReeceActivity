@@ -257,8 +257,9 @@ async function loadPoliticalParties(){
  });
 }
 function syncLoginPartyRequirement(){
- const role=el("loginRole")?.value,party=el("loginParty");
- if(party){party.required=role!=="admin";party.disabled=role==="admin";if(role==="admin")party.value="";}
+ const role=el("loginRole")?.value,admin=role==="admin",party=el("loginParty"),wrap=el("loginPartyWrap");
+ if(wrap)wrap.hidden=admin||!role;
+ if(party){party.required=!!role&&!admin;party.disabled=admin||!role;if(admin||!role)party.value="";}
 }
 async function loadProfile(user) {
   const {data,error}=await supabase.from("profiles")
@@ -1554,7 +1555,7 @@ el("loginRole")?.addEventListener("change",()=>{
  const admin=el("loginRole").value==="admin";
  ["loginEmailWrap","loginPasswordWrap"].forEach(id=>{if(el(id))el(id).hidden=!admin;});
  ["loginPhoneWrap","loginOtpWrap","loginSendOtp"].forEach(id=>{if(el(id))el(id).hidden=admin;});
- if(el("loginParty")){el("loginParty").required=!admin;el("loginParty").disabled=admin;if(admin)el("loginParty").value="";}
+ syncLoginPartyRequirement();
 });
 el("loginSendOtp")?.addEventListener("click",()=>requestPhoneCode(el("loginPhone").value,"authStatus"));
 el("loginForm").addEventListener("submit",async event=>{
