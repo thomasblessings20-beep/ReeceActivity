@@ -1505,14 +1505,14 @@ el("newUserRole").addEventListener("change",()=>{
 });
 
 function normaliseNigerianPhone(value){
- let phone=String(value||"").replace(/[\\s()-]/g,"");
- if(/^0[789][01]\\d{8}$/.test(phone))phone="+234"+phone.slice(1);
- if(/^234[789][01]\\d{8}$/.test(phone))phone="+"+phone;
+ let phone=String(value||"").replace(/[\s()-]/g,"");
+ if(/^0[789][01]\d{8}$/.test(phone))phone="+234"+phone.slice(1);
+ if(/^234[789][01]\d{8}$/.test(phone))phone="+"+phone;
  return phone;
 }
 async function requestPhoneCode(phone,statusId){
  const output=el(statusId),number=normaliseNigerianPhone(phone);
- if(!/^\\+[1-9]\\d{7,14}$/.test(number)){if(output)output.textContent="Enter a valid phone number, e.g. 08012345678 or +2348012345678.";return;}
+ if(!/^\+[1-9]\d{7,14}$/.test(number)){if(output)output.textContent="Enter a valid phone number, e.g. 08012345678 or +2348012345678.";return;}
  try{
   const {error}=await supabase.auth.signInWithOtp({phone:number,options:{shouldCreateUser:false}});
   if(error)throw error;
@@ -1523,8 +1523,8 @@ async function completePhoneLogin(phone,token,expectedRole,selectedParty,statusI
  const output=el(statusId);
  try{
   const number=normaliseNigerianPhone(phone);
-  if(!/^\\+[1-9]\\d{7,14}$/.test(number))throw new Error("Enter a valid phone number.");
-  if(!/^\\d{6}$/.test(String(token||"").trim()))throw new Error("Enter the 6-digit SMS code.");
+  if(!/^\+[1-9]\d{7,14}$/.test(number))throw new Error("Enter a valid phone number.");
+  if(!/^\d{6}$/.test(String(token||"").trim()))throw new Error("Enter the 6-digit SMS code.");
   suppressAutoProfileLoad=true;
   const {data,error}=await supabase.auth.verifyOtp({phone:number,token:String(token).trim(),type:"sms"});
   if(error)throw error;
@@ -1641,6 +1641,7 @@ el("createAccountForm").addEventListener("submit",async event=>{
 
 loadPoliticalParties();
 syncLoginPartyRequirement();
+el("loginRole")?.dispatchEvent(new Event("change"));
 supabase.auth.onAuthStateChange(async(_event,session)=>{
   if(session?.user && !activeProfile && !suppressAutoProfileLoad) {
     try { await loadProfile(session.user); }
