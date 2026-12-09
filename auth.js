@@ -439,7 +439,7 @@ async function loadManagedAccounts() {
     const managers=rows.filter(x=>x.role==="sub_manager");
     const select=el("assignedManager");
     select.replaceChildren(new Option("No sub-manager assignment",""));
-    managers.filter(manager=>manager.party_id===activeProfile.party_id).forEach(manager=>select.add(new Option(manager.email,manager.id)));
+    managers.forEach(manager=>select.add(new Option(manager.full_name||manager.phone||manager.email||"Sub-manager",manager.id)));
     el("assignedManagerWrap").hidden=el("newUserRole").value!=="agent" || managers.length===0;
   }
 }
@@ -1641,6 +1641,7 @@ el("createAccountForm").addEventListener("submit",async event=>{
 
 loadPoliticalParties();
 syncLoginPartyRequirement();
+el("loginRole")?.dispatchEvent(new Event("change"));
 el("loginRole")?.dispatchEvent(new Event("change"));
 supabase.auth.onAuthStateChange(async(_event,session)=>{
   if(session?.user && !activeProfile && !suppressAutoProfileLoad) {
