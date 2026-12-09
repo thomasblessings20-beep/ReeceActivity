@@ -247,15 +247,34 @@ el("puRegistryCsv")?.addEventListener("change",()=>{pendingPollingUnitCsvRows=[]
 el("puCsvPreview")?.addEventListener("click",previewPollingUnitCsv);
 el("puCsvImport")?.addEventListener("click",importPollingUnitCsv);
 
-async function loadPoliticalParties(){
- const {data,error}=await supabase.from("political_parties").select("id,code,name").eq("is_active",true).order("name");
- if(error){setStatus("Party list could not be loaded: "+error.message,true);return;}
- [["loginParty","Choose your registered party"],["candidateLoginParty","Choose your registered party"],["newUserParty","Select the party for this account"],["superAdminNewParty","Select the party for this member"]].forEach(([id,placeholder])=>{
-  const node=el(id);if(!node)return;
-  node.replaceChildren(new Option(placeholder,""));
-  (data||[]).forEach(p=>node.add(new Option(p.code+" · "+p.name,p.id)));
- });
+let partyListLoadPromise=null;
+async function loadPoliticalParties(force=false){
+ if(partyListLoadPromise&&!force)return partyListLoadPromise;
+ partyListLoadPromise=(async()=>{
+  const selects=[["loginParty","Choose your registered party"],["candidateLoginParty","Choose your registered party"],["newUserParty","Select the party for this account"],["superAdminNewParty","Select the party for this member"]];
+  selects.forEach(([id,placeholder])=>{const node=el(id);if(node&&node.options.length<=1)node.replaceChildren(new Option("Loading political parties…",""));});
+  const {data,error}=await supabase.from("political_parties").select("id,code,name").eq("is_active",true).order("name");
+  if(error){
+   selects.forEach(([id,placeholder])=>{const node=el(id);if(node)node.replaceChildren(new Option("Could not load parties — tap to retry",""));});
+   setStatus("Party list could not be loaded: "+error.message,true);return;
+  }
+  selects.forEach(([id,placeholder])=>{
+   const node=el(id);if(!node)return;
+   const selected=node.value;
+   node.replaceChildren(new Option(placeholder,""));
+   (data||[]).forEach(p=>node.add(new Option((p.code?p.code+" · ":"")+p.name,p.id)));
+   if(selected&&(data||[]).some(p=>p.id===selected))node.value=selected;
+   node.disabled=!(data||[]).length;
+  });
+  if(!(data||[]).length)setStatus("No active political parties are available. Ask the Super Admin to activate party records.",true);
+ })().finally(()=>{partyListLoadPromise=null;});
+ return partyListLoadPromise;
 }
+["loginParty","candidateLoginParty","newUserParty","superAdminNewParty"].forEach(id=>{
+ const node=el(id);if(!node)return;
+ node.addEventListener("focus",()=>{if(node.options.length<=1||node.options[0]?.textContent.includes("Could not load"))loadPoliticalParties(true);});
+});
+
 function syncLoginPartyRequirement(){
  const role=el("loginRole")?.value,admin=role==="admin",party=el("loginParty"),wrap=el("loginPartyWrap");
  if(wrap)wrap.hidden=admin||!role;
