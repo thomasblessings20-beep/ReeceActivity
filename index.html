@@ -786,6 +786,7 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
     <button onclick="showPage('analytics-centre',this)">Charts &amp; Reports</button>
     <button id="chatNavButton" onclick="showPage('chat-centre',this)">Chat <span id="chatUnreadBadge" class="chat-unread-badge" hidden>0</span></button>
     <button onclick="showPage('candidate-login',this)">Candidates Login</button>
+    <button id="superAdminNav" hidden onclick="showPage('super-admin',this)">Super Admin</button>
     <button id="candidateDashboardNav" hidden onclick="showPage('candidate-dashboard',this)">Candidate Dashboard</button>
     <button onclick="showPage('incident-centre',this)">Incident Response</button>
     <button onclick="showPage('results-centre',this)">Results Verification</button>
@@ -818,6 +819,11 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
     </section>
     <div class="dashboard-section-heading"><div><span class="eyebrow">OPERATIONS OVERVIEW</span><h2>Command dashboard</h2></div><span class="live-pill"><i></i> Live workspace</span></div>
     <p class="description">Operational information is shown only when it is available to your signed-in role. Unverified reports are never presented as confirmed results.</p>
+    <div id="superAdminDashboardCard" class="section" hidden>
+      <h3>Super Admin controls</h3>
+      <p class="description">Review every member registration, verify phone status, approve or reject access, and activate or deactivate accounts across all political parties.</p>
+      <button type="button" class="live-action" onclick="showPage('super-admin',document.getElementById('superAdminNav'))">Open Super Admin dashboard</button>
+    </div>
 
     <div class="command-centre" aria-label="Live election operations command centre">
 <div class="command-centre-heading"><div><span class="eyebrow">LIVE OPERATIONS</span><h2>Benue Command Centre</h2><p>One operational view of field reports, incidents, result reviews and voluntary agent check-ins.</p></div><div class="command-heading-actions"><span class="command-centre-status"><i></i> Role-restricted live data</span><button type="button" id="refreshCommandCentre" class="command-refresh">Refresh ↻</button></div></div>
@@ -1056,6 +1062,18 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
 
 </div>
 
+<!-- SUPER ADMIN -->
+<div id="super-admin" class="page">
+ <h2>Super Admin · Member Governance</h2>
+ <p class="description">Central control for all member registrations, phone verification, approvals and account access across every party.</p>
+ <div class="cards">
+  <div class="card"><p>All members</p><h3 id="superAdminTotal">—</h3></div>
+  <div class="card"><p>Pending approval</p><h3 id="superAdminPending">—</h3></div>
+  <div class="card"><p>Approved and active</p><h3 id="superAdminActive">—</h3></div>
+ </div>
+ <section class="section"><h3>All registered members</h3><p class="live-privacy">A member must verify their mobile number before the Approve button becomes available. Deactivated members cannot access protected election data.</p><div id="superAdminMembers" aria-live="polite"></div></section>
+</div>
+
 <!-- AGENTS -->
 <div id="agents" class="page">
     <h2>Account Management</h2>
@@ -1083,8 +1101,8 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
             <h3>Create an authorised account</h3>
             <p class="description">Every account receives a profile automatically. Once created, the person appears in the private Chat directory for other signed-in users.</p>
             <label>Full name (as it should appear in Chat)<br><input id="newUserFullName" type="text" maxlength="100" required autocomplete="name" placeholder="Enter the person's full name" style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"></label>
-            <label>Email address<br><input id="newUserEmail" type="email" required autocomplete="email" style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"></label>
-            <label>Temporary password (at least 8 characters)<br><input id="newUserPassword" type="password" minlength="8" required autocomplete="new-password" style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"></label>
+            <label>Mobile phone number<br><input id="newUserPhone" type="tel" required autocomplete="tel" placeholder="08012345678 or +2348012345678" style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"></label>
+            <p class="live-privacy">The member will verify this number with an SMS code. Their account remains pending until the Super Admin approves it.</p>
             <label>Account role<br><select id="newUserRole" required style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"><option value="agent">Agent</option><option value="sub_manager">Sub-manager</option><option value="candidate">Candidate</option></select></label>
             <label id="newUserPartyWrap">Political party<br><select id="newUserParty" required style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"><option value="">Loading registered parties…</option></select></label>
             <label id="assignedManagerWrap" hidden>Assign agent to sub-manager<br><select id="assignedManager" style="width:100%;padding:12px;margin:7px 0 12px;border:1px solid #cbd5e1;border-radius:8px"></select></label>
@@ -1103,9 +1121,12 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
         <form id="loginForm">
             <label>Account type<br><select id="loginRole" required style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"><option value="">Choose account type</option><option value="admin">Main Administrator</option><option value="sub_manager">Sub-manager</option><option value="agent">Party Agent</option><option value="candidate">Party Candidate</option></select></label>
             <label>Political party<br><select id="loginParty" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"><option value="">Loading registered parties…</option></select></label>
-            <label>Email address<br><input id="loginEmail" type="email" required autocomplete="username" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label>
-            <label>Password<br><input id="loginPassword" type="password" required autocomplete="current-password" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label>
-            <button type="submit" style="background:#16866e;color:white;border:0;border-radius:8px;padding:12px 20px;font-weight:700">Sign in</button>
+            <div id="loginEmailWrap"><label>Super Admin email<br><input id="loginEmail" type="email" autocomplete="username" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label></div>
+            <div id="loginPasswordWrap"><label>Super Admin password<br><input id="loginPassword" type="password" autocomplete="current-password" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label></div>
+            <div id="loginPhoneWrap" hidden><label>Registered phone number<br><input id="loginPhone" type="tel" autocomplete="tel" placeholder="08012345678 or +2348012345678" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label></div>
+            <button id="loginSendOtp" type="button" hidden class="live-action">Send SMS verification code</button>
+            <div id="loginOtpWrap" hidden><label>6-digit SMS code<br><input id="loginOtp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label></div>
+            <button type="submit" style="background:#16866e;color:white;border:0;border-radius:8px;padding:12px 20px;font-weight:700">Verify and sign in</button>
         </form>
         <button id="logoutButton" type="button" hidden style="margin-top:12px;background:#a33;color:white;border:0;border-radius:8px;padding:10px 16px">Sign out</button>
         <p id="authStatus" role="status" style="margin-top:14px;color:#526176">Authentication setup is being connected.</p>
@@ -1120,9 +1141,10 @@ nav button.active{box-shadow:inset 0 -3px 0 currentColor}
   <p class="description">Use the private account issued by the portal administrator. Candidate access is read-only and does not permit changing reports or result reviews.</p>
   <form id="candidateLoginForm" class="section" style="max-width:520px">
    <label>Political party<br><select id="candidateLoginParty" required style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"><option value="">Loading registered parties…</option></select></label>
-   <label>Email address<br><input id="candidateLoginEmail" type="email" required autocomplete="username" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label>
-   <label>Password<br><input id="candidateLoginPassword" type="password" required autocomplete="current-password" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label>
-   <button type="submit" class="live-action">Sign in to Candidate Dashboard</button>
+   <label>Registered phone number<br><input id="candidateLoginPhone" type="tel" required autocomplete="tel" placeholder="08012345678 or +2348012345678" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label>
+   <button id="candidateSendOtp" type="button" class="live-action">Send SMS verification code</button>
+   <label>6-digit SMS code<br><input id="candidateLoginOtp" inputmode="numeric" maxlength="6" required autocomplete="one-time-code" style="width:100%;padding:13px;margin:7px 0 14px;border:1px solid #cbd5e1;border-radius:8px"></label>
+   <button type="submit" class="live-action">Verify and open Candidate Dashboard</button>
    <p id="candidateLoginStatus" role="status" style="margin-top:12px;color:#526176"></p>
   </form>
  </section>
