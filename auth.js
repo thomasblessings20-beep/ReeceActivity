@@ -264,7 +264,7 @@ function syncLoginPartyRequirement(){
 window.openCurrentRolePage=function(){
  const role=activeProfile?.role;
  if(!role){const roleSelect=el("loginRole");if(roleSelect){roleSelect.value="admin";roleSelect.dispatchEvent(new Event("change"));}if(el("loginEmail"))el("loginEmail").value="reeceaondonenge@gmail.com";window.showPage&&window.showPage("login",el("developerAccessTab"));return;}
- const destinations={admin:"super-admin",agent:"agents",candidate:"candidate-dashboard",sub_manager:"agents"};
+ const destinations={admin:"super-admin",agent:"agents",candidate:"candidate-dashboard",sub_manager:"dashboard"};
  const target=destinations[role]||"account";
  window.showPage&&window.showPage(target,el("developerAccessTab"));
 };
