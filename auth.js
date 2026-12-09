@@ -273,7 +273,15 @@ async function loadProfile(user) {
   activeProfile=data;
   el("logoutButton").hidden=false;
   setStatus("Signed in as "+(data.email||user.email)+" · "+roleName(data.role)+(data.party?.code?" · "+data.party.code:""));
-  await renderAccountTools();
+  // Route immediately after authentication; optional dashboard data must not block access.
+  if(data.role==="admin") {
+    const opened=window.showPage && window.showPage("super-admin",document.getElementById("superAdminNav"));
+    if(!opened) setStatus("Signed in as Super Admin, but the Super Admin page could not be opened. Please refresh and contact support.",true);
+    await loadSuperAdminMembers().catch(error=>setStatus("Super Admin page opened, but member registrations could not load: "+error.message,true));
+  } else if(data.role==="candidate") {
+    window.showPage && window.showPage("candidate-dashboard",document.getElementById("candidateDashboardNav"));
+  }
+  await renderAccountTools().catch(error=>console.error("Account tools failed to load:",error));
   await restoreReportDraft();
   await loadDashboardMetrics();
   await loadCommandCentre();
@@ -285,13 +293,7 @@ async function loadProfile(user) {
   await loadIncidentCentre();
   selectedStaffChartId=null;
   await loadOperationsAnalytics();
-  if(data.role==="admin") {
-    if(window.showPage)window.showPage("super-admin",document.getElementById("superAdminNav"));
-    await loadSuperAdminMembers();
-  } else if(data.role==="candidate") {
-    if(window.showPage)window.showPage("candidate-dashboard",document.getElementById("candidateDashboardNav"));
-    await loadCandidateLiveResults();
-  }
+  if(data.role==="candidate") await loadCandidateLiveResults().catch(error=>console.error("Candidate results failed to load:",error));
   configureLiveLocationAccess();
   startLiveUpdates();
 }
