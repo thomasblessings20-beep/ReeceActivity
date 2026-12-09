@@ -1948,7 +1948,7 @@ function openPollingUnitIntelligence(lga){
     if(filter){filter.value=lga||'';filter.dispatchEvent(new Event('change'));}
 }
 window.showPage = function showPage(pageId, button) {
-    const pages = Array.from(document.querySelectorAll('main .page'));
+    const pages = Array.from(document.querySelectorAll('.page'));
     const target = document.getElementById(pageId);
     if (!target || !pages.includes(target)) {
         console.error('Election Monitor: page not found:', pageId);
