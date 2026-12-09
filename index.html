@@ -1947,7 +1947,42 @@ function openPollingUnitIntelligence(lga){
     const filter=document.getElementById('puRegistryLgaFilter');
     if(filter){filter.value=lga||'';filter.dispatchEvent(new Event('change'));}
 }
-window.showPage = function showPage(pageId, button) {
+<style>
+.page-return-row{display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:8px 0;position:relative;z-index:5}
+.page-return-button{display:inline-flex;align-items:center;gap:9px;border:1px solid #b8c9d5;border-radius:999px;background:#f3f7fa;color:#123047;padding:10px 17px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 2px 7px rgba(15,35,55,.09)}
+.page-return-button:active{transform:translateY(1px)}
+.page-return-button svg{width:18px;height:18px}
+</style>
+<script>
+(function(){
+ const backStack=[];
+ let currentPage=null;
+ function navButtonFor(id){return document.querySelector('nav button[onclick*="'+id+'"]')||null;}
+ window.goBackToPreviousPage=function(){
+  const previous=backStack.pop()||"dashboard";
+  if(previous===currentPage)return;
+  window.showPage(previous,navButtonFor(previous),true);
+ };
+ function installReturnButtons(){
+  document.querySelectorAll("main .page").forEach(page=>{
+   if(page.querySelector(":scope > .page-return-row"))return;
+   const row=document.createElement("div");row.className="page-return-row";
+   const button=document.createElement("button");button.type="button";button.className="page-return-button";
+   button.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/><path d="M9 12h12"/></svg><span>Return to previous page</span>';
+   button.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();window.goBackToPreviousPage();});
+   row.append(button);page.insertBefore(row,page.firstChild);
+  });
+ }
+ window.addEventListener("DOMContentLoaded",installReturnButtons);
+ window.addEventListener("load",installReturnButtons);
+ window.__recordPageNavigation=function(next,fromBack){
+  if(!fromBack&&currentPage&&currentPage!==next)backStack.push(currentPage);
+  currentPage=next;
+  installReturnButtons();
+ };
+})();
+</script>
+window.showPage = function showPage(pageId, button, fromBack=false) {
     const pages = Array.from(document.querySelectorAll('.page'));
     const target = document.getElementById(pageId);
     if (!target || !pages.includes(target)) {
@@ -1955,6 +1990,7 @@ window.showPage = function showPage(pageId, button) {
         return false;
     }
 
+    if(window.__recordPageNavigation)window.__recordPageNavigation(pageId,fromBack);
     // The stylesheet already controls visibility through .page and .page.active.
     // Do not set the HTML hidden attribute or inline display styles.
     pages.forEach(page => page.classList.toggle('active', page === target));
