@@ -246,14 +246,27 @@ el("puRegistryCsv")?.addEventListener("change",()=>{pendingPollingUnitCsvRows=[]
 el("puCsvPreview")?.addEventListener("click",previewPollingUnitCsv);
 el("puCsvImport")?.addEventListener("click",importPollingUnitCsv);
 
+async function loadPoliticalParties(){
+ const {data,error}=await supabase.from("political_parties").select("id,code,name").eq("is_active",true).order("name");
+ if(error){setStatus("Party list could not be loaded: "+error.message,true);return;}
+ [["loginParty","Choose your registered party"],["candidateLoginParty","Choose your registered party"],["newUserParty","Select the party for this account"]].forEach(([id,placeholder])=>{
+  const node=el(id);if(!node)return;
+  node.replaceChildren(new Option(placeholder,""));
+  (data||[]).forEach(p=>node.add(new Option(p.code+" · "+p.name,p.id)));
+ });
+}
+function syncLoginPartyRequirement(){
+ const role=el("loginRole")?.value,party=el("loginParty");
+ if(party){party.required=role!=="admin";party.disabled=role==="admin";if(role==="admin")party.value="";}
+}
 async function loadProfile(user) {
   const {data,error}=await supabase.from("profiles")
-    .select("id,email,role,manager_id,full_name")
+    .select("id,email,role,manager_id,full_name,party_id,party:political_parties(name,code)")
     .eq("id",user.id).single();
   if(error) throw new Error("Your sign-in succeeded, but your role profile could not be loaded. Ask the system administrator to finish account setup.");
   activeProfile=data;
   el("logoutButton").hidden=false;
-  setStatus("Signed in as "+(data.email||user.email)+" · "+roleName(data.role));
+  setStatus("Signed in as "+(data.email||user.email)+" · "+roleName(data.role)+(data.party?.code?" · "+data.party.code:""));
   await renderAccountTools();
   await restoreReportDraft();
   await loadDashboardMetrics();
@@ -386,7 +399,7 @@ async function loadManagedAccounts() {
   host.replaceChildren();
   if(!["admin","sub_manager"].includes(role)) return;
   let query=supabase.from("profiles")
-    .select("id,email,role,manager_id,created_at")
+    .select("id,email,role,manager_id,party_id,created_at,party:political_parties(code)")
     .order("created_at",{ascending:false});
   if(role==="sub_manager") query=query.eq("manager_id",activeProfile.id);
   const {data,error}=await query;
@@ -401,11 +414,11 @@ async function loadManagedAccounts() {
   if(!rows.length){host.append(document.createTextNode("No accounts have been created yet."));return;}
   const table=document.createElement("table"); table.style.cssText="width:100%;border-collapse:collapse;font-size:13px";
   const header=document.createElement("tr");
-  ["Email","Role","Created"].forEach(label=>{const th=document.createElement("th");th.textContent=label;th.style.cssText="text-align:left;padding:9px;border-bottom:1px solid #ddd";header.append(th);});
+  ["Email","Role","Party","Created"].forEach(label=>{const th=document.createElement("th");th.textContent=label;th.style.cssText="text-align:left;padding:9px;border-bottom:1px solid #ddd";header.append(th);});
   table.append(header);
   rows.forEach(row=>{
     const tr=document.createElement("tr");
-    [row.email,roleName(row.role),row.created_at?new Date(row.created_at).toLocaleDateString():"—"].forEach(value=>{
+    [row.email,roleName(row.role),row.party?.code||"Not assigned",row.created_at?new Date(row.created_at).toLocaleDateString():"—"].forEach(value=>{
       const td=document.createElement("td");td.textContent=value||"—";td.style.cssText="padding:9px;border-bottom:1px solid #eee";tr.append(td);
     });
     table.append(tr);
@@ -415,7 +428,7 @@ async function loadManagedAccounts() {
     const managers=rows.filter(x=>x.role==="sub_manager");
     const select=el("assignedManager");
     select.replaceChildren(new Option("No sub-manager assignment",""));
-    managers.forEach(manager=>select.add(new Option(manager.email,manager.id)));
+    managers.filter(manager=>manager.party_id===activeProfile.party_id).forEach(manager=>select.add(new Option(manager.email,manager.id)));
     el("assignedManagerWrap").hidden=el("newUserRole").value!=="agent" || managers.length===0;
   }
 }
@@ -1479,32 +1492,34 @@ el("newUserRole").addEventListener("change",()=>{
   if(activeProfile?.role==="admin") el("assignedManagerWrap").hidden=el("newUserRole").value!=="agent";
 });
 
-async function performPortalLogin(email,password,expectedRole,outputId){
+async function performPortalLogin(email,password,expectedRole,outputId,selectedPartyId){
  const output=outputId?el(outputId):null;
  try{
   const {data,error}=await supabase.auth.signInWithPassword({email,password});
   if(error)throw error;
-  const {data:profile,error:profileError}=await supabase.from("profiles").select("role").eq("id",data.user.id).single();
+  const {data:profile,error:profileError}=await supabase.from("profiles").select("role,party_id").eq("id",data.user.id).single();
   if(profileError)throw profileError;
-  if(expectedRole&&profile.role!==expectedRole){
+  if(expectedRole&&profile.role!==expectedRole){await supabase.auth.signOut();throw new Error("The account type selected does not match this account.");}
+  if(profile.role!=="admin"&&(!selectedPartyId||profile.party_id!==selectedPartyId)){
    await supabase.auth.signOut();
-   throw new Error("This login is reserved for candidate accounts. Use the general Account Login for other roles.");
+   throw new Error(profile.party_id?"The selected party does not match this account's registered party.":"This account has no party assigned. Contact the administrator.");
   }
+  if(profile.role==="admin"&&selectedPartyId){await supabase.auth.signOut();throw new Error("Administrator login does not require a political party.");}
   await loadProfile(data.user);
-  if(profile.role!=="candidate"){
-   const liveNav=el("liveReportsNav");if(liveNav&&window.showPage)window.showPage("live-reports",liveNav);
-  }
-  if(output)output.textContent="Candidate account authenticated.";
+  if(profile.role!=="candidate"){const liveNav=el("liveReportsNav");if(liveNav&&window.showPage)window.showPage("live-reports",liveNav);}
+  if(output)output.textContent="Signed in successfully as "+roleName(profile.role)+".";
  }catch(error){if(output)output.textContent=error.message||"Sign-in failed.";else setStatus(error.message||"Sign-in failed.",true);}
 }
+el("loginRole")?.addEventListener("change",syncLoginPartyRequirement);
 el("loginForm").addEventListener("submit",async event=>{
  event.preventDefault();const button=event.submitter;if(button)button.disabled=true;
- await performPortalLogin(el("loginEmail").value.trim(),el("loginPassword").value,null,null);
+ syncLoginPartyRequirement();
+ await performPortalLogin(el("loginEmail").value.trim(),el("loginPassword").value,el("loginRole").value,null,el("loginParty").value||null);
  if(button)button.disabled=false;
 });
 el("candidateLoginForm")?.addEventListener("submit",async event=>{
  event.preventDefault();const button=event.submitter;if(button)button.disabled=true;
- await performPortalLogin(el("candidateLoginEmail").value.trim(),el("candidateLoginPassword").value,"candidate","candidateLoginStatus");
+ await performPortalLogin(el("candidateLoginEmail").value.trim(),el("candidateLoginPassword").value,"candidate","candidateLoginStatus",el("candidateLoginParty").value||null);
  if(button)button.disabled=false;
 });
 
@@ -1541,7 +1556,9 @@ el("createAccountForm").addEventListener("submit",async event=>{
       email:el("newUserEmail").value.trim(),
       password:el("newUserPassword").value,
       role,
-      manager_id:managerId
+      manager_id:managerId,
+      party_id:activeProfile.role==="sub_manager"?activeProfile.party_id:el("newUserParty").value,
+      full_name:el("newUserFullName").value.trim()
     }});
     if(error) throw error;
     if(data?.error) throw new Error(data.error);
