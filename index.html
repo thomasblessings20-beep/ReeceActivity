@@ -2306,6 +2306,109 @@ document.addEventListener('DOMContentLoaded', function(){
 })();
 </script>
 
+
+<!-- Reliable Benue map click handler and directory fallback -->
+<script id="benue-map-click-repair">
+(function(){
+ const root=document.getElementById('benueDrilldown');
+ const body=document.getElementById('bdBody');
+ const title=document.getElementById('bdTitle');
+ if(!root||!body||!title){console.error('Benue directory panel is missing');return;}
+ const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const norm=v=>String(v||'').toLowerCase().replace(/[^a-z]/g,'');
+ const directory=()=>{
+  try{return benueDirectoryData;}catch(e){return [];}
+ };
+ const rowFor=name=>directory().find(r=>norm(r[0])===norm(name));
+ const slugFor=row=>String(row&&row[3]||'').match(/polling-units\/(\d+-[a-z0-9-]+)/i)?.[1]||'';
+ const show=()=>{
+  root.classList.add('open');root.setAttribute('aria-hidden','false');
+  document.body.style.overflow='hidden';
+ };
+ const close=()=>{
+  root.classList.remove('open');root.setAttribute('aria-hidden','true');
+  document.body.style.overflow='';
+ };
+ window.closeBenueDrilldown=close;
+ root.addEventListener('click',e=>{if(e.target===root)close();});
+ async function json(url){
+  const r=await fetch(url,{headers:{Accept:'application/json'}});
+  if(!r.ok)throw new Error('Directory service returned '+r.status);
+  return r.json();
+ }
+ function findArray(obj,keys,depth=0){
+  if(!obj||depth>6)return [];
+  for(const k of keys)if(Array.isArray(obj[k]))return obj[k];
+  for(const v of Object.values(obj))if(v&&typeof v==='object'){
+   const found=findArray(v,keys,depth+1);if(found.length)return found;
+  }
+  return [];
+ }
+ const field=(o,keys)=>{for(const k of keys)if(o&&o[k]!=null&&o[k]!=='')return o[k];return '';};
+ function fallback(url,label,message){
+  body.replaceChildren();
+  const note=document.createElement('p');note.className='bd-note';note.textContent=message;body.append(note);
+  const frame=document.createElement('iframe');frame.className='lga-directory-frame';frame.title=label;frame.src=url;frame.loading='lazy';frame.referrerPolicy='no-referrer';body.append(frame);
+  const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';link.textContent='Open '+label+' in a new tab ↗';body.append(link);
+ }
+ window.openBenueLgaDrilldown=async function(name){
+  const row=rowFor(name);
+  title.textContent=(row?row[0]:String(name))+' LGA · Council wards';
+  body.replaceChildren();const loading=document.createElement('p');loading.textContent='Loading council wards…';body.append(loading);show();
+  if(!row||!slugFor(row)){loading.textContent='This LGA could not be matched to the Benue directory.';return;}
+  const slug=slugFor(row),url='https://nigeria2.com/states/benue/polling-units/'+slug;
+  try{
+   const data=await json('https://api.nigeria2.com/elections/2023/benue/'+slug);
+   const wards=findArray(data,['wards','items','records']);
+   if(!wards.length)throw new Error('No council ward records were returned.');
+   body.replaceChildren();
+   const crumb=document.createElement('p');crumb.className='bd-crumb';crumb.textContent='BENUE STATE › '+row[0].toUpperCase()+' LGA';body.append(crumb);
+   const note=document.createElement('p');note.className='bd-note';note.textContent='Select a council ward to open its polling-unit list.';body.append(note);
+   const grid=document.createElement('div');grid.className='bd-grid';body.append(grid);
+   wards.forEach(w=>{
+    const code=String(field(w,['ward_code','wardCode','code','geo_code','registration_area_code','ra_code','id'])).replace(/\//g,'-').trim();
+    const label=String(field(w,['ward_name','ward','name','registration_area','ra_name','title'])||'Unnamed ward');
+    const btn=document.createElement('button');btn.type='button';btn.className='bd-item';
+    const strong=document.createElement('strong');strong.textContent=label;btn.append(strong);
+    const small=document.createElement('small');small.textContent=code.replace(/-/g,'/');btn.append(small);
+    btn.addEventListener('click',()=>window.openBenueWardDrilldown(code,label,row[0],slug));grid.append(btn);
+   });
+  }catch(err){fallback(url,row[0]+' LGA wards','The in-app ward list could not be retrieved ('+err.message+'). The LGA directory is shown below instead.');}
+ };
+ window.openBenueWardDrilldown=async function(code,name,lgaName,lgaSlug){
+  const row=rowFor(lgaName||'')||directory().find(r=>slugFor(r)===lgaSlug);
+  const parent=row?row[0]:(lgaName||'Benue');
+  const slug=lgaSlug||slugFor(row);
+  const wardSlug=String(code||'').replace(/\//g,'-');
+  title.textContent=name+' Ward · Polling units';
+  body.replaceChildren();
+  const back=document.createElement('button');back.type='button';back.className='bd-back';back.textContent='← '+parent+' LGA';back.addEventListener('click',()=>window.openBenueLgaDrilldown(parent));body.append(back);
+  const loading=document.createElement('p');loading.textContent='Loading polling units…';body.append(loading);show();
+  const url='https://nigeria2.com/ward/'+wardSlug;
+  try{
+   const data=await json('https://api.nigeria2.com/elections/2023/benue/'+slug+'/'+wardSlug);
+   const units=findArray(data,['polling_units','pollingUnits','units','items','records']);
+   if(!units.length)throw new Error('No polling-unit records were returned.');
+   body.replaceChildren(back);
+   const note=document.createElement('p');note.className='bd-note';note.textContent=units.length+' polling units in '+name+'.';body.append(note);
+   const grid=document.createElement('div');grid.className='bd-grid';body.append(grid);
+   units.forEach(p=>{
+    const label=String(field(p,['pu_name','polling_unit_name','pollingUnitName','name','polling_unit','location'])||'Polling unit');
+    const puCode=String(field(p,['pu_code','polling_unit_code','pollingUnitCode','code','pu_number','number','id']));
+    const btn=document.createElement('button');btn.type='button';btn.className='bd-item';
+    const strong=document.createElement('strong');strong.textContent=label;btn.append(strong);
+    const small=document.createElement('small');small.textContent=puCode;btn.append(small);
+    grid.append(btn);
+   });
+  }catch(err){fallback(url,name+' ward polling units','The in-app polling-unit list could not be retrieved ('+err.message+'). The selected ward directory is shown below instead.');}
+ };
+ window.openLGA=function(name){return window.openBenueLgaDrilldown(name);};
+ document.addEventListener('click',function(e){
+  const pin=e.target.closest&&e.target.closest('.lga-pin');
+  if(pin){e.preventDefault();const label=pin.getAttribute('aria-label')||pin.textContent;const m=label.match(/Open (.+?) Local Government Area/i);window.openBenueLgaDrilldown(m?m[1]:pin.textContent);}
+ });
+})();
+</script>
 </body>
           </html>
           
