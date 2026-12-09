@@ -1579,6 +1579,8 @@ async function completeEmailPasswordLogin(email,password,expectedRole,selectedPa
  try{
   const {data,error}=await supabase.auth.signInWithPassword({email:String(email||"").trim().toLowerCase(),password});
   if(error)throw error;
+  const {data:syncData,error:syncError}=await supabase.functions.invoke("manage-user",{body:{action:"sync-contact-verification"}});
+  if(syncError)throw syncError;if(syncData?.error)throw new Error(syncData.error);
   const {data:profile,error:profileError}=await supabase.from("profiles").select("id,role,party_id,account_status,is_active").eq("id",data.user.id).single();
   if(profileError)throw profileError;
   if(expectedRole&&profile.role!==expectedRole)throw new Error("This email is not registered for the selected account type.");
