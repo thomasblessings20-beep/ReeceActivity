@@ -2200,16 +2200,32 @@ document.addEventListener('DOMContentLoaded', function(){
  const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const slugFromUrl=url=>{const m=String(url||'').match(/polling-units\/(\d+-[a-z0-9-]+)/i);return m?m[1]:''};
  async function getJson(url){const r=await fetch(url,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('Directory service returned '+r.status);return r.json();}
- function findArray(obj,keys){
-   for(const k of keys){if(obj&&Array.isArray(obj[k]))return obj[k];}
-   if(obj&&obj.data){for(const k of keys){if(Array.isArray(obj.data[k]))return obj.data[k];}}
+ function findArray(obj,keys,depth=0){
+   if(!obj||depth>5)return [];
+   for(const k of keys){if(Array.isArray(obj[k]))return obj[k];}
+   for(const k of ['data','result','results','payload','response']){
+     if(obj[k]){
+       if(Array.isArray(obj[k]))return obj[k];
+       const nested=findArray(obj[k],keys,depth+1);if(nested.length)return nested;
+     }
+   }
+   for(const value of Object.values(obj)){
+     if(value&&typeof value==='object'&&!Array.isArray(value)){
+       const nested=findArray(value,keys,depth+1);if(nested.length)return nested;
+     }
+   }
    return [];
  }
- function field(obj,keys){for(const k of keys){if(obj&&obj[k]!=null)return obj[k];}return '';}
- function wardCode(w){return String(field(w,['ward_code','code','wardCode','geo_code','id'])).replace(/\//g,'-');}
- function wardName(w){return String(field(w,['ward','name','ward_name','title']));}
- function puCode(p){return String(field(p,['pu_code','code','polling_unit_code','pollingUnitCode']));}
- function puName(p){return String(field(p,['pu_name','name','polling_unit_name','pollingUnitName','location']));}
+ function field(obj,keys){
+   for(const k of keys){if(obj&&obj[k]!=null&&obj[k]!=='')return obj[k];}
+   if(obj&&obj.data&&typeof obj.data==='object')for(const k of keys){if(obj.data[k]!=null&&obj.data[k]!=='')return obj.data[k];}
+   return '';
+ }
+ function wardCode(w){return String(field(w,['ward_code','wardCode','code','geo_code','registration_area_code','ra_code','id'])).replace(/\//g,'-').trim();}
+ function wardName(w){return String(field(w,['ward_name','ward','name','registration_area','ra_name','title'])).trim();}
+ function puCode(p){return String(field(p,['pu_code','polling_unit_code','pollingUnitCode','code','pu_number','number','id'])).trim();}
+ function puName(p){return String(field(p,['pu_name','polling_unit_name','pollingUnitName','name','polling_unit','location'])).trim();}
+ function normaliseLga(value){return String(value||'').toLowerCase().replace(/\blga\b/g,'').replace(/[^a-z]/g,'');}
  function formatDateCountdown(target){
    const d=new Date(target).getTime(),diff=Math.max(0,d-Date.now());
    return {days:Math.floor(diff/86400000),hours:Math.floor(diff%86400000/3600000),minutes:Math.floor(diff%3600000/60000),seconds:Math.floor(diff%60000/1000)};
@@ -2229,7 +2245,7 @@ document.addEventListener('DOMContentLoaded', function(){
    body.innerHTML=(back?'<button class="bd-back" onclick="'+back+'">← Back</button>':'')+'<div class="bd-panel"><h3>Could not load this directory</h3><p class="bd-note">'+esc(message)+'</p><p class="bd-note">You can still open the source directory directly while the data service is unavailable.</p><a href="https://nigeria2.com/states/benue/polling-units" target="_blank" rel="noopener">Open Benue electoral directory ↗</a></div>';
  }
  window.openBenueLgaDrilldown=async function(name){
-   const rows=(typeof benueDirectoryData!=='undefined'?benueDirectoryData:[]); const row=rows.find(x=>String(x[0]).toLowerCase()===String(name).toLowerCase());
+   const rows=(typeof benueDirectoryData!=='undefined'?benueDirectoryData:[]); const row=rows.find(x=>normaliseLga(x[0])===normaliseLga(name));
    if(!row){renderError('The selected LGA is not in the Benue directory.');open();return;}
    current={lga:row[0],lgaSlug:slugFromUrl(row[3]),ward:null,wardSlug:null,pu:null,puName:null};
    title.textContent=row[0]+' LGA · Council wards';
@@ -2241,7 +2257,10 @@ document.addEventListener('DOMContentLoaded', function(){
      body.innerHTML='<div class="bd-crumb">BENUE STATE › '+esc(row[0].toUpperCase())+' LGA</div><p class="bd-note">'+row[1]+' council wards · '+Number(row[2]).toLocaleString()+' polling units. Select a ward to list its polling units.</p><input class="bd-search" id="bdWardSearch" placeholder="Search council wards…" aria-label="Search council wards"><div class="bd-grid" id="bdWardList">'+wards.map(w=>'<button class="bd-item" type="button" data-ward="'+esc(wardCode(w))+'" data-name="'+esc(wardName(w))+'"><strong>'+esc(wardName(w))+'</strong><small>'+esc(wardCode(w).replace(/-/g,'/'))+' · '+esc(field(w,['polling_units_count','polling_unit_count','polling_units','pu_count','total_polling_units']))+' polling units</small></button>').join('')+'</div><p class="bd-note">Geographic and polling-unit directory attribution: Nigeria 2.0. Figures are a third-party transcription/reference and should be checked against INEC.</p>';
      document.getElementById('bdWardSearch').addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('#bdWardList .bd-item').forEach(b=>b.hidden=!b.dataset.name.toLowerCase().includes(q)||!b.dataset.ward.includes(q));});
      document.querySelectorAll('#bdWardList .bd-item').forEach(b=>b.addEventListener('click',()=>window.openBenueWardDrilldown(b.dataset.ward,b.dataset.name)));
-   }catch(e){renderError(e.message,null);}
+   }catch(e){
+     const fallback='https://nigeria2.com/states/benue/polling-units/'+encodeURIComponent(row[3].split('/').pop());
+     body.innerHTML='<div class="bd-panel"><h3>Could not load the live ward list</h3><p class="bd-note">'+esc(e.message||'The directory service is temporarily unavailable.')+'</p><p class="bd-note">Open the same LGA directory directly to view its wards and polling units.</p><a class="bd-item" href="'+fallback+'" target="_blank" rel="noopener">Open '+esc(row[0])+' wards and polling units ↗</a></div>';
+   }
  };
  window.openBenueWardDrilldown=async function(code,name){
    current.wardSlug=String(code).replace(/\//g,'-');current.ward=name;current.pu=null;
@@ -2254,7 +2273,10 @@ document.addEventListener('DOMContentLoaded', function(){
      body.innerHTML='<button class="bd-back" onclick="openBenueLgaDrilldown(\''+esc(current.lga)+'\')">← '+esc(current.lga)+' LGA</button><div class="bd-crumb">'+esc(current.lga.toUpperCase())+' › '+esc(name.toUpperCase())+'</div><p class="bd-note">'+units.length+' polling-unit records. Select a polling unit to view its 2023 historical result and 2027 countdown.</p><input class="bd-search" id="bdPuSearch" placeholder="Search polling unit name or INEC code…" aria-label="Search polling units"><div class="bd-grid" id="bdPuList">'+units.map(p=>'<button class="bd-item" type="button" data-code="'+esc(puCode(p))+'" data-name="'+esc(puName(p))+'"><strong>'+esc(puName(p))+'</strong><small>'+esc(puCode(p))+' · '+esc(field(p,['registered_voters','registered','voters']))+' registered voters</small></button>').join('')+'</div>';
      document.getElementById('bdPuSearch').addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('#bdPuList .bd-item').forEach(b=>b.hidden=!(b.dataset.name.toLowerCase().includes(q)||b.dataset.code.toLowerCase().includes(q)));});
      document.querySelectorAll('#bdPuList .bd-item').forEach(b=>b.addEventListener('click',()=>window.openBenuePollingUnitResult(b.dataset.code,b.dataset.name)));
-   }catch(e){renderError(e.message,'openBenueLgaDrilldown(\''+esc(current.lga)+'\')');}
+   }catch(e){
+     const fallback='https://nigeria2.com/ward/'+encodeURIComponent(current.wardSlug);
+     body.innerHTML='<button class="bd-back" type="button" onclick="openBenueLgaDrilldown(\\''+esc(current.lga)+'\\')">← '+esc(current.lga)+' LGA</button><div class="bd-panel"><h3>Could not load polling units</h3><p class="bd-note">'+esc(e.message||'The directory service is temporarily unavailable.')+'</p><p class="bd-note">Open this ward directory directly to see its polling-unit list.</p><a class="bd-item" href="'+fallback+'" target="_blank" rel="noopener">Open '+esc(name)+' polling units ↗</a></div>';
+   }
  };
  window.openBenuePollingUnitResult=async function(code,name){
    current.pu=code;current.puName=name;
