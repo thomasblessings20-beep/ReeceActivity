@@ -2208,6 +2208,23 @@ document.addEventListener('DOMContentLoaded', function(){
 #benueDrilldown .bd-count small{color:#d8f3eb;text-transform:uppercase;font-size:10px}
 #benueDrilldown .lga-directory-frame{width:100%;height:65vh;border:1px solid #d7e5ec;border-radius:12px;background:#fff}
 @media(max-width:560px){#benueDrilldown{padding:5px}#benueDrilldown .bd-shell{margin:5px auto;border-radius:14px}#benueDrilldown .bd-body{padding:12px}#benueDrilldown .bd-grid{grid-template-columns:1fr}}
+
+/* Full-page hierarchy presentation for LGA, ward and polling-unit views */
+#benueDrilldown{z-index:10050;background:linear-gradient(145deg,#071d35ed,#063c37ed);padding:0}
+#benueDrilldown.open{display:block;overflow-y:auto}
+#benueDrilldown .bd-shell{width:100%;max-width:none;min-height:100vh;margin:0;border-radius:0;border:0;background:linear-gradient(180deg,#f7fbff,#eaf5f2)}
+#benueDrilldown .bd-head{padding:18px max(16px,calc((100vw - 1100px)/2));background:linear-gradient(110deg,#102d4d,#087e70 65%,#11a17e);box-shadow:0 6px 22px #092a3b30}
+#benueDrilldown .bd-head h2{font-size:clamp(18px,3vw,26px);letter-spacing:.2px}
+#benueDrilldown .bd-body{max-width:1180px;margin:0 auto;padding:clamp(16px,3vw,30px);min-height:calc(100vh - 76px)}
+#benueDrilldown .bd-crumb{display:inline-flex;padding:8px 12px;border-radius:30px;background:#dcefe9;color:#11614f;font-weight:800;letter-spacing:.5px}
+#benueDrilldown .bd-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:13px}
+#benueDrilldown .bd-item{border:1px solid #d2e4e1;border-left:4px solid #0b9679;border-radius:14px;padding:16px;background:linear-gradient(140deg,#fff,#eff8f5);box-shadow:0 5px 16px #173d5010}
+#benueDrilldown .bd-item strong{font-size:14px;color:#183b53}
+#benueDrilldown .bd-item small{font-size:11px}
+#benueDrilldown .bd-panel{background:linear-gradient(140deg,#fff,#f1f8ff);border:1px solid #d7e5ee;border-radius:16px;box-shadow:0 6px 20px #173d500d;padding:18px}
+#benueDrilldown .bd-back{background:linear-gradient(110deg,#173c5b,#087f72);color:#fff;padding:11px 16px;border-radius:11px}
+#benueDrilldown .lga-directory-frame{display:block;width:100%;height:75vh;margin-top:14px;border:1px solid #cbdde5;border-radius:16px;background:white}
+@media(max-width:560px){#benueDrilldown .bd-head{padding:14px}#benueDrilldown .bd-body{padding:14px}#benueDrilldown .bd-grid{grid-template-columns:1fr}#benueDrilldown .lga-directory-frame{height:72vh;border-radius:10px}}
 </style>
 <div id="benueDrilldown" aria-hidden="true">
  <div class="bd-shell" role="dialog" aria-modal="true" aria-labelledby="bdTitle">
@@ -2284,8 +2301,8 @@ document.addEventListener('DOMContentLoaded', function(){
      document.getElementById('bdWardSearch').addEventListener('input',e=>{const q=e.target.value.toLowerCase();document.querySelectorAll('#bdWardList .bd-item').forEach(b=>b.hidden=!b.dataset.name.toLowerCase().includes(q)||!b.dataset.ward.includes(q));});
      document.querySelectorAll('#bdWardList .bd-item').forEach(b=>b.addEventListener('click',()=>window.openBenueWardDrilldown(b.dataset.ward,b.dataset.name)));
    }catch(e){
-     const fallback='https://nigeria2.com/states/benue/polling-units/'+encodeURIComponent(row[3].split('/').pop());
-     body.innerHTML='<div class="bd-panel"><h3>Could not load the live ward list</h3><p class="bd-note">'+esc(e.message||'The directory service is temporarily unavailable.')+'</p><p class="bd-note">Open the same LGA directory directly to view its wards and polling units.</p><a class="bd-item" href="'+fallback+'" target="_blank" rel="noopener">Open '+esc(row[0])+' wards and polling units ↗</a></div>';
+     const fallback=row[3];
+     body.innerHTML='<div class="bd-crumb">BENUE STATE › '+esc(row[0].toUpperCase())+' LGA</div><div class="bd-panel"><h3>Loading '+esc(row[0])+' council wards</h3><p class="bd-note">The live directory API did not respond. The published LGA directory is displayed below so you can continue exploring.</p><a class="bd-item" href="'+fallback+'" target="_blank" rel="noopener">Open '+esc(row[0])+' ward and polling-unit directory ↗</a></div><iframe class="lga-directory-frame" title="'+esc(row[0])+' council wards and polling units" src="'+fallback+'" loading="eager"></iframe>';
    }
  };
  window.openBenueWardDrilldown=async function(code,name){
@@ -2301,7 +2318,8 @@ document.addEventListener('DOMContentLoaded', function(){
      document.querySelectorAll('#bdPuList .bd-item').forEach(b=>b.addEventListener('click',()=>window.openBenuePollingUnitResult(b.dataset.code,b.dataset.name)));
    }catch(e){
      const fallback='https://nigeria2.com/ward/'+encodeURIComponent(current.wardSlug);
-     body.innerHTML='<button class="bd-back" type="button" onclick="openBenueLgaDrilldown(\\''+esc(current.lga)+'\\')">← '+esc(current.lga)+' LGA</button><div class="bd-panel"><h3>Could not load polling units</h3><p class="bd-note">'+esc(e.message||'The directory service is temporarily unavailable.')+'</p><p class="bd-note">Open this ward directory directly to see its polling-unit list.</p><a class="bd-item" href="'+fallback+'" target="_blank" rel="noopener">Open '+esc(name)+' polling units ↗</a></div>';
+     body.innerHTML='<button class="bd-back" type="button" id="bdWardFallbackBack">← '+esc(current.lga)+' LGA</button><div class="bd-crumb">'+esc(current.lga.toUpperCase())+' › '+esc(name.toUpperCase())+'</div><div class="bd-panel"><h3>'+esc(name)+' · Polling units</h3><p class="bd-note">The live polling-unit API did not respond. The published ward directory is displayed below.</p><a class="bd-item" href="'+fallback+'" target="_blank" rel="noopener">Open '+esc(name)+' polling-unit directory ↗</a></div><iframe class="lga-directory-frame" title="'+esc(name)+' polling units" src="'+fallback+'" loading="eager"></iframe>';
+     document.getElementById('bdWardFallbackBack').addEventListener('click',()=>window.openBenueLgaDrilldown(current.lga));
    }
  };
  window.openBenuePollingUnitResult=async function(code,name){
