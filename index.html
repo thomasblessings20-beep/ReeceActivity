@@ -1889,11 +1889,24 @@ function mountBenueAppDirectory(oldMap){
  const names=new Set(benueDirectoryData.map(x=>x[0].toLowerCase().replace(/[^a-z]/g,'')));
  const findInfo=name=>benueDirectoryData.find(x=>x[0].toLowerCase().replace(/[^a-z]/g,'')===name.toLowerCase().replace(/[^a-z]/g,''));
  function showLGA(name){
-  const clean=String(name||'').replace(/\\b(local\\s+government\\s+area|local\\s+government|lga)\\b/ig,'').trim();
-  const key=clean.toLowerCase().replace(/[^a-z]/g,'');
-  const match=window.benueDirectoryData.find(item=>item[0].toLowerCase().replace(/[^a-z]/g,'')===key);
-  if(match&&window.openBenueLgaDrilldown) window.openBenueLgaDrilldown(match[0]);
-  else console.warn('Benue map label did not match directory:',name);
+  const normalise=value=>String(value||'').toLowerCase()
+   .replace(/\\blocal\\s+government\\s+area\\b/g,'')
+   .replace(/\\blocal\\s+government\\b/g,'')
+   .replace(/\\blga\\b/g,'')
+   .replace(/[^a-z]/g,'');
+  const rows=Array.isArray(window.benueDirectoryData)?window.benueDirectoryData:[];
+  const key=normalise(name);
+  const match=rows.find(item=>normalise(item[0])===key);
+  if(!match){
+   console.warn('Benue map label did not match directory:',name);
+   return false;
+  }
+  if(typeof window.openBenueLgaDrilldown!=='function'){
+   console.error('Benue council-ward page controller is not ready.');
+   return false;
+  }
+  window.openBenueLgaDrilldown(match[0]);
+  return true;
  }
  Promise.all([loadBenueLeaflet(),loadBenueBoundaries()]).then(([L,data])=>{
   const map=L.map(mapNode,{scrollWheelZoom:false,zoomControl:true,maxBoundsViscosity:1}).setView([7.75,8.75],8);
