@@ -1890,21 +1890,15 @@ function mountBenueAppDirectory(oldMap){
  const findInfo=name=>benueDirectoryData.find(x=>x[0].toLowerCase().replace(/[^a-z]/g,'')===name.toLowerCase().replace(/[^a-z]/g,''));
  function showLGA(name){
   const normalise=value=>String(value||'').toLowerCase()
-   .replace(/\\blocal\\s+government\\s+area\\b/g,'')
-   .replace(/\\blocal\\s+government\\b/g,'')
-   .replace(/\\blga\\b/g,'')
+   .replace(/local[ ]+government[ ]+area/gi,'')
+   .replace(/local[ ]+government/gi,'')
+   .replace(/lga/gi,'')
    .replace(/[^a-z]/g,'');
   const rows=Array.isArray(window.benueDirectoryData)?window.benueDirectoryData:[];
   const key=normalise(name);
   const match=rows.find(item=>normalise(item[0])===key);
-  if(!match){
-   console.warn('Benue map label did not match directory:',name);
-   return false;
-  }
-  if(typeof window.openBenueLgaDrilldown!=='function'){
-   console.error('Benue council-ward page controller is not ready.');
-   return false;
-  }
+  if(!match){console.warn('Benue map label did not match directory:',name);return false;}
+  if(typeof window.openBenueLgaDrilldown!=='function'){console.error('Benue council-ward page controller is not ready.');return false;}
   window.openBenueLgaDrilldown(match[0]);
   return true;
  }
