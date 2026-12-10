@@ -1889,7 +1889,11 @@ function mountBenueAppDirectory(oldMap){
  const names=new Set(benueDirectoryData.map(x=>x[0].toLowerCase().replace(/[^a-z]/g,'')));
  const findInfo=name=>benueDirectoryData.find(x=>x[0].toLowerCase().replace(/[^a-z]/g,'')===name.toLowerCase().replace(/[^a-z]/g,''));
  function showLGA(name){
-  if(window.openBenueLgaDrilldown) window.openBenueLgaDrilldown(name);
+  const clean=String(name||'').replace(/\\b(local\\s+government\\s+area|local\\s+government|lga)\\b/ig,'').trim();
+  const key=clean.toLowerCase().replace(/[^a-z]/g,'');
+  const match=window.benueDirectoryData.find(item=>item[0].toLowerCase().replace(/[^a-z]/g,'')===key);
+  if(match&&window.openBenueLgaDrilldown) window.openBenueLgaDrilldown(match[0]);
+  else console.warn('Benue map label did not match directory:',name);
  }
  Promise.all([loadBenueLeaflet(),loadBenueBoundaries()]).then(([L,data])=>{
   const map=L.map(mapNode,{scrollWheelZoom:false,zoomControl:true,maxBoundsViscosity:1}).setView([7.75,8.75],8);
@@ -1947,6 +1951,7 @@ function openPollingUnitIntelligence(lga){
     const filter=document.getElementById('puRegistryLgaFilter');
     if(filter){filter.value=lga||'';filter.dispatchEvent(new Event('change'));}
 }
+</script>
 <style>
 .page-return-row{display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:8px 0;position:relative;z-index:5}
 .page-return-button{display:inline-flex;align-items:center;gap:9px;border:1px solid #b8c9d5;border-radius:999px;background:#f3f7fa;color:#123047;padding:10px 17px;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 2px 7px rgba(15,35,55,.09)}
@@ -2239,7 +2244,7 @@ document.addEventListener('DOMContentLoaded', function(){
  function wardName(w){return String(field(w,['ward_name','ward','name','registration_area','ra_name','title'])).trim();}
  function puCode(p){return String(field(p,['pu_code','polling_unit_code','pollingUnitCode','code','pu_number','number','id'])).trim();}
  function puName(p){return String(field(p,['pu_name','polling_unit_name','pollingUnitName','name','polling_unit','location'])).trim();}
- function normaliseLga(value){return String(value||'').toLowerCase().replace(/\blga\b/g,'').replace(/[^a-z]/g,'');}
+ function normaliseLga(value){return String(value||'').toLowerCase().replace(/\blocal\s+government\s+area\b/g,'').replace(/\blocal\s+government\b/g,'').replace(/\blga\b/g,'').replace(/[^a-z]/g,'');}
  function formatDateCountdown(target){
    const d=new Date(target).getTime(),diff=Math.max(0,d-Date.now());
    return {days:Math.floor(diff/86400000),hours:Math.floor(diff%86400000/3600000),minutes:Math.floor(diff%3600000/60000),seconds:Math.floor(diff%60000/1000)};
@@ -2324,7 +2329,7 @@ document.addEventListener('DOMContentLoaded', function(){
 (function(){
  window.openLGA=function(name){
   const rows=Array.isArray(window.benueDirectoryData)?window.benueDirectoryData:[];
-  const normalise=value=>String(value||'').toLowerCase().replace(/[^a-z]/g,'');
+  const normalise=value=>String(value||'').toLowerCase().replace(/\blocal\s+government\s+area\b/g,'').replace(/\blocal\s+government\b/g,'').replace(/\blga\b/g,'').replace(/[^a-z]/g,'');
   const row=rows.find(item=>normalise(item[0])===normalise(name));
   if(!row){
    const root=document.getElementById('benueDrilldown'),body=document.getElementById('bdBody'),title=document.getElementById('bdTitle');
