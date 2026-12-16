@@ -818,6 +818,7 @@ header{padding-top:68px!important;background:linear-gradient(115deg,#0b2038 0%,#
     </button>
 
     <button onclick="showPage('candidates',this)">Candidates</button>
+    <button onclick="showPage('options',this)">Options</button>
 </nav>
 
 <main>
@@ -1477,6 +1478,7 @@ header{padding-top:68px!important;background:linear-gradient(115deg,#0b2038 0%,#
       <button type="button" class="candidate-tab" onclick="showCandidateCategory('senatorial',this)">Senatorial</button>
       <button type="button" class="candidate-tab" onclick="showCandidateCategory('reps',this)">House of Reps</button>
       <button type="button" class="candidate-tab" onclick="showCandidateCategory('assembly',this)">State Assembly</button>
+      <button type="button" class="candidate-tab" onclick="showCandidateCategory('chairmanship-gboko',this)">Gboko Chairmanship</button>
     </div>
     <style>
     .candidate-subnav{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 16px;margin-bottom:12px}
@@ -1730,6 +1732,12 @@ header{padding-top:68px!important;background:linear-gradient(115deg,#0b2038 0%,#
       <div class="candidate-heading"><div><span class="eyebrow">BENUE STATE · 2027</span><h2>State House of Assembly</h2><p class="description">Contestants across the 32 state constituencies.</p></div></div>
       <div class="candidate-source">Official source: <a href="https://www.inecnigeria.org/press/final-list-of-candidates-for-2027-state-houses-of-assembly-elections" target="_blank" rel="noopener">INEC 2027 State Houses of Assembly final candidate registers</a>. Select the Benue document. This section is ready for verified candidate cards and portraits; names will not be guessed from incomplete party lists.</div>
     </section>
+    <section id="candidate-chairmanship-gboko" class="candidate-category">
+      <div class="candidate-heading"><div><span class="eyebrow">GBOKO LOCAL GOVERNMENT · 2027</span><h2>Chairmanship Election · Gboko</h2>
+      <p class="description">A dedicated candidate section for the 2027 Gboko Local Government chairmanship election.</p></div></div>
+      <div class="candidate-source"><strong>Gboko Chairmanship candidates</strong><br>Verified candidate names, political party affiliations, photographs and manifestos can be displayed here. No candidate names have been added because a verified candidate list has not yet been supplied.</div>
+      <div class="live-empty">Candidate list awaiting verified information.</div>
+    </section>
     <script>
     function showCandidateCategory(key,button){
       document.querySelectorAll('.candidate-category').forEach(p=>p.classList.remove('active'));
@@ -1738,6 +1746,25 @@ header{padding-top:68px!important;background:linear-gradient(115deg,#0b2038 0%,#
       if(button)button.classList.add('active');
     }
     </script>
+</div>
+
+<!-- OPTIONS: GROUPS AND ASSOCIATIONS -->
+<div id="options" class="page">
+  <div class="candidate-heading">
+    <div><span class="eyebrow">COMMUNITY &amp; CIVIC PARTICIPATION</span><h2>Groups &amp; Associations</h2>
+    <p class="description">A dedicated space for community groups, professional bodies, civic organisations and associations connected with activities in Gboko.</p></div>
+  </div>
+  <section class="section">
+    <h3>Groups and associations directory</h3>
+    <p class="description">This section is reserved for verified group and association profiles, including organisation name, category, leadership/contact details and area of operation. No organisations are pre-listed until their details are supplied and verified.</p>
+    <div class="cards">
+      <div class="card"><p>Community groups</p><h3>Directory</h3><small>Community-based organisations and initiatives.</small></div>
+      <div class="card"><p>Professional associations</p><h3>Directory</h3><small>Professional and trade bodies.</small></div>
+      <div class="card"><p>Youth &amp; women associations</p><h3>Directory</h3><small>Youth, women and civic participation groups.</small></div>
+      <div class="card"><p>Other organisations</p><h3>Directory</h3><small>Other registered groups and associations.</small></div>
+    </div>
+    <div class="notice">Organisation names, officers and contact details will be displayed here when provided and verified. This page does not imply endorsement or affiliation.</div>
+  </section>
 </div>
 
 <!-- INCIDENTS -->
